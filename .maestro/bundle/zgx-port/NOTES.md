@@ -39,7 +39,7 @@ Toolchain: Zig 0.16 from PyPI `ziglang==0.16.0` at `/opt/zig016/ziglang/zig` (zi
   - `the_controls_slide_to_the_lights_place_in_full_screen_and_back`
   - `the_engine_s_subcommands_run_in_the_helper_beside_the_app` (Linux only: Mac list)
 
-Each unit is held to this list: no new red. Linux-only reds go on the Mac list (MAC-PROOFS.md) to confirm green there.
+Each unit is held to this list: no new red. Linux flakes seen since: `appearance_frame` tests and `a model's name rolls into place` (pass on some runs), and "script exceeded its time budget" while mounting `shell_fixture.luau` under the full suite's parallel load (5 sidebar tests in the U19 Lead run, `new_project` and `sidebar_tree` in delegate runs); each passed alone, and the 47 sidebar tests take 25.7 s at U19 against 25.2 s at the baseline, so it is load, not a slower mount. A time-budget red is rerun alone before it counts. Linux-only reds go on the Mac list (MAC-PROOFS.md) to confirm green there.
 
 ## Cloud: Dev launch
 
