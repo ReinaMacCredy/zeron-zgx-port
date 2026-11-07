@@ -43,7 +43,7 @@ Each unit is held to this list: no new red. Linux-only reds go on the Mac list (
 
 ## Cloud: Dev launch
 
-`zeron-zgx` (debug) runs under Xvfb `:99` after installing `libxkbcommon-x11-0`, with `--inspect` serving its devtools socket. No engine: `zeron-engine` is a bin of the root `zeron` package, which links `zeron-ui` (gpui), whose Linux build needs xkbcommon, wayland and alsa dev libraries and more disk than the session has. Without an engine there are no mock chats, so behaviour is proven by Luau and Rust tests; see each report.
+Works. `zeron-zgx` (debug) runs under Xvfb `:99` after installing `libxkbcommon-x11-0` and `mesa-vulkan-drivers`. The root `zeron-engine` bin cannot be built here (its package links gpui), so a standalone crate at `/opt/engmini` (outside the repo, path deps on `crates/engine` and `crates/cli`) answers `--build-id`, `--version`, `--noop-browser` and runs the engine from env. A mock chat sends and gets its reply; `zgx inspect --app <pid>` drives it (`/opt/engmini/DRIVE.md`). `snapshot` gives no picture on X11; numbers are software-rendered Linux, behaviour only.
 
 ## Current State
 

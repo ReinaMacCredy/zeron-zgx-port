@@ -15,7 +15,7 @@ Read `BRIEF-COMMON.md` first, then this. Where they differ, this file wins.
 
 ## Running the app
 
-There is no running Dev here (see NOTES.md, "Cloud: Dev launch"). Prove behaviour with Luau tests (`zgx test ui`, fixtures, `app:press`, `app:key`, frame counts the test harness gives) and Rust tests. Colours, pixels, shots, feel, real popups, popcap, frame counts on a live window, keystroke timing on a Dev: none of it is run here.
+A live mock Dev runs here under Xvfb `:99`: engine `/opt/engmini/target/debug/zeron-engine` (built from `crates/engine` without gpui), app `apps/zgx/target/debug/zeron-zgx`. Read `/opt/engmini/DRIVE.md` for launch (`/opt/engmini/launch.sh [UI_DIR]`), quit (`/opt/engmini/quit.sh`), driving with `zgx inspect --app $PID` (tree, find, click, type, key, wait, mark, frames) and the mock chat recipe. Rebuild the host with `cargo build` from `apps/zgx` (debug) before launching when `apps/zgx/src` changed. Use it for behaviour: keys, focus, click outside, idle frames, timing. Its numbers are Linux under Xvfb with software rendering: say so beside each, and never let them stand in for the Mac's. `snapshot` does not work; `DISPLAY=:99 import -window root <png>` gives a shot good for layout only. Colours, pixels, real popups, feel and keystroke timing still go on the Mac list. One Dev at a time: quit it when done.
 
 ## Mac proof list
 
