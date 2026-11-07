@@ -50,3 +50,13 @@ Shots side by side with gpui, both themes, with art and without: each tab, searc
 Tests: full `zgx test ui` alone, then `cargo test --no-fail-fast --tests` from `apps/zgx`, against the known red list. `ZERON_V2_BLESS=1` for v2 copies, last, after every other edit. Run the full suites after your last edit, comment-only ones included.
 
 Report: `.maestro/topic/zgx-port/u18-report.md`, shots `.maestro/topic/zgx-port/shots/u18-*`. Working tree only, nothing committed. Quit your Dev at the end and name folders left behind.
+
+## Cloud resume (2026-11-07, overrides the above where they differ)
+
+Rules: also `.maestro/topic/zgx-port/CLOUD-RULES.md`, which wins over BRIEF-COMMON and over the Proof, Saving and Dev lines above.
+
+- The Lead has applied `u18-wip/ui-scratch-vs-head.patch` to `apps/zgx/ui` in place; `apps/zgx/src/chat.rs` already carries `chat-rs.patch`. There is no scratch tree: work in `apps/zgx/ui` directly.
+- Start from `u18-report.md` `## Paused`, "Next, in order": step 1 (the 10 failures it lists, rerun first: the list predates the last edits), 2 (v2 copies, then drop `M.picks`), 3 (`compactModelPicker` in `src/carried_settings.rs`, new-model notice, run the existing catalog Rust tests, add one for `tabs_of`/`description`/`new` only if no test covers it), then the rows left (provider instances, hover config card, option-row hover intent, "Other pickers" rows verified one by one), 8 (checklist verdict cells), 9 (full suites against the Linux baseline in NOTES.md).
+- Steps 4 to 6 (Dev 64, gpui Dev 72, popcap, shots, frames, keystroke bench) become the `## Mac proof list` in the report, with exact steps. Behaviour they would prove that a Luau test can prove instead (keys, focus return, click outside, a pick landing with the switch note, the composer width staying put as the chip label changes, no watch left after close), prove in a test here.
+- Step 7 (upstream PRs) goes on the Mac list: no `gh` here.
+- Rewrite `u18-report.md` as the full report; keep the Paused section below it under `## History: paused on the Mac`.

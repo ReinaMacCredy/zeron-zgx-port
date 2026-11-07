@@ -4,6 +4,47 @@ Overwritten handoff, never appended; history lives in trace and decisions.
 
 Base: 263a9bb18 (main)
 
+## Cloud baseline (2026-11-07, Linux, HEAD 627d3da, U18 UI not applied)
+
+Toolchain: Zig 0.16 from PyPI `ziglang==0.16.0` at `/opt/zig016/ziglang/zig` (ziglang.org is blocked); `zgx` CLI built at rev 50ef4515 with `inspect,i18n` at `/opt/zgxcli/bin/zgx`; host needed `libdbus-1-dev`. Lists in `.maestro/topic/zgx-port/cloud/base-*.reds`, compare with `cloud/compare.sh`, both suites with `cloud/full.sh <tag>`.
+
+- UI `zgx test ui`: 1124 passed, 16 failed (9 min 50 s):
+  - `A chat shows the art only with Chat background on, by its placement (ui/tests/appearance_frame.test.luau)` (Linux only: Mac list)
+  - `About says which Zeron this is, and that this app isn't what updates (ui/tests/settings_in_place.test.luau)` (Linux only: Mac list)
+  - `Advanced look: shut at first, and a search landing past it opens it (ui/tests/appearance_frame.test.luau)` (Linux only: Mac list)
+  - `Appearance: Chat background's tuning shows with it on, its preview among it (ui/tests/appearance_frame.test.luau)` (Linux only: Mac list)
+  - `Appearance: the frame's rows come and go as Zeron's (ui/tests/appearance_frame.test.luau)` (Linux only: Mac list)
+  - `Settings → Appshots records a new shortcut, and Escape keeps the old one (ui/tests/appshots.test.luau)` (Linux only: Mac list)
+  - `Settings → Appshots says what each permission needs, and nothing once granted (ui/tests/appshots.test.luau)` (Linux only: Mac list)
+  - `Shortcuts shows the Appshot hotkey while Appshots are on, as set, and sends you to change it (ui/tests/settings_in_place.test.luau)` (Linux only: Mac list)
+  - `The art's hero is the window's 72%, 760 at most, from the window's top; a plugin's stays in its place (ui/tests/appearance_frame.test.luau)` (Linux only: Mac list)
+  - `a model's name rolls into place: the chip eases once, and nothing moves as the roll lets go (ui/tests/chat_actions.test.luau)` (Linux only: Mac list)
+  - `a plugin's page is listed under Plugins while it's on, and goes when it's off (ui/tests/plugin_settings.test.luau)` (Linux only: Mac list)
+  - `a settings link (About's rows): Open, as its click, and Copy link (ui/tests/link_menus.test.luau)` (Linux only: Mac list)
+  - `editor menu: a secondary click in an editor opens the design system's menu (ui/tests/editor_menu.test.luau)` (Linux only: Mac list)
+  - `the pages are one tab list: the open one selected, the arrows between them; the search's hint reads as one (ui/tests/settings_in_place.test.luau)` (Linux only: Mac list)
+  - `thousands archived: only the rows the page shows are built, to the very last (ui/tests/settings_archived.test.luau)` (Linux only: Mac list)
+  - `with nothing holding the keys a letter or Cmd+V goes to the composer; an arrow or another chord doesn't (ui/tests/shell_keyboard.test.luau)` (Linux only: Mac list)
+- Host `cargo test --no-fail-fast --tests`: 589 passed, 12 failed, 20 ignored (3 min 11 s):
+  - `a_reload_keeps_the_sidebar_and_settings_where_they_were_scrolled`
+  - `a_thought_being_written_fades_its_words_in` (Linux only: Mac list)
+  - `editor_menu::tests::each_item_acts_on_the_selection_the_menu_opened_on_the_first_time` (Linux only: Mac list)
+  - `editor_scroll_tests::a_sideways_swipe_brings_back_what_the_caret_scrolled_away` (Linux only: Mac list)
+  - `fit_tests::a_window_resize_moves_everything_one_way`
+  - `menu_bar_tests::two_plugins_with_one_key_the_first_keeps_it` (Linux only: Mac list)
+  - `no_debugging_left_in_src`
+  - `no_debugging_left_in_ui`
+  - `shortcut_tests::a_rebound_shortcut_takes_effect_at_once` (Linux only: Mac list)
+  - `shortcut_tests::the_shortcuts_reach_their_commands_from_any_focus` (Linux only: Mac list)
+  - `the_controls_slide_to_the_lights_place_in_full_screen_and_back`
+  - `the_engine_s_subcommands_run_in_the_helper_beside_the_app` (Linux only: Mac list)
+
+Each unit is held to this list: no new red. Linux-only reds go on the Mac list (MAC-PROOFS.md) to confirm green there.
+
+## Cloud: Dev launch
+
+`zeron-zgx` (debug) runs under Xvfb `:99` after installing `libxkbcommon-x11-0`, with `--inspect` serving its devtools socket. No engine: `zeron-engine` is a bin of the root `zeron` package, which links `zeron-ui` (gpui), whose Linux build needs xkbcommon, wayland and alsa dev libraries and more disk than the session has. Without an engine there are no mock chats, so behaviour is proven by Luau and Rust tests; see each report.
+
 ## Current State
 
 U1-U11 committed (U11 at 63efb40da), then Reina's shell fixes: X close at 355ca1a66 (an empty `ui.each` takes 16 pt; why was not traced, other empty `ui.each` sites not audited), Settings sidebar at c0983f61e, shell chrome A2 + B2 + C1 committed after an independent review (`.maestro/topic/zgx-port/shell-chrome-review.md`, 14 findings all closed in `shell-chrome-report.md`). U12 sidebar committed at c0013b147 after an independent review (`u12-review.md`, 21 findings answered in `u12-report.md` "After review"; 14 measured and rejected, 20 partly). Tab with Inset off equals Inset on at 6c3f96d16. U13 picker committed at 7b995695f after an independent review (`u13-review.md`, answered in `u13-report.md` "After review"); Reina then asked for the card to be centred, done at b9a51e824 on gpui's line, ⌘K included. U14 Sidecar and split committed at 97f5474f5 after an independent review (`u14-review.md`, answered in `u14-report.md` "After review"). Zoom fix merged at e8f1fbd3f; its worktree `.maestro/worktree/zoom-stretch` and branch stay until Reina is done with Dev 69, then `git worktree remove --force` and `git branch -d zoom-stretch`. zgx pinned to our fork. Reina accepts once after U29 (`okay rồi tiếp tục tới khi xong đi toi nghiệm thu 1 lần`, repeated 2026-11-06: `xong hết thì cứ tiếp tục đến khi end nhá`).
