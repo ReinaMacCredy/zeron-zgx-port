@@ -27,7 +27,7 @@ Counts are rows, not features, and the grain is one thing a person can see or do
 
 From usage group A only, MISSING or PARTIAL, in the report's order. Each item names the table to read.
 
-1. **Threads across chats.** `@` lists no threads, so no `@thread` by typing, only by dropping a row (Composer > At menu). No "Message from/to", "Started thread" or "by {creator}" rows (Transcript > User message row, Sub-agent rows; Sidebar > Session row). Palette rows do not drag into a composer (Palette > card).
+1. **Threads across chats.** U21: `@` lists threads; Started thread, Message to/from, peer From rows, delegate chips with route badge and limit card, wake rows, child tabs with Open parent are built (Transcript > User message row, Sub-agent rows; Composer > At menu, Side chats). Left: the route badge's popover, open-by-label has no zgx door (no tray), looks on the Mac (U21-M1 to M6). Palette rows do not drag into a composer (Palette > card).
 2. **`html_render`, mockups, live preview.** All 15 card rows MISSING, plus the host (Transcript > HTML cards; Right side > Browser). No `html_render` or `HtmlPreview` anywhere in zgx. This needs a native host, not just UI.
 3. **Attachments and quotes.** Images are 40-high chips, not 120 px tiles, long paste is drawn in `ds/` but no screen passes `on_paste_text`, so it lands as plain text; no pasted-text viewer (Composer > Attachments).
 4. **Text annotations.** zgx has a Mention and Attach pill for plain quotes. Comment input, highlight, numbered badge, hover card, comment delivery and the Markdown pane are MISSING (Annotations).
@@ -1160,10 +1160,10 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Comments badge above the bubble, hover card with the comments | crates/ui/src/badges.rs:21 | PARTIAL | apps/zgx/src/chat.rs:2094 `fn comments_chip` parts them from the prompt as one chip; no hover card with each comment | - | C |
 | Terminal badge above the bubble | crates/ui/src/badges.rs:22 | MISSING | Searched `Terminal selection`, `terminal_selection` in chat.rs: empty, block stays in the words | core? | C |
 | Pull request badge above the bubble | crates/ui/src/badges.rs:20 | MISSING | Searched `PullRequest`, `Pull request` in chat.rs: empty | core? | C |
-| Message from [logo] Chat caption over an agent-sent message | crates/ui/src/transcript.rs:9397 | MISSING | Searched `Message from`, `sender`, `agent_messages` in chat.rs, apps/zgx/ui/ds/user_message.luau: empty | core? | A |
-| From [mark] thread, clock, hairline rule; peer message as left prose, not a bubble; several senders named | crates/ui/src/transcript.rs:11169 | MISSING | Searched `fromChatId`, `from_chat` in chat.rs: empty. Such a message draws as the user's own bubble | core? | A |
-| Auto-continue caption over a self-sent turn | crates/ui/src/transcript.rs:11256 | MISSING | Searched `Auto-continue` under the scope: empty | core? | A |
-| Delegate wake row with Open subagent instead of a bubble | crates/ui/src/transcript.rs:5368 | PARTIAL | apps/zgx/src/chat.rs:2591 `fn handback_quotes` shows the text as a quoted user bubble; no summary row, no Open subagent | core? | A |
+| Message from [logo] Chat caption over an agent-sent message | crates/ui/src/transcript.rs:9397 | HAVE | ds/transcript.luau `sender_line` (earlier unit, row was stale); Luau tests/chat_sender | core? | A |
+| From [mark] thread, clock, hairline rule; peer message as left prose, not a bubble; several senders named | crates/ui/src/transcript.rs:11169 | HAVE | U21: `fromChatId` → `from_chat`, `steps`, `clock` (src/chat.rs), `Threads.From` + prose; Rust `a_message_from_another_thread_says_whose_and_what_woke`, Luau | core? | A |
+| Auto-continue caption over a self-sent turn | crates/ui/src/transcript.rs:11256 | HAVE | U21: `from_chat` equal to the chat, `Threads.AutoContinue`; Luau | core? | A |
+| Delegate wake row with Open subagent instead of a bubble | crates/ui/src/transcript.rs:5368 | HAVE | U21: `wake` ids from the delegated child, `Threads.Wake` with Open subagent; Luau | core? | A |
 | Step handback reply set as a quote | crates/ui/src/transcript.rs:1814 | HAVE | apps/zgx/src/chat.rs:2480 `handback_quotes(&text).unwrap_or(text)` turns `<agent-response>` into a markdown quote | - | C |
 | Supervisor wake row (Wake, N events, clock) | crates/ui/src/transcript.rs:5458 | MISSING | Searched `Wake`, `wake`, `supervisor_wake` in chat.rs, apps/zgx/ui/ds/transcript.luau: only the handback comment at chat.rs:2589 | core? | C |
 | Resume prompt shown as a Resumed divider with the prompt as hint | crates/ui/src/transcript.rs:1760 | MISSING | Searched `RESUME_PROMPT`, `Resumed`: empty. It draws as a user bubble with the raw prompt | core? | - |
@@ -1266,19 +1266,19 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Spawn row opens the subagent's transcript | crates/ui/src/transcript.rs:12923 | HAVE | apps/zgx/ui/ds/activity.luau:444 `open_subagent(sub)`; apps/zgx/ui/screens/chat/session.luau:276 `lanes.open_subagent` | - | A |
-| Spawn card: bordered, brand or model mark tile | crates/ui/src/transcript.rs:15887 | MISSING | apps/zgx/ui/ds/activity.luau:93 `agent = "bot"` plain tree row. Searched `subagent_model`, `agent_brand` in chat.rs: empty | core? | A |
-| Spawn card: model or agent-type tag on the right | crates/ui/src/transcript.rs:15209 | MISSING | Searched `spawnTag`, `subagentModel`: empty | core? | A |
-| Spawn card: running mini spinner, failed danger tint | crates/ui/src/transcript.rs:15233 | PARTIAL | chat.rs:3203 carries `subagentStatus`; apps/zgx/ui/ds/activity.luau:459 shows a loader only for the group's last row, status unused | template? | A |
-| Spawn card: accent border while its tab is open; open arrow tile | crates/ui/src/transcript.rs:15279 | MISSING | apps/zgx/ui/ds/activity.luau:415 row has no such state | template? | A |
-| Agent spawn groups stay always open, no fold | crates/ui/src/transcript.rs:518 | PARTIAL | chat.rs:2730 keeps agents in their own group, but apps/zgx/ui/ds/activity.luau folds it under a header on settle | template? | A |
-| Delegate chip: harness mark, title, role and model, state and elapsed, spinner, open arrow | crates/ui/src/transcript.rs:15697 | MISSING | Searched `delegate_task`, `delegateTask` under the scope: empty; `is_agent` at chat.rs:3028 matches Agent only, so it reads Used zeron.delegate_task | core? | A |
-| Route badge on delegate and thread rows | crates/ui/src/transcript.rs:12839 | MISSING | Searched `delegateRoute`, `delegate_route`, `route_badge`: empty | core? | A |
-| Native route row with Open subagent | crates/ui/src/transcript.rs:4866 | MISSING | Same searches, empty | core? | A |
-| Started thread line, title, Open, hairline | crates/ui/src/transcript.rs:15632 | MISSING | Searched `create_thread`, `Started thread`: empty | core? | A |
-| Message to [logo] Chat or Couldn't message (RowKind::SentMessage), dim while pending | crates/ui/src/transcript.rs:11329 | MISSING | Searched `send_message`, `agent_messages` in chat.rs: empty; reads Used zeron.send_message | core? | A |
-| Limit card under a delegate: Switch to X or Wait, countdown bar, Cancel, act button | crates/ui/src/limit_card.rs:96 | MISSING | Searched `limitResume`, `LimitOffer`, `resolve_offer`, `auto.resume` under the scope: empty. Wiring crates/ui/src/transcript.rs:5239 | core? | B |
-| Limit notice in a chat's own composer | crates/ui/src/composer/limit_notice.rs:1 | MISSING | Same search; composer-pills owns the row, repeated for the limit card's other half | core? | B |
+| Spawn row opens the subagent's transcript | crates/ui/src/transcript.rs:12923 | HAVE | U21: ds/transcript_threads.luau `Spawn` card, whole card opens `lanes.open_subagent`; Luau `threads: spawn cards say their tag and state, and open their subagent` | - | A |
+| Spawn card: bordered, brand or model mark tile | crates/ui/src/transcript.rs:15887 | PARTIAL (Mac proof U21-M1) | U21: `Spawn` card (border, 18 tile, `agent_brand_icon` rule: the spawn's maker else the chat's mark); wired and Luau-tested; look unproven on the Mac | core? | A |
+| Spawn card: model or agent-type tag on the right | crates/ui/src/transcript.rs:15209 | HAVE | U21: src/chat.rs `spawn_tag` (named model labelled by its maker's catalog, else `subagent_type`); Rust `rows_for_threads_across_chats_come_from_the_engine_s_parts`, Luau spawn test | core? | A |
+| Spawn card: running mini spinner, failed danger tint | crates/ui/src/transcript.rs:15233 | PARTIAL (Mac proof U21-M1) | U21: spinner only while running, state in words (Running, Done, Failed, Stopped); Luau `threads: a spinner stands only beside what runs` (count 2, 0 once settled); tint is visual | template? | A |
+| Spawn card: accent border while its tab is open; open arrow tile | crates/ui/src/transcript.rs:15279 | PARTIAL (Mac proof U21-M1) | U21: open state from the panel's `lanes_card.open_ids`; Luau `threads: an open tab gives its card the open state`; the edge colour is visual | template? | A |
+| Agent spawn groups stay always open, no fold | crates/ui/src/transcript.rs:518 | HAVE | U21: ds/activity.luau a group of spawns, delegates or threads is a column of cards, no header or fold; Luau threads tests read them without opening | template? | A |
+| Delegate chip: harness mark, title, role and model, state and elapsed, spinner, open arrow | crates/ui/src/transcript.rs:15697 | PARTIAL (Mac proof U21-M2) | U21: `Delegate` chip from the child's row (src/sessions.rs `delegated_end`, `route`, `delegated_by`); words Luau-tested ("Completed in 2m 3s", "Hit usage limit"), opens the child in this chat's panel; look on the Mac | core? | A |
+| Route badge on delegate and thread rows | crates/ui/src/transcript.rs:12839 | PARTIAL | U21: `RouteBadge` (routed, chosen by agent, fell back (reason, resets at)), role in its tooltip; Rust `route_value`, Luau. gpui's hover popover (Ran as, Asked, Why, Routing and Usage links) not ported | core? | A |
+| Native route row with Open subagent | crates/ui/src/transcript.rs:4866 | HAVE | U21: src/chat.rs `native_route_block` (delegateRoute without a child), `Delegate { native }` on the chat's own agent, nothing to open (gpui's has no open either); Rust + Luau | core? | A |
+| Started thread line, title, Open, hairline | crates/ui/src/transcript.rs:15632 | HAVE | U21: `Started` (create_thread bound by subagentRef, title as listed now), Open opens the thread in this chat's panel; Luau `threads: Started thread ...` | core? | A |
+| Message to [logo] Chat or Couldn't message (RowKind::SentMessage), dim while pending | crates/ui/src/transcript.rs:11329 | HAVE | U21: src/chat.rs `sent_blocks` (outgoing_messages, one a recipient); words differ per state (Sending to, Message to, Couldn't message); Rust `a_message_on_its_way_is_dimmed_and_not_once_it_lands` (0.65), Luau words; live on the Linux Dev | core? | A |
+| Limit card under a delegate: Switch to X or Wait, countdown bar, Cancel, act button | crates/ui/src/limit_card.rs:96 | PARTIAL (Mac proof U21-M3) | U21: `LimitCard` from src/chat.rs `offered_limits`/`limit_value` (act_at, target), `chat.limit` hold/switch/wait; Luau `threads: the limit card offers ...`; mock can't give a delegate an offer (fixture); look on the Mac | core? | B |
+| Limit notice in a chat's own composer | crates/ui/src/composer/limit_notice.rs:1 | HAVE | ds/composer_limit.luau, screens/chat/composer.luau `limit()` (earlier unit); Luau `a limit says who and when, and waiting says something else` | core? | B |
 
 ### Error and question rows
 
@@ -1750,7 +1750,7 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Shell row: Stop | crates/ui/src/composer/background.rs:966 | HAVE | U17 `ShellStop`, pressed on Dev 64. After review: gated on `session.shells_stoppable`. | - | C |
 | Shell row: latest output line | crates/ui/src/composer/background.rs:983 | HAVE | U17 `shell_line` from `chat.shell_output`; `u17-shells-output-dark` | core? | C |
 | Shell drill-in log, Copy, Jump to latest | crates/ui/src/composer/background.rs:1702 | HAVE | U17 `ShellDetail`; `u17-shell-detail-dark` | core? | C |
-| Stop all for shells | crates/ui/src/composer/background.rs:653 | PARTIAL | U17 Sidecar's Stop all (U16) is gpui's door to `stop_all_background`, `sidecar.luau` `stop_all`; it stops shells only, gpui's also the agents that can stop. Kept there | template? | C |
+| Stop all for shells | crates/ui/src/composer/background.rs:653 | HAVE | U21: Sidecar Stop all through screens/chat/roster.luau `stoppable` (agents that can stop, shells where stoppable, no other task kind), `Pills.stop_all`; Luau tests/sidecar_stop_all, falsified | template? | C |
 
 ### Answer pill and waiting card
 
@@ -1902,8 +1902,8 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 |---|---|---|---|---|---|
 | File rows, search as typed | crates/ui/src/composer/mentions.rs:693 | HAVE | apps/zgx/ui/screens/chat/composer.luau:592 `files.search(target, t.query)`, rows at :600 with `file = not f.dir` | - | A |
 | Folder rows | crates/ui/src/composer/mentions.rs:745 | HAVE | apps/zgx/ui/screens/chat/composer.luau:605 `dir = f.dir`; apps/zgx/ui/ds/composer_mentions.luau:211 `FileIcon { dir = item.dir }` | - | A |
-| Thread rows in `@`: harness mark, title, status badge, project, "Threads" heading | crates/ui/src/composer/mentions.rs:430 | MISSING | U15: hand-off U21 | core? | A |
-| Mention self refused "This is the open thread" | crates/ui/src/composer.rs:8546 | HAVE | U15: shared.luau refused; tests | template? | A |
+| Thread rows in `@`: harness mark, title, status badge, project, "Threads" heading | crates/ui/src/composer/mentions.rs:430 | HAVE | U21: screens/chat/completions.luau `thread_items` (this device, own project first, 6, never the open chat), ds/composer_mentions.luau thread rows; Luau tests/chat_thread_mentions | core? | A |
+| Mention self refused "This is the open thread" | crates/ui/src/composer.rs:8546 | HAVE | U15 drop path refused; U21 `@` leaves the open chat out (gpui's exclude); Luau `@ threads: the open chat can't be mentioned`, falsified | template? | A |
 | Task rows in `@`: status icon, column word, project, "Tasks" heading | crates/ui/src/composer/mentions.rs:551 | MISSING | U15: left: no Tasks in zgx (trimmed by decision) | engine? | C |
 | `task ` scope, "Tasks only" line, 'Delete "task " to search everything' | crates/ui/src/composer/mentions.rs:782 | MISSING | U15: left: no Tasks in zgx | engine? | C |
 | Empty lines "No files available", "No matching files, threads or tasks" | crates/ui/src/composer/mentions.rs:684 | HAVE | U15: ds/composer_mentions.luau; mentions tests | template? | A |
@@ -2123,10 +2123,10 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Session lanes card from title bar | crates/ui/src/shell/side_chats.rs:249 | PARTIAL | apps/zgx/ui/screens/chat/lanes.luau:45 `chat_lanes_enabled` false; card built, off by flag | template? | B |
 | Side chat's own context ring | crates/ui/src/shell/side_chats.rs:491 | HAVE | apps/zgx/ui/screens/chat/lane_tab.luau:372 `usage` | - | B |
 | Deleted side chat removes its tab, closes empty pane | crates/ui/src/shell/side_chats.rs:410 | UNSURE | rg `remove`, `deleted`, `gone` in apps/zgx/ui/screens/panel/init.luau found no side-chat path; delete one with its tab open to settle | template? | B |
-| Delegated thread line "Subagent of parent", Open parent | crates/ui/src/shell/side_chats.rs:445 | MISSING | Searched `Open parent`, `delegate` in lanes, lane_tab, home: empty | core? | A |
-| Open a child by kind, pending 10 s while it arrives | crates/ui/src/shell/children.rs:5 | MISSING | Searched `pending_child`, kinds in apps/zgx/ui/screens/chat/lanes.luau: only the open-tab path | core? | A |
-| Child kind marks Agent, Fork, Side chat with brand | crates/ui/src/shell/children.rs:19 | PARTIAL | apps/zgx/ui/screens/chat/lane_tab.luau:58 labels side_chat and subagent only; no fork or agent-thread kind | template? | A |
-| Open agent of a thread by label | crates/ui/src/shell/children.rs:203 | PARTIAL | apps/zgx/ui/screens/chat/session.luau:276 on_open_subagent from a spawn chip only | core? | A |
+| Delegated thread line "Subagent of parent", Open parent | crates/ui/src/shell/side_chats.rs:445 | HAVE | U21: screens/chat/lane_tab.luau `owner_line` (child's `delegated_by`); Luau `children: a delegated task's chat ...` | core? | A |
+| Open a child by kind, pending 10 s while it arrives | crates/ui/src/shell/children.rs:5 | HAVE | U21: screens/chat/lanes.luau `open_child`, `pending` (10 s); Luau `children: one asked for before it's listed ...`, `... within 10 seconds ...` | core? | A |
+| Child kind marks Agent, Fork, Side chat with brand | crates/ui/src/shell/children.rs:19 | PARTIAL (Mac proof U21-M4) | U21: lane_tab `TabIcon`: an agent's thread or subagent its provider's mark, a fork git-branch, a side chat its icon; no test reads an icon | template? | A |
+| Open agent of a thread by label | crates/ui/src/shell/children.rs:203 | PARTIAL | U21: lanes `open_agent_of` (parent opened, the spawn by its title, 10 s); Luau `children: an agent asked for by its label alone ...`; gpui's only door is the Cmd+I tray, MISSING in zgx, so no zgx surface calls it yet | core? | A |
 
 ### Coverage notes
 
@@ -2456,7 +2456,7 @@ Searches behind every MISSING here: `sidecar`, `Sidecar`, `Live state`, `sidecar
 | Beside: "N more" and "Show fewer" past 8 | crates/ui/src/shell/summary.rs:867 | HAVE | u14: pressed on Dev 65: 3 more, Show fewer, back | template? | A |
 | Beside: running shell rows with command, elapsed and hover Stop | crates/ui/src/shell/summary.rs:887 | PARTIAL | u14: command, elapsed, hover Stop shown; pressing it reaches store.stop_task, mock keeps the row, so the stop itself not seen | template? | A |
 | Beside: "Task: title" row with "step N of M", opens mission | crates/ui/src/shell/summary.rs:906 | MISSING | u14 left: Task and mission, U26 | engine? | C |
-| Beside: "Stop all" foot row | crates/ui/src/shell/summary.rs:923 | PARTIAL | u14: row present while tasks run; press sent on Dev 65, mock keeps the rows, stop itself not seen. Delegated agents TASK_CANCEL not included | template? | A |
+| Beside: "Stop all" foot row | crates/ui/src/shell/summary.rs:923 | HAVE | U21: shown only while something can stop (`Roster.stoppable`), stops gpui's `stoppable_runs` incl. delegated agents (TASK_CANCEL through `cancel_delegate`); Luau tests/sidecar_stop_all | template? | A |
 | Beside: "Nothing beside this thread" empty line | crates/ui/src/shell/summary.rs:930 | HAVE | u14: #sidecar-panel-empty; shot u14-zc-empty-dark | template? | C |
 | Actions section in the column and rail popover (rows themselves: see Project Actions) | crates/ui/src/shell/summary.rs:461 | HAVE | u14: screens/panel/actions.luau shared with panel home | template? | C |
 | Actions section: run status tint Running, Done, Failed from terminal exit | crates/ui/src/shell/summary.rs:503 | HAVE | u14 after review: a report on a stream of the host's own (`terminal.run_report`), digits then BEL or the exit item, latest wins; shell 133;D, malformed, lost bridge read Running on Dev 64; rejected run Failed; lost engine no status | core? | C |
