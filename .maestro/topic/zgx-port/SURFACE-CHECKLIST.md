@@ -9,17 +9,17 @@ Verdicts: HAVE (same function, wired into the real app), PARTIAL (the row says w
 | Frame | 40 | 43 | 118 | 7 | 208 |
 | Sidebar | 102 | 40 | 83 | 8 | 233 |
 | New chat and pages | 46 | 50 | 185 | 8 | 289 |
-| Transcript | 80 | 27 | 125 | 5 | 237 |
+| Transcript | 87 | 35 | 110 | 5 | 237 |
 | Annotations | 91 | 21 | 20 | 0 | 132 |
 | Composer | 94 | 50 | 182 | 4 | 330 |
 | Model picker | 36 | 40 | 103 | 4 | 183 |
-| Right side | 96 | 42 | 78 | 5 | 221 |
+| Right side | 96 | 44 | 76 | 5 | 221 |
 | PR and Git | 102 | 66 | 93 | 3 | 264 |
 | Tasks, Supervisor, Inbox | 0 | 3 | 259 | 0 | 262 |
 | Settings | 102 | 50 | 190 | 1 | 343 |
 | Palette | 108 | 47 | 69 | 12 | 236 |
 | Native hosts | 25 | 17 | 131 | 2 | 175 |
-| **Total** | **922** | **496** | **1636** | **59** | **3113** |
+| **Total** | **929** | **506** | **1619** | **59** | **3113** |
 
 Counts are rows, not features, and the grain is one thing a person can see or do. 148 rows cite the same gpui line as a row in another region, where two regions meet (composer pills, footer pickers, shortcuts); same-line verdict conflicts were reconciled, see Verification. 13 rows have no gpui location: zgx-only behaviour noted beside its gpui neighbour.
 
@@ -28,7 +28,7 @@ Counts are rows, not features, and the grain is one thing a person can see or do
 From usage group A only, MISSING or PARTIAL, in the report's order. Each item names the table to read.
 
 1. **Threads across chats.** U21: `@` lists threads; Started thread, Message to/from, peer From rows, delegate chips with route badge and limit card, wake rows, child tabs with Open parent are built (Transcript > User message row, Sub-agent rows; Composer > At menu, Side chats). Left: the route badge's popover, open-by-label has no zgx door (no tray), looks on the Mac (U21-M1 to M6). Palette rows do not drag into a composer (Palette > card).
-2. **`html_render`, mockups, live preview.** All 15 card rows MISSING, plus the host (Transcript > HTML cards; Right side > Browser). No `html_render` or `HtmlPreview` anywhere in zgx. This needs a native host, not just UI.
+2. **`html_render`, mockups, live preview.** U23: the card, the dev server card, the sheet, the "Open in" cards and option picks into the composer's tray are built over the host moved to zeron_proto (Transcript > HTML cards). Left: the page live in WKWebView and the looks (U23-M1 to M8), the per-app chooser, the `html_preview` host (the agent's screenshots: not in U23).
 3. **Attachments and quotes.** Images are 40-high chips, not 120 px tiles, long paste is drawn in `ds/` but no screen passes `on_paste_text`, so it lands as plain text; no pasted-text viewer (Composer > Attachments).
 4. **Text annotations.** U22: Zeron's pill (Add to chat, Ask in side chat), comment input, numbered badges and tips, the composer's one chip and card, Zeron's delivery block read back as badges, and the Markdown preview are built (Annotations). Left: looks on the Mac (U22-M1 to M7), the wash by words not range, the anchor scaled on a rewrap rather than a text range, the pinned tip let go by a press only, no mic.
 5. **Compaction and context.** Every compaction row is MISSING (Transcript > Compaction): `apps/zgx/src/chat.rs:2558` keeps only `switch` among system entries, so they are dropped, not drawn differently. Also `/compact`, Compact context button and resume card (Composer > Slash menu, Footer, Notices), Settings > Compaction and Lab, per-chat context in the picker.
@@ -1379,21 +1379,21 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| html_render page card: globe, title, expand, page live above the reply | crates/ui/src/transcript/html_card.rs:480 | MISSING | Searched `html_render`, `HtmlRender`, `html_preview`, `HtmlPreview`, `WatchHtml`, `PublishHtml` under the scope: empty. Reads Used zeron.html_render. Sanitised page build crates/ui/src/html_render.rs:1 | engine? | A |
-| Page height follows content, capped at the agent's | crates/ui/src/transcript/html_card.rs:497 | MISSING | Same search | engine? | A |
-| Page unavailable: not available on this device; macOS-only note | crates/ui/src/transcript/html_card.rs:568 | MISSING | Same search | core? | A |
-| Live localhost card: label, webview in the thread | crates/ui/src/transcript/html_card.rs:583 | MISSING | Same search. apps/zgx/src/previews.rs lists ports for the panel only, no transcript card | engine? | A |
-| Live card: Reload | crates/ui/src/transcript/html_card.rs:679 | MISSING | Same search | engine? | A |
-| Live card: open in browser arrow | crates/ui/src/transcript/html_card.rs:687 | MISSING | Same search | core? | A |
-| Live card: X is not responding, Retry | crates/ui/src/transcript/html_card.rs:728 | MISSING | Same search | core? | A |
-| Live card on another device: Running on X | crates/ui/src/transcript/html_card.rs:605 | MISSING | Same search | core? | A |
-| Expanded sheet: title, Live and Source, Close | crates/ui/src/transcript/html_card.rs:1171 | MISSING | Same search | engine? | A |
-| Sheet: Save .html | crates/ui/src/transcript/html_card.rs:1175 | MISSING | Same search | core? | A |
-| Sheet: Open in browser (live page) | crates/ui/src/transcript/html_card.rs:1181 | MISSING | Same search | core? | A |
-| html_open card under a reply naming .html: Website, path, page title | crates/ui/src/transcript.rs:10062 | MISSING | Searched `html_open`, `Website ·`: empty (`Open in` hits only browser and files words). Target parse crates/ui/src/html_open.rs:28 | core? | A |
-| html_open: Open in split button with app icon, app chooser, Finding apps, Zeron | crates/ui/src/transcript.rs:10116 | MISSING | Same search | core? | A |
-| html_open menu: Reveal in Finder, Copy path | crates/ui/src/transcript.rs:10275 | MISSING | Same search | core? | A |
-| html_open disabled: on another device, no longer on disk | crates/ui/src/transcript.rs:10089 | MISSING | Same search | core? | A |
+| html_render page card: globe, title, expand, page live above the reply | crates/ui/src/transcript/html_card.rs:480 | PARTIAL (Mac proof U23-M1) | U23: ds/html_card.luau `Card`, chat.rs `html_block` (after its tool, outside the compact fold), src/html_pages.rs reads the stored page and gives it zeron_proto's shared bootstrap (`themed_page`). Luau tests/chat_pages, Rust `a_published_page_is_a_block_after_its_tool…`. Left: the page live in WKWebView, its look beside gpui | engine? | A |
+| Page height follows content, capped at the agent's | crates/ui/src/transcript/html_card.rs:497 | PARTIAL (Mac proof U23-M2) | U23: zeron_proto `frame_height`/`overflows` through `html.frame`; capped once it overflowed. Luau test (420, 640, 900 → 600, then stays). Left: a real page's size script reaching the view through `window.zgx` | engine? | A |
+| Page unavailable: not available on this device; macOS-only note | crates/ui/src/transcript/html_card.rs:568 | HAVE | U23: "This page is not available on this device." in the frame (Luau test). No macOS-only note: zgx shows pages on Linux too (WebKitGTK; a placeholder without it) | core? | A |
+| Live localhost card: label, webview in the thread | crates/ui/src/transcript/html_card.rs:583 | PARTIAL (Mac proof U23-M3) | U23: ds/html_card `Live`, label from zeron_proto `live_url`, `ui.webview { src }` (Luau test). Left: a real dev server live in WKWebView | engine? | A |
+| Live card: Reload | crates/ui/src/transcript/html_card.rs:679 | HAVE | U23: reloads and probes again (Luau test counts the probe) | engine? | A |
+| Live card: open in browser arrow | crates/ui/src/transcript/html_card.rs:687 | HAVE | U23: `open_url` (Luau test) | core? | A |
+| Live card: X is not responding, Retry | crates/ui/src/transcript/html_card.rs:728 | HAVE | U23: `html.reach` (the shipping app's `server_answers`), "localhost:5391 is not responding", Retry brings the page (Luau test). Probed on mount, Reload, Retry and a page error, not every 3 s (idle stays 0): see U23 defaults | core? | A |
+| Live card on another device: Running on X | crates/ui/src/transcript/html_card.rs:605 | HAVE | U23: "Running on Build box" at min(height, 120) (Luau test) | core? | A |
+| Expanded sheet: title, Live and Source, Close | crates/ui/src/transcript/html_card.rs:1171 | PARTIAL (Mac proof U23-M4) | U23: `ui.modal` sheet, title, Live and Source (zeron_proto `source_text`), Close, Escape (Luau test). Left: its look, a click outside on the Dev (the tests can't press a modal's backdrop), the backdrop dims where gpui's doesn't | engine? | A |
+| Sheet: Save .html | crates/ui/src/transcript/html_card.rs:1175 | PARTIAL (Mac proof U23-M4) | U23: `ui.save_file` named by zeron_proto `page_file_name`, `html.save` writes the page as the agent wrote it. Wired; the save dialog isn't driven in tests | core? | A |
+| Sheet: Open in browser (live page) | crates/ui/src/transcript/html_card.rs:1181 | PARTIAL (Mac proof U23-M4) | U23: wired (`open_url`), untested in the sheet | core? | A |
+| html_open card under a reply naming .html: Website, path, page title | crates/ui/src/transcript.rs:10062 | HAVE | U23: ds/html_card `OpenCards`; targets by zeron_proto `html_link_targets` (moved from crates/ui html_open.rs), title by `read_title`; linked ones, code spans only once found, at most 3 (Luau test, Rust chat test) | core? | A |
+| html_open: Open in split button with app icon, app chooser, Finding apps, Zeron | crates/ui/src/transcript.rs:10116 | PARTIAL (Mac proof U23-M6) | U23: split button, its app's icon, chooser with Zeron and Default browser, remembered (`html_open_app`). No per-app list (NSWorkspace's browsers): zgx's host has none yet | core? | A |
+| html_open menu: Reveal in Finder, Copy path | crates/ui/src/transcript.rs:10275 | PARTIAL (Mac proof U23-M6) | U23: both rows; Copy path tested (the clipboard), Reveal through `files.reveal`, untested | core? | A |
+| html_open disabled: on another device, no longer on disk | crates/ui/src/transcript.rs:10089 | HAVE | U23: "Website · on another device", "Website · no longer on disk", disabled (Luau tests) | core? | A |
 
 ### Images and visuals
 
@@ -2656,8 +2656,8 @@ Address suggestions, history, per site zoom, find in page, inspector, downloads 
 | Escape take over while an agent drives | crates/ui/src/browser/control_host.rs:19 | MISSING | `EscapeKillSwitch` counterpart: empty | engine? | B |
 | Permission UI for the agent browser | crates/ui/src/browser/control_host.rs:18 | MISSING | No prompt found; gpui's own is the computer approval flow, native-hosts region | engine? | B |
 | html_preview host: windowless page to PNG, height and console for the agent | crates/ui/src/browser/preview_host.rs:1 | MISSING | `HtmlPreview`, `WatchHtml`, `html_preview`: empty in apps/zgx/src and screens | engine? | A |
-| Inline browser: live html_render card in the transcript | crates/ui/src/browser/inline.rs:1 | MISSING | `html_render`, `inline` page in apps/zgx/ui/ds/transcript.luau, screens/chat: empty; transcript region shares it | engine? | A |
-| Inline card: armed input, snapshot under chrome, links leave for the browser, crash and unreachable signals | crates/ui/src/browser/inline.rs:40 | MISSING | As above | engine? | A |
+| Inline browser: live html_render card in the transcript | crates/ui/src/browser/inline.rs:1 | PARTIAL (Mac proof U23-M1) | U23: zgx's own `ui.webview` (WKWebView, WebKitGTK), kept by card id, six at most (the shipping app's MAX_LIVE_PAGES); see Transcript > HTML cards | engine? | A |
+| Inline card: armed input, snapshot under chrome, links leave for the browser, crash and unreachable signals | crates/ui/src/browser/inline.rs:40 | PARTIAL (Mac proof U23-M7) | U23: new windows leave for the browser; a live page's error probes its server. No armed input or snapshots: zgx draws its chrome over the page itself. A stored page's crash isn't signalled | engine? | A |
 
 ### Project Actions
 
