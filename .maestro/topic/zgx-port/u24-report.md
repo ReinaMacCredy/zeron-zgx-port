@@ -243,7 +243,7 @@ A Linux Dev under Xvfb with software rendering ran the U24 host and UI against `
   - the `Cargo.toml` row;
   - the code spans: `src/parse.rs:3` and `notes.md` linked under their names, `src/missing.rs` code.
 
-  Click each: Files opens at the line. Cmd-click as gpui does: note what gpui does (the cloud can't send a Cmd-click to a span) and whether zgx matches. Then select across "parse.rs" and paste: is there a U+2060 after it?
+  Click each: Files opens at the line. ⌘-click each in both apps: a file link opens nothing, a web link opens the default browser (gpui's `LinkAction::External`, refused for files in shell.rs `activate_session_link`; zgx's host test `a_cmd_click_on_a_file_link…` proves it headless). Also a code span naming `Makefile` (no `.`) in the M2 folder: linked, its glyph, and Files opens it.
 - **U24-M4 tool rows.**
   - Skill: sample the name (#c4b4ff dark, #7f22fe light) and click it, which opens SKILL.md (inside the folder).
   - The widget, bot and checklist glyphs beside gpui's.
@@ -263,7 +263,10 @@ A Linux Dev under Xvfb with software rendering ran the U24 host and UI against `
 - **U24-M9 thread mark.** A prompt mentioning a Claude chat and a Codex chat (`@` threads): each chip shows its brand mark (Claude's coral, OpenAI's in the text's ink), the same as gpui. A chat that isn't listed: the chat glyph.
 - **U24-M10 sent pasted text.** Paste 6,000 characters, then send. Compare the sent chip with gpui's 28-point pill, and press it: the viewer opens.
 - **U24-M11 tool pictures.** Open the M2 read row: the picture shows; check the size against gpui's 560×220 frame. Click it: the lightbox with both. A missing path: "Image unavailable".
-- **U24-M12 keyboard.** In a long mock chat, Shift+Tab from the composer into a reply's link: its strip shows. Tab: Copy, then Enter copies. Judge whether the two extra stops feel like too many doors.
+- **U24-M12 keyboard.** In a long mock chat of plain prompts and replies (the script's default turn with `ZERON_MOCK_REPEAT=20`), Shift+Tab from the composer, past its own buttons: the last reply's lane takes focus with the ring and its strip shows; Shift+Tab again, the prompt's; Tab: its Copy, Enter copies. Tab out to the composer: the strip goes unless the pointer is on it. Each message is now two stops (its lane, then Copy): judge whether that is too many doors in a long chat (gpui has none).
+- **U24-M14 Cmd-C across a file link.** On zgx Dev 60, in the M2 reply, drag-select from "The parser" past "parse.rs", press Cmd-C and paste into TextEdit and a Terminal: no invisible character after `parse.rs` (`pbpaste | xxd | grep -c 'e2 81 a0'` gives 0). zgx at the pinned rev already drops U+2060 in `selected_text` and `selected_html` (`crates/zgx/src/selection.rs` :1527-1561, :2618, :2705, ReinaMacCredy/zgx `zeron-fork`); the host test proves it headless, this checks the Mac's own Copy path.
+- **U24-M15 zgx core: a secure field's value in the inspect and accessibility trees.** A change to make on the zgx fork (`ReinaMacCredy/zgx`, `zeron-fork`), not made here: `crates/zgx-script/src/driver.rs` `tree_lines` prints a secure editor's value (`textbox "Secret" ="…"`) and its text child; mask both (dots, or no value), and give the accessibility value of a secure editor the same mask (`crates/zgx/src/` accessibility node building for editors). Then on the Mac: type `tskey-test` in the secret card, run `zeron app tree --target "Beta Dev 60"` and Accessibility Inspector on the field: neither shows `tskey-test`.
+- **U24-M16 split pane rows.** zgx Dev 60, two chats side by side (split), the second the M2 mock chat: in the right pane, Save securely on the secret card sends (the turn goes on), Log in on the signed-out error opens Settings > Providers, a `/model` chip changes that chat's model, and `parse.rs` has its glyph and opens. Then the same in a side-chat lane.
 - **U24-M13 reading place feel.** In a long mock chat, scroll up to the middle. Have the agent answer a question above the view (the script's ask) and an image load above (a slow `files.chat_image`). Nothing in view moves. Then steer mid-turn: no jump.
 
 ## Files touched
@@ -309,3 +312,85 @@ Folders left:
 - `/tmp/claude-0/…/scratchpad/u24` (HEAD's UI tree for the measure, backups used for falsification).
 
 No incremental dir was created: every build ran with `CARGO_INCREMENTAL=0`. I deleted the test binaries I built: my `--bin` unit test binary and the full run's second set. So the next host test run links again. `target/debug/zeron-zgx` is the full run's build of this tree.
+
+## After review
+
+The review (`u24-review.md`, 30 findings) was answered on top of HEAD `01a8333`, working tree only. Mock only, the seven variables unset for every run, no zgx core change, no `crates/**` change, no rustfmt.
+
+### Must fix
+
+1. **Lanes and split panes.** New `screens/chat/row_props.luau` `RowProps.add(props, chat, session, peek)` gives a transcript the same five row props (`on_secret`, `on_sign_in`, `current_model`, `on_model`, and `file_link` where the transcript has `open_link`) for one chat. The chat page (session.luau), `lane_tab.luau` (every split pane, the 6-pane tree and every lane), its v2 copy and `pills.luau` (a run's log, on the run's doc) all build their props through it. The run's log has no file opener, so its links get no glyph, as before. Luau `kinds: a split's pane saves a secret, signs in, picks a model and opens links as the chat page does` (shell fixture, two panes). It checks the glyph in the right pane, Save securely sending `secret:a2:req-9:tskey-9`, a `/model` chip configuring `a2`, and Log in reaching Providers. **Falsified:** lane_tab's props passed through without RowProps, the test fails at :555 (no glyph, `0` joiners for 3). The shell fixture's store now stubs `answer_secret` and `configure` and notes them.
+2. **Old host.** `Secret` calls `on_answer` under `pcall`. When the call raises, there is no `on_answer`, or anything but a promise comes back, the card stays, says "This version of Zeron can't save the secret here." (both locales), and Save securely and Decline stay enabled. `busy` is set only once a promise came back. Luau `kinds: on a host without the secret action…` (fixture `kinds_old_host` puts the real `ui.call` back). **Falsified:** the call made without `pcall` and `busy` set first, the test fails at :418 with "no host action named `chat.answer_secret`".
+3. **and 4. One resolver for tool names and code-span links.**
+   - A tool row's file is made a link target (`file://` for an absolute path, a `zeron-file:` mention for a relative one, in ds/transcript) and asked of the same `file_link`, so `FileLinks.resolve` decides it. The name takes the click and the pointer only when the file is in the chat's folder. Otherwise the click is the row's: it folds.
+   - The host's `code_links` now writes every linked span as gpui does, an absolute `file://<root>/<path>[:line]`. The resolver takes that form for a name with no `.`, such as `Makefile` or `LICENSE`, and maps it back inside the root.
+   - ds/markdown's sole-file row no longer refuses a `file:` target. It refuses only `zeron-` mentions, which also settles review 23.
+   - Proof: Rust `a_code_span_naming_a_file…` now expects `file://` targets and `[Makefile](file://…/Makefile:3)`. Luau `kinds: a tool's file the panel can't open isn't a link…` covers `/etc/hosts.conf` and a skill under `~/.claude`: no `open_file`, and the row folds open. Luau `kinds: a file named with no `.` inside the folder is a link that opens; one outside isn't` covers `open_file:s2:Makefile@3`, the glyph's joiners, and LICENSE outside the folder opening nothing.
+5. **Mono mark.** The two-value if-expression is gone. `ds/mark` gains `chip_icon(name, size, gap)`, which gives a one-ink mark `tint = "currentColor"`, and ds/markdown's thread chip uses it. Luau `kinds: a one-ink mark on a thread chip takes the text's ink…` covers openai and grok tinted, claude not, and none for a registry or missing mark. To let the test require it, ds/mark loads `registry_mark` as it draws one.
+6. **Hover strip by keys on every message.** gpui has no keyboard way to the strip at all, so zgx's way is its own. Each settled message's lane (the 32-point strip row under it) is now a Tab stop: role group, "Message actions", the focus ring. Focus there shows the strip, and its Copy is the next stop. Plain prompts and replies have one too.
+   - A lane still streaming is not a stop. The message column's `on_blur` clears the strip once focus has left, unless the pointer is over it (review 22).
+   - Luau `kinds: Tab reaches every message's strip in a long chat of plain prompts and replies` (`kinds_long`). From the composer, ⇧Tab reaches the last reply's lane (one Copy shown), then the last prompt's. Tab moves to its Copy, and Enter copies "Prompt 40". Focus back in the composer, no strip shows.
+   - **Falsified:** with `focusable = false` the test fails at :503. `Tab and ⇧Tab through a long chat` still counts 27 stops: the stops are different, the count is the same.
+7. **U+2060.** No change was needed, and there is no core change to name. At the pinned rev (`50ef451`), zgx already drops U+2060 and U+FFFC from `selected_text` (which `read_selection` and the menu's Copy use), from `selected_html`, and from a row's copy: `crates/zgx/src/selection.rs` :1527-1561, :2618 and :2705. The reviewer's count of three joiners is in the node's own text (`app:text`), not in a selection. New Rust `a_selection_across_a_file_link_reads_and_copies_without_its_glyph_s_joiner` selects the kinds reply. `selected()` (annotations and Ask in side chat), `selected_text` and `selected_html` carry no U+2060 and read "The parser is parse.rs and the host main.rs". So no host strip was added: it would be dead code. The Mac's own Cmd-C and paste is U24-M14. The test comment about three joiners a glyph was right about the node's text and is reworded.
+8. **Secret masking.**
+   - TextField gains `reveal = false`, and the secret card uses it: no eye button, as gpui's `with_masked`. Luau `kinds: the secret field has no reveal…`.
+   - apps/zgx carries the value in no label, id or text node of its own. The field is named "Secret", and the typed text lives only in the card's `value` state and the call.
+   - The inspect tree's `="…"` value and its text child come from zgx core (`crates/zgx-script/src/driver.rs` `tree_lines`), and so does the accessibility value. Named as U24-M15, with the Mac check of `zeron app tree` and Accessibility Inspector. The secret card row says so.
+9. **Missing reading-place tests.**
+   - Luau `kinds: reading place holds while a picture above the view loads`. The fixture's `ReplyImages.read` holds `/work/atlas/late.png` until `kinds_image_lands`. It loads as `assets/pictures/wide.png`: 660×413 loading, then 660×132.
+   - Luau `kinds: reading place holds while a tool group above the view opens and folds`, with six reads above the view, opened then folded.
+   - The steer test now checks every frame that the reply's last line ("Going on with the tests") stands where "Here is a longer answer" stood (y 523), and at the end. New `kinds: a steer while reading further up moves nothing in view` checks that, scrolled up 600, the first reply in view keeps its y every frame.
+   - **Falsified:** a row's `on_resize` also moving the offset by what it grew, as the first falsification did. All four reading-place tests fail (:171, :181, :244, :266). With the same done only for a row that shrank, only the picture test fails, at :252 after it lands (223 for 123).
+10. **⌘-click.**
+    - ds/markdown reads the click's keys, as zgx gives a span's `on_click`. ⌘ on a file link opens nothing, as gpui's `activate_session_link` refuses `LinkAction::External`. ⌘ on a web link goes to the default browser (`Links.outside`) instead of the app's opener. A chat mention opens either way.
+    - The Luau driver clicks with no modifiers, so the proof is host Rust `a_cmd_click_on_a_file_link_opens_nothing_and_on_a_web_link_goes_to_the_browser`. It dispatches a pointer press with ⌘ (Ctrl on Linux, zgx's `primary_shortcut`): no `open_file`, `links_last` = `system:https://example.com/a.rs`, then a plain click opens `src/parse.rs@12`. **Falsified:** with the ⌘ check removed, it fails at :157.
+11. **Find marks what it counts.**
+    - `Rows.texts` gives what each card draws: the terminal notice's `/status`, a running card's command, the `/model` card's note, a stale card's stale words, and nothing for a `/context` card (drawn by ds/compaction_context, which marks no find).
+    - The pending card's command, the notice and the model note are drawn through `found`, which takes a `lead` style and an unfound `tail` for the notice's paragraph. A text it marks carries the class `find-mark`, plus `find-current` on the current one.
+    - Luau `kinds: find in chat finds words in every new row kind, and marks each where it's drawn` now covers ten queries, `/status` and the model note among them. Each gives "1 of 1", exactly one `.find-current`, and its text holds the query.
+12. **Secret state.** An effect clears the typed secret once the card shows anything but pending. Busy, sent and failure are kept by request id in `ui.state("transcript_secrets")`: the status only, never the secret. Find reads a sent status too.
+    - Luau `kinds: the secret field has no reveal, and a card settled elsewhere drops what was typed`: typed, timed out by the doc, then asked again, and the field is empty.
+    - Luau `kinds: a sent secret stays sent as its row is made again`: the rows go and come back, and it still reads "Secret saved", with the doc still pending.
+13. **No false "Secret saved".** A nil (or non-promise) answer is the "can't save" failure. Luau `kinds: a secret whose answer goes nowhere isn't said to be saved`: the card stays, says it, and the transcript's only "Secret saved" is the old one.
+
+### May leave: taken
+
+- **17, the host's file stats on chat open.** `code_links::opening` keeps a memo of each path looked at while a chat builds in slices. It is cleared when the build ends and whenever a publish runs outside one, so a reply settling later looks again. The 2,000-row host measure was not added.
+- **18, reparsing tool calls.** `group_summary` deserializes the calls only when every call's JSON has `input.cloudSetup`. `tool_row` parses a call once, and only for a kind its JSON doesn't name (advisor, cloud, skill), through a `OnceCell`. `image_paths` is unchanged.
+- **22, strip clearing on blur.** Done with 6.
+- **23, `parse.rs:12` taken for a scheme.** Done with 4.
+- **27, comments.** The fixture's and the test's multi-line comments naming U24 are now one line without the unit, and so is the focus walk's.
+- **28, the two checklist verdicts.** Both rows' findings are fixed (4 and 6), so they stay HAVE, with the new evidence in their cells. The secret card and Save rows name the new tests and U24-M15.
+
+### May leave: left, with the reviewer's reason
+
+- 14 (the engine's own error text), 15 (symlinks: the file view refuses them, so it is a dead link and no leak), 16 (a span inside link text, and a list item indented 4), 19 (device glyph and separator), 21 (a tool name as a focus stop: gpui's badge isn't one either), 24 (`plain_file_reference_lines`), 25 (localized verbs, a separate unit), 29 (`/model` only when the composer is bound).
+- 20, the skill ink: no theme token fits. The composer's lives only while it shows, and ds/composer_mentions and screens/sidecar hard-code the same pair.
+- 26: `ds/mark.luau` and `ds/user_message.luau` are outside the owned list. This pass changed `ds/mark.luau` again (`chip_icon`, the lazy registry mark) and `ds/text_field.luau` (`reveal`), also outside it.
+- 30: no change asked.
+
+### Suite comparison after review
+
+- `zgx test ui "kinds:"`: 30 passed (the 17 before review, 12 new, the steer and find tests strengthened). The host's related tests (`transcript_kinds`, `code_links`, `tool_images`, `chat::tests`, `chip_copy`, `html_pages`): 81 passed, 1 ignored (the measure).
+- `/tmp/cloud/full.sh u24fix` (`/tmp/cloud/u24fix-compare.txt`), incremental build, no Dev running:
+  - **UI:** 1271 passed, 10 failed. No new reds. The 6 fixed against the baseline are the same 6 as in U24's run (5 `appearance_frame`, 1 `chat_actions`).
+  - **Host:** 618 passed, 13 failed. The one new red is `plugins::official::tests::zeron_v2_is_in_step_with_the_default`, which names `screens/chat/lane_tab.luau`: the v2 copy was changed to match, and recording it is the Lead's `ZERON_V2_BLESS=1` run. The other 12 are the baseline's. 618 passed is one more than U24's 617: two new host tests, less the v2 test now red.
+- An earlier full UI run of this pass, run while other tests ran beside it, had three more time-budget reds at `shell_fixture.luau` mount (`add_agent`, `settings_agent_profiles`, `panel_shell`). None was red in the full.sh run.
+- The disk was at 2.2 GB free after the run. The incremental dir was deleted afterwards, as allowed. No `CARGO_INCREMENTAL=0` was used.
+
+### Files touched in this pass
+
+- Host: `apps/zgx/src/chat.rs` (the memo's start and end, lazy tool parsing), `apps/zgx/src/chat/code_links.rs` (`file://` targets, the memo, its test), `apps/zgx/src/transcript_kinds_tests.rs` (two tests and a unit-free message).
+- UI:
+  - `ds/transcript.luau`: the lane as a stop, blur, the tool file target;
+  - `ds/transcript_rows.luau`: the secret's state, `found`'s lead and tail and its classes, `texts`;
+  - `ds/activity.luau`: `file_opens`;
+  - `ds/markdown.luau`: ⌘-click, `chip_icon`, the sole-file check;
+  - `ds/mark.luau`;
+  - `ds/text_field.luau`: `reveal`;
+  - new `screens/chat/row_props.luau`, and `screens/chat/session.luau`, `screens/chat/lane_tab.luau`, `screens/chat/pills.luau`.
+- Fixtures: `chat_fixture.luau` (the late picture read at its top, `kinds_image_above` and `kinds_image_lands`, `kinds_tools_above`, `kinds_outside`, `kinds_old_host`, `kinds_no_answer`, `kinds_secret_timed_out`, `kinds_rows_away` and `kinds_rows_back`), `shell_fixture.luau`.
+- Tests: `tests/transcript_kinds.test.luau` (12 new tests and 2 strengthened), `tests/transcript_focus_scroll.test.luau` (its comment).
+- Locales: `ds.transcript.message_actions` and `ds.transcript_rows.secret.unsupported` in both, `ds/locale_en.luau` regenerated, the `spend` reformat undone.
+- `.maestro`: this section, the Mac list (U24-M3 and M12 rewritten; M14, M15 and M16 new), and SURFACE-CHECKLIST cells.
+- **v2 copies changed:** `templates/zeron-v2/screens/chat/lane_tab.luau` (RowProps). The Lead runs `ZERON_V2_BLESS=1`.
