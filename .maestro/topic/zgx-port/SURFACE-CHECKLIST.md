@@ -9,7 +9,7 @@ Verdicts: HAVE (same function, wired into the real app), PARTIAL (the row says w
 | Frame | 40 | 43 | 118 | 7 | 208 |
 | Sidebar | 102 | 40 | 83 | 8 | 233 |
 | New chat and pages | 46 | 50 | 185 | 8 | 289 |
-| Transcript | 87 | 35 | 110 | 5 | 237 |
+| Transcript | 135 | 59 | 39 | 4 | 237 |
 | Annotations | 91 | 21 | 20 | 0 | 132 |
 | Composer | 94 | 50 | 182 | 4 | 330 |
 | Model picker | 36 | 40 | 103 | 4 | 183 |
@@ -19,7 +19,7 @@ Verdicts: HAVE (same function, wired into the real app), PARTIAL (the row says w
 | Settings | 102 | 50 | 190 | 1 | 343 |
 | Palette | 108 | 47 | 69 | 12 | 236 |
 | Native hosts | 25 | 17 | 131 | 2 | 175 |
-| **Total** | **929** | **506** | **1619** | **59** | **3113** |
+| **Total** | **977** | **530** | **1548** | **58** | **3113** |
 
 Counts are rows, not features, and the grain is one thing a person can see or do. 148 rows cite the same gpui line as a row in another region, where two regions meet (composer pills, footer pickers, shortcuts); same-line verdict conflicts were reconciled, see Verification. 13 rows have no gpui location: zgx-only behaviour noted beside its gpui neighbour.
 
@@ -1152,11 +1152,11 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Appshot thumbnail with its app caption | crates/ui/src/transcript.rs:10503 | HAVE | apps/zgx/ui/ds/user_message.luau:273 `ds.user_message.appshot_label`; chat.rs:2484 `split_appshots` | - | A |
 | Upload progress on a sent attachment (Uploading N%, Uploading Appshot, Appshot unavailable) | crates/ui/src/transcript.rs:10608 | MISSING | Searched `Uploading`, `upload`, `progress` in apps/zgx/ui/ds/user_message.luau: only a comment at :40 | core? | A |
 | File mention chip inside the bubble | crates/ui/src/transcript.rs:9135 | HAVE | apps/zgx/ui/ds/markdown.luau:422 `mention_chip(span, r.a, r.x)`: file icon pill, opens in panel via apps/zgx/ui/screens/chat/session.luau:94 | - | A |
-| Thread mention chip with the thread's brand mark, opens it | crates/ui/src/transcript.rs:9126 | PARTIAL | apps/zgx/ui/ds/markdown.luau:255 `assets/icons/ui/chat-round-line.svg` and apps/zgx/ui/screens/chat/session.luau:95 opens it; generic glyph, no brand mark | template? | A |
+| Thread mention chip with the thread's brand mark, opens it | crates/ui/src/transcript.rs:9126 | PARTIAL (Mac proof U24-M9) | U24: ds/markdown `mention_chip` takes the chat's agent mark (ds/mark `glyph`, through transcript `chat_of`), the chat glyph for one not listed or a registry agent; inline span icons are not in the test tree, so the mark is proven on the Mac | template? | A |
 | Task mention chip with status mark, Open task | crates/ui/src/transcript.rs:13702 | MISSING | Searched `zeron-task`, `zeron_task`, `TASK_MENTION` in apps/zgx: empty | core? | C |
 | Attachment chip standing in for an upload (link glyph, click previews) | crates/ui/src/transcript.rs:13747 | MISSING | Searched `attachment_mentions`, `linked` in chat.rs, apps/zgx/ui/ds/markdown.luau, apps/zgx/ui/ds/user_message.luau: no such handling | core? | A |
-| Sent pasted-text pill with Preview | crates/ui/src/transcript.rs:8487 | PARTIAL | apps/zgx/ui/screens/chat/composer.luau:694 `its words go in the text`: the words show in the bubble; no pill or preview in the sent row | core? | A |
-| Selection badge above the bubble, hover card with the passages | crates/ui/src/badges.rs:37 | PARTIAL | apps/zgx/src/chat.rs:2147 `fn quote_chip` shows a passage as a chip with a 72 char excerpt; apps/zgx/ui/ds/user_message.luau chip has no hover card (gpui badges.rs:63 tooltip) and no click | core? | A |
+| Sent pasted-text pill with Preview | crates/ui/src/transcript.rs:8487 | PARTIAL (Mac proof U24-M10) | U24: the sent row's pasted-text chip (ds/user_message `chip`, "Pasted text N") opens the viewer; Luau `kinds: a sent prompt's pasted text…`. zgx draws its 56-high attachment chip, gpui a 28-high pill | core? | A |
+| Selection badge above the bubble, hover card with the passages | crates/ui/src/badges.rs:37 | HAVE | U22 (verified U24): ds/user_message `badge` with its HoverCard of each passage; Luau tests/chat_annotations ("1 selection" badge) | core? | A |
 | Comments badge above the bubble, hover card with the comments | crates/ui/src/badges.rs:21 | PARTIAL | apps/zgx/src/chat.rs:2094 `fn comments_chip` parts them from the prompt as one chip; no hover card with each comment | - | C |
 | Terminal badge above the bubble | crates/ui/src/badges.rs:22 | MISSING | Searched `Terminal selection`, `terminal_selection` in chat.rs: empty, block stays in the words | core? | C |
 | Pull request badge above the bubble | crates/ui/src/badges.rs:20 | MISSING | Searched `PullRequest`, `Pull request` in chat.rs: empty | core? | C |
@@ -1170,7 +1170,7 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Handoff packet row under a re-sent first turn | crates/ui/src/transcript.rs:1847 | MISSING | chat.rs:2476 user arm filters `Some("text")` only; packet part is dropped | core? | O |
 | Optimistic echo dimmed to 65% | crates/ui/src/transcript.rs:11320 | MISSING | Searched `opacity`, `waiting` in apps/zgx/ui/ds/user_message.luau: empty; the bubble is full ink, the line under it says Sending | template? | - |
 | A steer's user row landing mid-turn | crates/ui/src/transcript.rs:1742 | HAVE | apps/zgx/src/chat.rs:2471 `"user" =>` draws any user entry in doc order; a steer has no card of its own in gpui either | - | A |
-| A steer in a long chat doesn't jump the view (Steered plus segment Complete in one commit) | crates/ui/src/transcript.rs:6634 | UNSURE | Different list engine. Settle: steer in a long chat in zgx and watch the offset | - | A |
+| A steer in a long chat doesn't jump the view (Steered plus segment Complete in one commit) | crates/ui/src/transcript.rs:6634 | HAVE | U24: Luau `kinds: a steer in a long chat lands under the turn without jumping the view` (the reply settles, the steer lands, the next reply streams: the first prompts never come into view, no way back shown). Falsified with a row that scrolls to the top as a prompt lands | - | A |
 
 ### Hover strip under a message
 
@@ -1178,7 +1178,7 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 |---|---|---|---|---|---|
 | Reserved 32 lane so hover moves nothing | crates/ui/src/transcript.rs:11785 | HAVE | apps/zgx/ui/ds/transcript.luau:226 `local LANE = 32`; strip keeps height through the change | - | - |
 | Timestamp on hover, user at the end, reply at the start | crates/ui/src/transcript.rs:11729 | HAVE | apps/zgx/ui/ds/transcript.luau:276 `row:get().at`, justify from `mine`; none while streaming | - | - |
-| Copy message with check for 1.2 s, words only | crates/ui/src/transcript.rs:12030 | HAVE | apps/zgx/ui/ds/transcript.luau:255 `stop = ui.after(1200`; chat.rs:2656 `reply_copy_text` text parts only | - | - |
+| Copy message with check for 1.2 s, words only | crates/ui/src/transcript.rs:12030 | HAVE | apps/zgx/ui/ds/transcript.luau:255 `stop = ui.after(1200`; chat.rs:2656 `reply_copy_text` text parts only. U24: focus coming into a message (a link, a tool row) shows its lane, so Copy is the next Tab stop; Luau `kinds: focus coming into a reply…` | - | - |
 | Fork chat from here (reply hover) | crates/ui/src/transcript.rs:11984 | MISSING | apps/zgx/ui/ds/transcript.luau:313 is a plugin hook, nothing built in. Searched `"ForkChat"`: empty. `sessions.fork` copies to the last reply only, behind lanes | core? | - |
 | Rewind to here (user hover) | crates/ui/src/transcript.rs:11985 | MISSING | Searched `Rewind`, `RewindChat` under the scope: empty | core? | - |
 | Blocked fork or rewind stays dimmed; a click explains why | crates/ui/src/transcript.rs:4760 | MISSING | Same searches, empty | core? | - |
@@ -1221,23 +1221,23 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Read: path | crates/proto/src/view.rs:763 | HAVE | apps/zgx/src/chat.rs:3148 `("read", "Read".into()`; base name, document glyph | - | - |
 | Write: path | crates/proto/src/view.rs:764 | HAVE | apps/zgx/src/chat.rs:3149 `("write", "Wrote".into()` | - | - |
 | Edit: path | crates/proto/src/view.rs:765 | HAVE | apps/zgx/src/chat.rs:3150 `("edit", "Edited".into()` | - | - |
-| Patch: path or workspace | crates/proto/src/view.rs:767 | PARTIAL | chat.rs:3150 shares Edited; no Patch label, no workspace fallback (a patch with no path has no target) | template? | - |
+| Patch: path or workspace | crates/proto/src/view.rs:767 | HAVE | U24: chat.rs `tool_row` "Patched" with its file, or `workspace`; Rust `tool_rows_by_kind…` | template? | - |
 | Search: pattern in path | crates/proto/src/view.rs:770 | HAVE | apps/zgx/src/chat.rs:3151 `("search", "Searched".into(), s("pattern"))`; chat.rs:3241 full text with path on open | - | - |
 | Glob: pattern | crates/proto/src/view.rs:776 | HAVE | apps/zgx/src/chat.rs:3152 `("glob", "Listed".into()` | - | - |
 | Fetch: url | crates/proto/src/view.rs:777 | HAVE | apps/zgx/src/chat.rs:3153 `("web", "Fetched".into(), s("url"))` | - | - |
 | Web: query | crates/proto/src/view.rs:778 | HAVE | apps/zgx/src/chat.rs:3154 `("web", "Searched the web".into()` | - | - |
-| Todo: N/M done | crates/proto/src/view.rs:781 | PARTIAL | chat.rs:3155 `"Updated the plan".into(), None`: items on open at :3250; no count on the row | template? | - |
-| MCP: server and tool, widget glyph | crates/proto/src/view.rs:792 | PARTIAL | chat.rs:3161 `"Used".into(), Some(format!("{}.{tool}"` with the terminal glyph (kind exec) | template? | - |
-| MCP zeron tool's action label (tools::action_label) | crates/proto/src/view.rs:791 | MISSING | chat.rs:3161 prints `zeron.<tool>`; searched `action_label`: empty | core? | A |
-| Advisor row: chat glyph, no expand | crates/ui/src/transcript.rs:1043 | MISSING | Searched `advisor` in chat.rs, apps/zgx/ui/ds/activity.luau: empty. Reads Used and opens its input | core? | - |
-| Cloud setup rows and summary (Set up or Woke the Cloud machine) | crates/proto/src/view.rs:801 | MISSING | Searched `cloud`, `Cloud` in chat.rs: empty; rows read as Used | core? | - |
-| Skill row: name instead of the word skill | crates/proto/src/view.rs:806 | MISSING | chat.rs:3169 `("exec", "Used".into(), Some(name))` shows Used Skill. Searched `skill_name`, `skillName`: empty | core? | B |
-| Skill name in violet, click opens SKILL.md | crates/ui/src/transcript.rs:15152 | MISSING | Searched `skillPath`, `skill_path`, `SKILL.md` outside tests: empty | core? | B |
+| Todo: N/M done | crates/proto/src/view.rs:781 | HAVE | U24: chat.rs `todo_count` "2/3 done" on the row; Rust `tool_rows_by_kind…` | template? | - |
+| MCP: server and tool, widget glyph | crates/proto/src/view.rs:792 | HAVE | U24: kind `mcp`, ds/activity GLYPH `widget` (an unknown tool too, as gpui); Rust `tool_rows_by_kind…` | template? | - |
+| MCP zeron tool's action label (tools::action_label) | crates/proto/src/view.rs:791 | PARTIAL (Mac proof U24-M4) | U24: wired as gpui's (zeron_proto `tools::action_label` for zeron's own server, Rust `tool_rows_by_kind…`), but on the live Dev the row reads `zeron.device`: the doc's `sanitize_tool_call` (crates/doc parts.rs `zeron_badge`) keeps no `action` for `device` or `set_thread`, so no transcript built from the doc can name the action. gpui reads the same doc; check on the Mac whether it shows `zeron · device` too | core? | A |
+| Advisor row: chat glyph, no expand | crates/ui/src/transcript.rs:1043 | PARTIAL | U24: `is_advisor`: kind `advisor`, "Advisor", chat glyph; it still opens to its input where gpui's doesn't expand | core? | - |
+| Cloud setup rows and summary (Set up or Woke the Cloud machine) | crates/proto/src/view.rs:801 | PARTIAL | U24: `cloud_setup_step`: kind `cloud`/`cloud_git` (cloud and git-branch glyphs), "Cloud" with its name; an all-setup group's line is zeron_proto `tool_group_summary` ("Set up the Cloud machine"). No test of its own | core? | - |
+| Skill row: name instead of the word skill | crates/proto/src/view.rs:806 | HAVE | U24: `skill_name`: kind `skill`, "Used <name>"; Rust `tool_rows_by_kind…` | core? | B |
+| Skill name in violet, click opens SKILL.md | crates/ui/src/transcript.rs:15152 | PARTIAL (Mac proof U24-M4) | U24: name in gpui's branch ink (#c4b4ff dark, #7f22fe light), a click on it opens its SKILL.md in the panel (Luau `kinds: a tool row's file name opens…`). Only a SKILL.md inside the chat's folder opens: zgx's file view opens nothing outside it, gpui opens it read-only | core? | B |
 | Unknown tool: Tool, name | crates/proto/src/view.rs:807 | HAVE | apps/zgx/src/chat.rs:3169 `("exec", "Used".into(), Some(name))`; input on open at :3264 | - | - |
-| Wait for agents: bot glyph | crates/ui/src/transcript.rs:14597 | MISSING | Searched `Wait for agents`: empty | template? | A |
-| Computer rows: action label, app icon, grouped by app | crates/ui/src/transcript.rs:14909 | MISSING | Searched `computer` in chat.rs: one unrelated path comment at :1309. Reads Used zeron.computer | core? | B |
-| Computer call: named arguments, never raw input | crates/ui/src/transcript.rs:1118 | MISSING | chat.rs:3263 `input(format!(...))` prints the MCP input as JSON, typed text included. gpui's comment says this can be a credential | core? | B |
-| Computer JS action rows, hidden output | crates/ui/src/transcript.rs:2125 | MISSING | Same search; output shown as any tool's | core? | B |
+| Wait for agents: bot glyph | crates/ui/src/transcript.rs:14597 | HAVE | U24: kind `wait`, "Waited for agents", bot glyph; Rust `tool_rows_by_kind…`, Luau `kinds:` | template? | A |
+| Computer rows: action label, app icon, grouped by app | crates/ui/src/transcript.rs:14909 | PARTIAL | (verified U24) chat.rs `computer_tool` names the row by the shared presentation (`computer_row` label), the group line by app (`computer_group_segment`); no app icon, the terminal glyph where gpui draws the cursor | core? | B |
+| Computer call: named arguments, never raw input | crates/ui/src/transcript.rs:1118 | HAVE | (verified U24, built 4ebecbd) src/tool_details.rs `computer_row` rows: named arguments, never typed text or a clipboard value | core? | B |
+| Computer JS action rows, hidden output | crates/ui/src/transcript.rs:2125 | HAVE | (verified U24, built 4ebecbd) `computer_row` `hidden`: a script's output is not shown | core? | B |
 | Device rows: label, detail, smartphone glyph | crates/ui/src/transcript.rs:14889 | MISSING | Searched `device_call`, `smartphone` in chat.rs, apps/zgx/ui/ds/activity.luau GLYPH: empty | core? | D |
 | Thought process row | crates/ui/src/transcript.rs:817 | HAVE | apps/zgx/src/chat.rs:3136 `"Thought process"`; apps/zgx/ui/ds/activity.luau:220 `thought_row` renders the words as markdown. Differs by owner's choice (comment at :206): one fold, faded at the foot | - | - |
 | Thought fold: Show all N lines, Show fewer lines | crates/ui/src/transcript.rs:12589 | HAVE | apps/zgx/ui/ds/activity.luau:282 `ds.activity.show_all_lines`; gpui keeps the tail open while streaming, zgx doesn't, per same comment | - | - |
@@ -1249,7 +1249,7 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Failed row in danger tint | crates/ui/src/transcript.rs:15033 | HAVE | apps/zgx/ui/ds/activity.luau:373 `if now().failed then "$danger"` | - | - |
 | Running row's glyph is the loader | crates/ui/src/transcript.rs:15233 | HAVE | apps/zgx/ui/ds/activity.luau:459 `ui.show(running, status.StatusIcon { kind = "working"` | - | - |
 | File badge: file-type icon well and base name | crates/ui/src/transcript.rs:15079 | PARTIAL | apps/zgx/ui/ds/activity.luau:485 `FadeText` prints base name in mono; no icon, no pill | template? | - |
-| Click file badge opens the file, without toggling | crates/ui/src/transcript.rs:15133 | MISSING | apps/zgx/ui/ds/activity.luau:442 whole row toggles only; searched `open_file` in apps/zgx/ui/ds/activity.luau: empty | core? | - |
+| Click file badge opens the file, without toggling | crates/ui/src/transcript.rs:15133 | HAVE | U24: ds/activity `.tool-target` click opens the tool's file (`path`) through the transcript's `open_link`, the row staying folded; a tool with no file still opens from its words. Luau `kinds: a tool row's file name…`, `kinds: a tool row without a file…`, both falsified | core? | - |
 | +N and -N on the row | crates/ui/src/transcript.rs:15185 | HAVE | apps/zgx/ui/ds/activity.luau:503 `+{now().added or 0}`, :519 removed; from diffStats at chat.rs:3213 | - | - |
 | Trailing chevron shown on row hover | crates/ui/src/transcript.rs:15265 | MISSING | apps/zgx/ui/ds/activity.luau:415 button has no trailing glyph | template? | - |
 | Open: whole call block | crates/ui/src/transcript.rs:13043 | HAVE | apps/zgx/ui/ds/activity.luau:158 `call_block`, chat.rs:3228 `fn call_text` writes it as gpui's call_block | - | - |
@@ -1259,7 +1259,7 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Stats rows; opening an edit fetches its diff at once | crates/ui/src/transcript.rs:13019 | PARTIAL | apps/zgx/ui/ds/tool_detail.luau:30 `a diff, from a line under the detail`: stats show, then a second click. Output does fetch on open | template? | - |
 | Inline diff: hunks, dual numbers, signs, washes | crates/ui/src/transcript.rs:14618 | HAVE | apps/zgx/ui/ds/tool_detail.luau:37 lines drawn from ds/git, :86 two numbers and sign, 600 line cap at tool_details.rs:38 | - | - |
 | Syntax colour in inline diffs | crates/ui/src/transcript.rs:12147 | MISSING | Searched `Syntax`, `syntax`, `tokens` in apps/zgx/ui/ds/tool_detail.luau: empty | template? | - |
-| Image previews in an open tool row (Loading image, Image unavailable, click opens lightbox, menu) | crates/ui/src/transcript.rs:8803 | MISSING | Searched `image`, `picture` in apps/zgx/ui/ds/tool_detail.luau, tool_details.rs: empty. Backing logic crates/ui/src/tool_images.rs:120 | core? | A |
+| Image previews in an open tool row (Loading image, Image unavailable, click opens lightbox, menu) | crates/ui/src/transcript.rs:8803 | PARTIAL (Mac proof U24-M11) | U24: src/chat/tool_images.rs (gpui's `image_paths`: the file it read or wrote, image paths in its command, input and output, four at most, no UNC or device path) to `images`; ds/activity shows them opened as reply pictures (Loading, unavailable, right-click menu, the lightbox with the others). Rust `a_tools_pictures…`, Luau `kinds: a tool row opened shows the pictures…` (falsified). zgx sizes them as reply pictures, gpui in a 560×220 frame | core? | A |
 | Lines selectable and copyable | crates/ui/src/transcript.rs:14618 | HAVE | apps/zgx/ui/ds/transcript.luau:1558 `SelectionMenu {` holds the list; apps/zgx/ui/ds/activity.luau:166 call text has no `selectable = false`, only the row button at :429 does | - | - |
 
 ### Sub-agent, delegate and thread rows
@@ -1284,20 +1284,20 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Error chip with label Error | crates/ui/src/transcript.rs:14171 | PARTIAL | apps/zgx/src/chat.rs:2757 `format!("> {}", part["message"]`: a blockquote in the reply; no chip, no label | core? | - |
-| Signed out or Limit reached label, Log in button | crates/ui/src/transcript.rs:14179 | MISSING | Searched `Log in`, `Limit reached`, `Signed out`, `SignIn` in apps/zgx/ui/ds/transcript.luau, screens/chat, chat.rs: empty | core? | B |
-| Answered or closed question record: header, answer lines | crates/ui/src/transcript.rs:14433 | MISSING | chat.rs:2758 `_ => continue` drops `input` parts from replies; the composer shows only the pending ask | core? | A |
-| Awaiting your answer row | crates/ui/src/transcript.rs:14491 | MISSING | Same drop. The pending panel is composer-pills, chat.rs:3335 | core? | A |
+| Error chip with label Error | crates/ui/src/transcript.rs:14171 | PARTIAL (Mac proof U24-M5) | U24: chat.rs `error_block`: an error part is a line `error`; ds/transcript_rows `Error`: the danger-washed tile, "Error", the message wrapped whole. Luau `kinds: an error is its chip…`, Rust `tool_rows_by_kind…` | core? | - |
+| Signed out or Limit reached label, Log in button | crates/ui/src/transcript.rs:14179 | PARTIAL | U24: zeron_proto `provider_problem`: "Signed out" / "Limit reached" with Log in; Log in opens Settings > Providers, where gpui signs that chat's provider in directly. Luau `kinds: an error…` | core? | B |
+| Answered or closed question record: header, answer lines | crates/ui/src/transcript.rs:14433 | PARTIAL (Mac proof U24-M5) | U24: line `input` carries `outcome` and `answers` (zeron_proto `input_outcome`); ds/transcript_rows `Question` is gpui's `input_chip`: "Question" and `label → answer`, or "N questions" with a line each, a skipped answer quiet. Rust `tool_rows_by_kind…`, Luau `kinds: a question…` (falsified) | core? | A |
+| Awaiting your answer row | crates/ui/src/transcript.rs:14491 | PARTIAL (Mac proof U24-M5) | U24: the same chip: "Question · Awaiting your answer…" while it waits; Luau `kinds: a question…`, transcript_lines | core? | A |
 
 ### Secret card (RowKind::SecretRequest)
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Card: label, reason with links, masked field, placeholder | crates/ui/src/transcript/secret_card.rs:111 | PARTIAL | apps/zgx/src/chat.rs:3363 `The Zeron app's own card takes this secret: it isn't typed here.` as a composer question; no field | core? | B |
-| Save securely | crates/ui/src/transcript/secret_card.rs:229 | MISSING | chat.rs:1529 `if decision != "deny" { return Err("failed")`; no way to answer | core? | B |
-| Decline | crates/ui/src/transcript/secret_card.rs:288 | PARTIAL | chat.rs:1533 `AnswerSecret` works for deny, reached from the composer ask, not a card | template? | B |
-| Kept out of chat note, 24 hours | crates/ui/src/transcript/secret_card.rs:7 | MISSING | Searched `Kept out of chat`, `private file`: empty | core? | B |
-| Settled status row: Secret saved, Declined, Timed out, Cancelled | crates/ui/src/transcript/secret_card.rs:135 | MISSING | chat.rs:2758 drops the part once settled; searched `Secret saved`: empty | core? | B |
+| Card: label, reason with links, masked field, placeholder | crates/ui/src/transcript/secret_card.rs:111 | PARTIAL (Mac proof U24-M5) | U24: ds/transcript_rows `Secret`: "Asking for a secret", the card with its label, reason, masked field (ds/text_field `password`) and the question's placeholder. The reason's web addresses aren't links yet. Luau `kinds: a secret card…` | core? | B |
+| Save securely | crates/ui/src/transcript/secret_card.rs:229 | PARTIAL (Mac proof U24-M6) | U24: `chat.answer_secret` sends AnswerSecret with the secret; Enter or Save securely, nothing sent while empty. Luau `kinds: a secret card…` (falsified) on the fixture; the engine round trip only on the Mac | core? | B |
+| Decline | crates/ui/src/transcript/secret_card.rs:288 | HAVE | U24: Decline sends AnswerSecret with none, from the card; Luau `kinds: Decline…`. (The composer's ask still declines too.) | template? | B |
+| Kept out of chat note, 24 hours | crates/ui/src/transcript/secret_card.rs:7 | HAVE | U24: gpui's KEPT_OUT under the field, the failure in its place in warning; Luau `kinds:` | core? | B |
+| Settled status row: Secret saved, Declined, Timed out, Cancelled | crates/ui/src/transcript/secret_card.rs:135 | HAVE | U24: zeron_proto `secret_status` (Pending on a settled reply is Cancelled, as gpui); the row with its shield and words, saved in success. Rust `tool_rows_by_kind…`, Luau `kinds:` | core? | B |
 
 ### Computer cards in the transcript
 
@@ -1305,8 +1305,8 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 |---|---|---|---|---|---|
 | Consent card (scope, app, Allow, Decline, Always) | crates/ui/src/transcript.rs:13863 | MISSING | Part dropped from the transcript at chat.rs:2758. Searched `Consent`, `consent` in chat.rs, screens/chat, apps/zgx/ui/ds/transcript.luau, apps/zgx/ui/ds/composer_ask.luau: empty; native-hosts owns the feature | core? | B |
 | Bring to foreground card | crates/ui/src/transcript.rs:13979 | MISSING | Searched `Foreground`, `foreground` in the same files: empty | core? | B |
-| Notices: Paused, Revoked, Left open with Show, Unavailable | crates/ui/src/transcript.rs:14037 | MISSING | System entries dropped at chat.rs:2565 | core? | B |
-| Control denied notice with action | crates/ui/src/transcript.rs:14095 | MISSING | Same; searched `is_control_denied` equivalent: empty | core? | B |
+| Notices: Paused, Revoked, Left open with Show, Unavailable | crates/ui/src/transcript.rs:14037 | PARTIAL | (verified U24) chat.rs `system_row` `computer_notice` draws them as quiet lines (zeron_proto `computer_notice`, `revoked_label`), found by find; no Show action | core? | B |
+| Control denied notice with action | crates/ui/src/transcript.rs:14095 | PARTIAL | (verified U24) chat.rs `denied_block`: one quiet line per tool; no action | core? | B |
 | Setup required: Computer control needs X, Set up; Computer control is ready | crates/ui/src/transcript.rs:14121 | MISSING | Same drop; searched `Computer control`: empty | core? | B |
 
 ### Plan cards
@@ -1353,12 +1353,12 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| System divider: centred label, hairlines, info glyph with hint tooltip | crates/ui/src/transcript.rs:14225 | MISSING | System entries other than a switch dropped at chat.rs:2565 | core? | - |
-| Forked from X divider, opens the source | crates/ui/src/transcript.rs:14295 | MISSING | chat.rs:2758 drops a `fork` part. Searched `Forked from`: empty | core? | - |
+| System divider: centred label, hairlines, info glyph with hint tooltip | crates/ui/src/transcript.rs:14225 | PARTIAL | U24: ds/transcript `line_row` (verified): centred label, hairlines, the hint as its tooltip, found by find; no info glyph | core? | - |
+| Forked from X divider, opens the source | crates/ui/src/transcript.rs:14295 | PARTIAL | (verified U24) a `fork` part and entry are a quiet "Forked from X" line; it doesn't open the source | core? | - |
 | Sidechat of X divider | crates/ui/src/transcript.rs:11692 | MISSING | Same; searched `Sidechat of`: empty | core? | B |
 | Switch seam [logo] From to [logo] To | crates/ui/src/transcript.rs:14396 | HAVE | apps/zgx/ui/ds/transcript.luau:331 `seam(m)`; chat.rs:2563 reads the `switch` part, marks from harness | - | O |
 | Handoff divider naming both sides, view or hide | crates/ui/src/transcript.rs:12184 | PARTIAL | chat.rs:2618 `handoff_switch` draws same-chat handoff as the seam; no toggle | core? | O |
-| Continued from X, Context handoff | crates/ui/src/transcript.rs:12206 | MISSING | chat.rs:2622 `if !route["sourceChatId"].is_null() { return None;` drops it | core? | O |
+| Continued from X, Context handoff | crates/ui/src/transcript.rs:12206 | HAVE | (verified U24) chat.rs `system_row` `handoff`: "Continued from X" or "Context handoff"; Luau transcript_lines | core? | O |
 | Open handoff: From, To, Context fields, Transferred context, footnote | crates/ui/src/transcript.rs:12294 | MISSING | Searched `Transferred context`: empty | core? | O |
 
 ### Claude cards (RowKind::ClaudeCommand, ClaudeConfigSummary)
@@ -1367,13 +1367,13 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 |---|---|---|---|---|---|
 | /context card: bar, legend, Autocompact buffer, Free | crates/ui/src/transcript/claude_cards.rs:448 | PARTIAL | U20: chat.rs `context_report` (proto parse_context), ds/compaction_context.luau; Rust `a_context_answer_becomes_the_card_s_bar_and_legend`, Luau `a /context card…`. Not drawn: the groups' folds, card chrome (Copy, Raw), tip and colours Mac U20-M5 | core? | A |
 | /context actions: Compact now, Manage tools, Context settings | crates/ui/src/transcript/claude_cards.rs:635 | PARTIAL | U20: Compact now (chat.compact) and Context settings (to Settings > Compaction; gpui opens General); Manage tools left: zgx has no Tools page | core? | A |
-| /usage card: Last 24h and 7d, What uses your limits, Open Usage page | crates/ui/src/transcript/claude_cards.rs:713 | MISSING | Same search | core? | B |
-| /model card | crates/ui/src/transcript/claude_cards.rs:898 | MISSING | Same search | core? | A |
-| /mcp card, Manage in Settings | crates/ui/src/transcript/claude_cards.rs:976 | MISSING | Same search | core? | - |
-| Pending card with timer; generic command output card, Retry | crates/ui/src/transcript/claude_cards.rs:359 | MISSING | Same search | core? | A |
-| Card chrome: fold toggle, Copy as Markdown with Copied, Raw | crates/ui/src/transcript/claude_cards.rs:92 | MISSING | Same search | core? | A |
-| Only runs in Claude Code's terminal notice | crates/ui/src/transcript/claude_cards.rs:1068 | MISSING | Same search | core? | A |
-| Claude config summary row, opens the config | crates/ui/src/composer/claude_config.rs:1296 | MISSING | Same search. Wiring at crates/ui/src/transcript.rs:11643 | core? | A |
+| /usage card: Last 24h and 7d, What uses your limits, Open Usage page | crates/ui/src/transcript/claude_cards.rs:713 | PARTIAL | U24: drawn as the generic command card (its text, Copy as Markdown); no usage bars or Open Usage page | core? | B |
+| /model card | crates/ui/src/transcript/claude_cards.rs:898 | PARTIAL (Mac proof U24-M7) | U24: ds/transcript_rows `model_card`: Model · Claude Code, the chosen model's pill, a chip each (the chat's live model lit, else the card's), the footnote; a pick is `store.configure` model. Luau `kinds: Claude Code's /model card…` | core? | A |
+| /mcp card, Manage in Settings | crates/ui/src/transcript/claude_cards.rs:976 | PARTIAL | U24: drawn as the generic command card; no server list or Manage in Settings | core? | - |
+| Pending card with timer; generic command output card, Retry | crates/ui/src/transcript/claude_cards.rs:359 | PARTIAL (Mac proof U24-M7) | U24: pending: spinner, the command, "Running in Claude Code…", seconds ticking once a second (Rust `a_running_claude_command_ticks_once_a_second`), an error card after gpui's STALE_PENDING_MS; generic: the command, "Claude Code · command output", its text in mono, the local footnote. Retry is not shown: zgx can't run a Claude Code command as a card | core? | A |
+| Card chrome: fold toggle, Copy as Markdown with Copied, Raw | crates/ui/src/transcript/claude_cards.rs:92 | PARTIAL | U24: Copy as Markdown with its check for 1.2 s (Luau `kinds: Claude Code's cards…`, falsified); no fold toggle or Raw (the cards that have them aren't built) | core? | A |
+| Only runs in Claude Code's terminal notice | crates/ui/src/transcript/claude_cards.rs:1068 | PARTIAL (Mac proof U24-M7) | U24: zeron_proto `terminal_only`: the dashed row "/status only runs in Claude Code's terminal."; its action button (Open Status…) isn't wired | core? | A |
+| Claude config summary row, opens the config | crates/ui/src/composer/claude_config.rs:1296 | PARTIAL | U24: ds/transcript_rows `ConfigSummary`: the settings glyph and the summary; no Reopen (zgx has no Claude Code settings panel) | core? | A |
 
 ### HTML cards
 
@@ -1409,10 +1409,10 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Downscaled huge image preview (MAX_RASTER_SIDE, decode bounds, too large message) | crates/ui/src/image_media.rs:287 | UNSURE | zgx decodes in the host's `ui.image`; files.rs:422 has a too large message for Files, reply_picture has none. Settle: show a 10000 px image in a reply and watch memory | - | - |
 | show_visual inline; nodes stack, grid, text, rule, space, stat, table, chart, canvas, scene, shader, button, tabs, toggle, slider, link | crates/ui/src/visuals.rs:623 | HAVE | apps/zgx/ui/ds/transcript.luau:496 `Visual { id = b.id`; apps/zgx/ui/ds/visual.luau header draws the same node set, host apps/zgx/src/visuals.rs | - | - |
 | Loading visual; failed visual line; Copy error | crates/ui/src/visuals.rs:513 | HAVE | apps/zgx/ui/ds/visual.luau:1082 `ds.visual.loading`, :353 `ds.visual.copy_error`; apps/zgx/ui/ds/transcript.luau:523 display_failed | - | - |
-| Mermaid: fence drawn as a diagram | crates/ui/src/markdown/render.rs:2543 | MISSING | apps/zgx/ui/ds/markdown.luau:864 comment names only a plugin slot `.md-code.lang-mermaid`; searched `mermaid` elsewhere: docs and emoji only. Logic crates/ui/src/markdown/mermaid.rs:78, mermaid_cache.rs:93 | plugin?/core? | - |
-| Mermaid: Show source or Show diagram toggle | crates/ui/src/markdown/render.rs:2571 | MISSING | Same search | plugin?/core? | - |
-| Mermaid: failure notice with reason, source kept | crates/ui/src/markdown/render.rs:2552 | MISSING | Same search | plugin?/core? | - |
-| Mermaid: click enlarges in the lightbox | crates/ui/src/transcript.rs:9780 | MISSING | Same search | plugin?/core? | - |
+| Mermaid: fence drawn as a diagram | crates/ui/src/markdown/render.rs:2543 | HAVE | (verified U24) ds/mermaid, host src/mermaid.rs; Luau tests/mermaid | plugin?/core? | - |
+| Mermaid: Show source or Show diagram toggle | crates/ui/src/markdown/render.rs:2571 | HAVE | (verified U24) Luau tests/mermaid "Show source and Show diagram swap…" | plugin?/core? | - |
+| Mermaid: failure notice with reason, source kept | crates/ui/src/markdown/render.rs:2552 | HAVE | (verified U24) Luau tests/mermaid "a fence that can't be drawn stays code, with why under it" | plugin?/core? | - |
+| Mermaid: click enlarges in the lightbox | crates/ui/src/transcript.rs:9780 | HAVE | (verified U24) Luau tests/mermaid "a diagram opens in the lightbox" | plugin?/core? | - |
 
 ### Markdown
 
@@ -1430,21 +1430,21 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Math settings honoured: off shows source, font, size | crates/ui/src/markdown/math.rs:61 | HAVE | apps/zgx/ui/ds/math.luau:20 `M.render = ui.persist("math_render", true)`; settings at apps/zgx/ui/screens/settings/appearance.luau:388 | - | - |
 | Math copies its TeX in a selection | crates/ui/src/markdown/render.rs:808 | UNSURE | apps/zgx/ui/ds/math.luau says screen readers hear TeX; canvas selection not visible in code. Settle: select across a formula and paste | - | - |
 | Inline code chip | crates/ui/src/markdown/render.rs:1205 | HAVE | apps/zgx/ui/ds/markdown.luau:410 `span.bg = "$zeron.code.wash"`, radius 4.5 | - | - |
-| Inline code naming a real file becomes a link (disk probe) | crates/ui/src/markdown/inline_code_links.rs:68 | MISSING | apps/zgx/ui/ds/markdown.luau:408 code runs carry no link unless `r.a`; searched `code span`, `inline code` for a linker: none | core? | A |
+| Inline code naming a real file becomes a link (disk probe) | crates/ui/src/markdown/inline_code_links.rs:68 | HAVE | U24: src/chat/code_links.rs (gpui's `inline_code_links`: a span naming a file in the chat's folder, `:line`, a folder span as context, same names told apart, fences and a link's own code left) rewrites a settled reply of a chat on this device; Rust `a_code_span_naming_a_file…`. A file outside the folder stays code (gpui links it read-only) | core? | A |
 | Web link: click opens in Zeron or browser per setting | crates/ui/src/markdown/render.rs:208 | HAVE | apps/zgx/ui/ds/markdown.luau:433 `span.href = target`, :435 `Links.take(target)`; apps/zgx/ui/ds/links.luau:91 `M.open` falls back to `open_url` | - | - |
 | Bare URLs autolinked | crates/markdown/src/parser.rs:677 | HAVE | apps/zgx/ui/ds/markdown.luau:277 `autolinked` | - | - |
 | Hover destination card with the URL | crates/ui/src/markdown/link_destination.rs:26 | MISSING | apps/zgx/ui/ds/markdown.luau:416 link span has hover style only; searched `destination` in apps/zgx/ui/ds/markdown.luau, apps/zgx/ui/ds/links.luau: empty | template? | - |
 | Long link text truncated with ellipsis to fit | crates/ui/src/markdown/link_presentation.rs:108 | MISSING | Searched `truncate`, `ellipsis` in apps/zgx/ui/ds/markdown.luau spans: empty | template? | - |
-| Resolved file link gets a trailing file glyph | crates/ui/src/markdown/link_presentation.rs:286 | MISSING | apps/zgx/ui/ds/markdown.luau:257 icon only for `zeron-file:` and `zeron-chat:` mentions, not plain path links | template? | A |
-| Paragraph that is one file link renders as a file row with icon tile | crates/ui/src/markdown/render.rs:2528 | MISSING | Same read, no sole-file case | template? | A |
-| File link click opens in the panel, with line | crates/ui/src/markdown/render.rs:174 | HAVE | apps/zgx/ui/screens/chat/session.luau:106 `panel.open_file` with line, column, end_line; resolver apps/zgx/ui/screens/chat/file_links.luau | - | A |
+| Resolved file link gets a trailing file glyph | crates/ui/src/markdown/link_presentation.rs:286 | PARTIAL (Mac proof U24-M3) | U24: ds/markdown: a link the chat's panel opens gets gpui's 12-point arrow-up-right, 4 in, faint; one outside the folder or a web link none. Luau `kinds: a resolved file link…` (falsified) | template? | A |
+| Paragraph that is one file link renders as a file row with icon tile | crates/ui/src/markdown/render.rs:2528 | PARTIAL (Mac proof U24-M3) | U24: ds/markdown `sole_file`: the 20-point well and the file's 14-point icon; a bare file name its icon knows too, inert. Luau `kinds: a resolved file link…` | template? | A |
+| File link click opens in the panel, with line | crates/ui/src/markdown/render.rs:174 | HAVE | apps/zgx/ui/screens/chat/session.luau `panel.open_file` with line, column, end_line; resolver screens/chat/file_links. U24: Luau `kinds: a file link opens its file at its line…` asserts the line reaches the panel (`@12`, `@40`), falsified by dropping it | - | A |
 | Web link menu: Open in Zeron, Open in external browser, Copy link address | crates/ui/src/markdown/link_interaction.rs:431 | HAVE | apps/zgx/ui/ds/links.luau:119 `M.web_items`: Open, the other place, Copy link | - | - |
 | Web link menu: Open links in Zeron checkbox | crates/ui/src/markdown/link_interaction.rs:511 | MISSING | apps/zgx/ui/ds/links.luau web_items has no setting row; `app_first()` reads it only | template? | - |
 | File link menu: Open in Zeron, Open with default app, Show in folder, Copy file path | crates/ui/src/markdown/link_interaction.rs:448 | PARTIAL | apps/zgx/ui/screens/chat/link_menu.luau:53 `Links.file { open, reveal, path }`; lacks Open with default app | template? | - |
 | Keyboard in link menu: Tab, arrows, Esc | crates/ui/src/markdown/link_interaction.rs:336 | HAVE | apps/zgx/ui/ds/context_menu.luau:445 `k == "ArrowDown"`, :466 Escape; apps/zgx/ui/ds/menu_at.luau opens these menus. Tab key not confirmed | - | - |
 | Streaming: only new blocks rebuilt | crates/ui/src/transcript.rs:1288 | HAVE | apps/zgx/ui/ds/transcript.luau:550 `key = if m.streaming then` incremental parse, block ids stable | - | - |
 | Open markers mended while streaming | crates/ui/src/transcript.rs:2312 | UNSURE | Only apps/zgx/ui/ds/markdown.luau:7 header says so; the work is inside zgx's `ui.markdown`, not found in this checkout. Settle: stream `**bold` split across chunks | - | - |
-| Veil: each new chunk fades in; reduced motion none; existing text doesn't replay | crates/ui/src/markdown/veil.rs:18 | MISSING | Searched `veil`, `Veil` under the scope: only unrelated wall tokens in apps/zgx/ui/ds/tokens.luau:525. Markdown commits instantly | template?/core? | - |
+| Veil: each new chunk fades in; reduced motion none; existing text doesn't replay | crates/ui/src/markdown/veil.rs:18 | HAVE | (verified U24, built earlier) ds/markdown `veil_chunks`; host tests/thought_streaming.rs | template?/core? | - |
 | Private text | none | HAVE | zgx-only, no gpui surface: searched `private`, `blur`, `hide_email`, `PrivateText` in crates/ui/src. apps/zgx/ui/ds/private_text.luau:29 `M.hidden = ui.persist("private_text_hidden", true)` blurs emails in Settings; not used in the transcript | - | - |
 
 ### List, scroll, selection, find
@@ -1462,7 +1462,7 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Offline: this chat loads when you're back online | crates/ui/src/transcript.rs:5954 | HAVE | apps/zgx/ui/screens/chat/session.luau:209 `k == "offline"` EmptyState with Retry | - | - |
 | Selection across messages, drag and copy | crates/ui/src/markdown/selection.rs:21 | HAVE | apps/zgx/ui/ds/transcript.luau:1558 `SelectionMenu {`, :1572 `row_text` copies rows scrolled away | - | - |
 | Selection action: gpui Add to chat, Ask in side chat | crates/ui/src/annotations.rs:479 | PARTIAL | apps/zgx/ui/ds/transcript.luau:1362 `ds.transcript.mention`, :1363 attach; apps/zgx/ui/screens/chat/session.luau:264 wires both to the composer. Same add-to-chat job; no Ask in side chat, comment or highlight (annotations region) | core? | A |
-| Find in chat (cmd-F bar, tally, next, previous) | none | HAVE | zgx-only: apps/zgx/ui/screens/chat/find.luau:172 `function M.Bar()`, apps/zgx/ui/screens/shell/keys.luau:60 cmd+f. Searched gpui `Find in`, `FindBar`, `find_query`, `ToggleFind`: empty, gpui has no such surface | - | - |
+| Find in chat (cmd-F bar, tally, next, previous) | none | HAVE | zgx-only: apps/zgx/ui/screens/chat/find.luau `M.Bar()`, keys.luau cmd+f. U24: it finds the words of every new row kind (lines, questions, the secret card, errors, Claude Code's cards) through ds/transcript_rows `texts`, marked where drawn; Luau `kinds: find in chat…` (falsified) | - | - |
 
 ### Coverage notes
 
