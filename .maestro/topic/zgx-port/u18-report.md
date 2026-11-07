@@ -203,6 +203,99 @@ The mock chat follows DRIVE.md's recipe: local checkout, mock harness only. The 
   - `.maestro/topic/zgx-port/SURFACE-CHECKLIST.md`: verdict cells of the four sections.
   - `u18-wip/catalog-announce.json`: the seed for the Mac.
 
+## After review
+
+Answers to `u18-review.md`, on the working tree over b67bf28. Each fix has a test that was run red before the fix and green after it. Suites: see the end of this section.
+
+| # | Severity | Verdict | Test (red, then green) |
+|---|---|---|---|
+| 1 | CRITICAL | Fixed | `Escape on the switch dialog says no: nothing lands, the picker is back` (chat_actions) |
+| 2 | HIGH | Fixed | `Enter on the switch dialog answers for the option focused: Tab to No, Enter, nothing lands` (chat_actions) |
+| 3 | HIGH | Fixed | `a session with no model on an agent not listed yet shows no other chat's model, and its send moves no agent` (chat_actions) |
+| 4 | MEDIUM | Fixed | `a chat's model and level, only seen, are not what the next new chat opens on; a new chat's pick is` (model_picker_keys) |
+| 5 | MEDIUM | Fixed | `a press outside the open model picker leaves the keys where it landed; Escape gives them to the draft` (composer_in_place) |
+| 6 | LOW-MEDIUM | Fixed | `a chat holding only a handoff, or whose transcript hasn't come, has history: a pick asks` (chat_actions); Rust `chat::tests::a_system_entry_reaches_the_transcript_as_a_typed_line`, extended |
+| 7 | LOW | Fixed | `a pick on a chat with history asks first; yes lands it with its divider`, extended |
+| 8 | LOW | Kept as gpui, named | none |
+| 9 | INFO | Checked, nothing to change | none |
+
+Why, one line each:
+
+1. **Escape hang.** `model_switch.luau` `M.use` now calls `back` through `ui.after(0, ...)`, outside `ui.modal`'s own close. It is done once there, so it covers both the chat page (`composer.luau`) and the lane or pane (`lane_tab.luau`).
+   - Before the fix, the test never returned: the runner was killed at 60 s.
+   - The backdrop goes through the same `on_close`, so the same deferral covers it.
+2. **Tab to No, then Enter.** Each option button now answers Enter for itself (`own_keys`), so No says no. The column keeps "1 or Enter is yes" when no option has focus.
+   - gpui's keys are `"1" | "enter"` yes and `"2" | "escape"` no (`crates/ui/src/pickers.rs:5372-5373`). Its rows take no Tab focus, so Enter cannot land on No there.
+   - Before the fix the test read `sonnet`, a switch.
+3. **Model-null chat on an unlisted agent.** `screens/chat/composer.luau`:
+   - When `resolve_model` finds nothing, the chip's model and level are set to nil. Before, they kept the last chat's (`opus`).
+   - At send, `req.model`, `req.effort` and `req.harness` are filled only from a model whose `harness` is the chat's own.
+   - A chat whose agent is listed still shows that agent's first model, as gpui's `default_model` does. The existing test `opening a session never hands it the new chat's model` stays green.
+   - `lane_tab.luau` holds its state per chat, so it never had the previous chat's value: unchanged.
+4. **Last used, learnt from viewing.** `ds/model_picker.luau`: the effect that wrote `model_last_used` and `model_last_effort` on every change is gone. A new `remember(level)` writes them only when the picker is not `committed()`:
+   - the model from `on_choose` (a list pick, ⌘N included), as gpui's `remember_model` (`pickers.rs:3715-3733`);
+   - the level from `set_level` (the slider, its keys), as gpui's `remember_reasoning` (`pickers.rs:3847-3862`).
+   - Tab to an agent (`go_to_agent`) reads the memory and writes none, as gpui's harness switch writes none.
+   - Before the fix the test read `minimal`, from a chat only looked at.
+5. **Focus after a press outside.** `ds/dropdown.luau` has a new optional `outside` state: true when the panel closed from outside it, false when it closed by its own hand.
+   - Its own hand is its keys (Escape included), a pick, its trigger, `close_with`, or Tab.
+   - "Its trigger gone" counts as outside: Settings standing over the page keep their focus.
+   - `ds/model_picker.luau` passes it through. `ds/composer.luau` gives the keys back to the draft only when the close was not from outside, as gpui's `dismiss` keeps focus at the clicked destination (`pickers.rs:2678`).
+   - Fixture: `composer_fixture.luau` gains a second field, `#elsewhere`. Before the fix, `#elsewhere` lost focus to the draft.
+6. **History, as gpui's `chat_has_history`** (`pickers.rs:3783-3794`). `M.has_history` takes `loaded`, and counts more rows:
+   - A transcript not come yet counts as history, as gpui's `!transcript_replayed`. The chat page passes `open() ~= nil`; a lane passes `session.state == "ready"`.
+   - A `system` row with `line == "handoff"` counts.
+   - A `switch` row whose entry carries a handoff part counts. The host now marks it: `apps/zgx/src/chat.rs`, the switch row's new `handoff` field. The Rust test was extended and failed before the field existed.
+   - Fixture commands `handed_over` (s5, a handoff row; s6, a handed-over seam) and `transcript_coming`. Each of the three branches was falsified on its own and seen red.
+   - Pending echoes need nothing new: zgx pushes the prompt as a `user` row at send, which already counts.
+7. **Provider-switch wording.** The provider branch now passes the agent's name for `provider_yes_detail`, `provider_no` and `no_detail`, as gpui's `pick_foreign_model` does: `pending.from` is the provider label (`pickers.rs:3759-3762`, then `crates/proto/src/model_switch.rs:82-100`).
+   - On the fixture it reads "No, keep Claude", "Keep Claude for this chat." and "A divider marks where Claude stopped."
+   - No locale string changed.
+8. **English divider notes.** Kept as gpui's behaviour. The `note` and `note_hint` in `model_switch.luau` are gpui's `zeron_proto::model_switch` words (`crates/proto/src/model_switch.rs:68-100`).
+   - They are written into the synced doc, and gpui writes them in English too.
+   - They are the only user-visible strings in the file outside `locale`, on purpose, not a missed key.
+9. **Info.**
+   - New-model banner: gpui also posts only under its master notification switch (`crates/ui/src/shell.rs:4823-4830`, `notifications_enabled`), as an OS notification through `notify::post`. zgx's `v.desktop ~= false` is the same rule. Two windows posting together is on the Mac list (U18-M5).
+   - The light slider tint is a paused decision already on U18-M4.
+
+### Live mock Dev (Linux, Xvfb, software rendering, debug)
+
+- Host rebuilt with `cargo build`, then the Dev launched with `/opt/engmini/launch.sh`.
+- The steps: chat "hello mock" with its reply; Model; full layout; Fable 5; "Switch model?"; Escape.
+- The app kept answering `zgx inspect` at once (4 ms). The dialog went hidden, and the picker came back in its popup with Search focused and "Keep Mock 1" (nothing landed).
+- RSS: 398 MB before, 394, 449, then 400 MB about 10 s later. No growth. Before the fix it reached 11 to 12 GB.
+- Escape on the picker then closed it. Over 10 s idle with the draft focused: 15 frames at about 800 ms, the caret's blink.
+- The Dev was quit: app and engine stopped.
+
+### Files changed after review
+
+- Host: `apps/zgx/src/chat.rs`, the switch row's `handoff` field and its test.
+- UI:
+  - `ds/dropdown.luau`, `ds/model_picker.luau`, `ds/composer.luau`
+  - `screens/chat/model_switch.luau`, `composer.luau`, `lane_tab.luau`
+- Fixtures: `chat_fixture.luau` (`handed_over`, `transcript_coming`), `composer_fixture.luau` (`#elsewhere`).
+- Tests: `tests/chat_actions.test.luau` (five new, one extended), `tests/model_picker_keys.test.luau` (one new), `tests/composer_in_place.test.luau` (one new).
+- v2 copies changed, for the Lead to bless:
+  - `ui/templates/zeron-v2/screens/chat/composer.luau`: findings 3 and 6.
+  - `ui/templates/zeron-v2/screens/chat/lane_tab.luau`: finding 6.
+- No locale, token or `crates/**` change.
+
+### Suites after review
+
+Both suites ran with `/tmp/cloud/full.sh u18fix`, after the last code edit, against the Linux baseline.
+
+- **UI `zgx test ui`: 1147 passed, 11 failed.** This adds 6 tests: 1158 against U18's 1152.
+  - Ten reds are on the baseline list.
+  - One is new, not caused by this change: `left to the locations, or closed and opened again, a folder's late answer stays out` (new_project).
+    - It failed in `mount: shell_fixture.luau` with "script exceeded its time budget", which is load.
+    - It passed alone three times out of three.
+    - It is in the add-project screen, which this change does not touch.
+  - Six baseline reds passed this run, Linux-flaky as before: the five `appearance_frame` tests and `a model's name rolls into place…`.
+- **Host `cargo test --no-fail-fast --tests`: 589 passed, 13 failed.**
+  - The one new red is `plugins::official::tests::zeron_v2_is_in_step_with_the_default`, expected: the v2 `composer.luau` and `lane_tab.luau` changed, and the Lead blesses them.
+  - The other 12 are the baseline list.
+  - The extended `a_system_entry_reaches_the_transcript_as_a_typed_line` passes.
+
 ## Mac proof list
 
 Common setup for every item:
@@ -257,6 +350,15 @@ Common setup for every item:
   - Any open PR touching `ds/model_picker.luau`, `ds/effort_slider.luau` or `screens/chat/composer*.luau`. Look for picker keys, catalog error rows, slider changes, the switch dialog.
 - **U18-M9: Linux-only reds.** Confirm `a model's name rolls into place…` (650 against 649 on Linux) is green in the Mac's full `zgx test ui`.
 - **U18-M10: running Devs.** After Reina installs, read `zeron app errors` on Dev 60 and 61, read only. Their older hosts lack `catalog.tabs` and `announced`, which must read as absent.
+- **U18-M11: the switch dialog after review**, on Dev 64 on a mock chat with history. Pick Fable 5 so "Switch model?" shows.
+  - Escape: the app keeps answering, the dialog leaves, and the picker stands again in its real popup with nothing landed. Watch the RSS in Activity Monitor for 30 s: flat.
+  - Again, then a press on the dimmed backdrop: the same.
+  - Again, then Tab to "No, go back" and Enter: nothing lands, the picker is back.
+  - A provider pick (Claude Code's model on a Mock chat): the dialog reads "No, keep Mock" and "Keep Mock for this chat." Compare the words with gpui Dev 72's dialog. Answer 2 or Escape, never Yes: Claude Code is a real agent, and a send there would spend Reina's quota.
+- **U18-M12: focus after a press outside, under a real pointer.**
+  - Split two panes. Open the picker from pane A's composer, then press into pane B's draft. Type: the letters land in B.
+  - The same with the side chat's draft, and with the sidebar's Search.
+  - Escape on the picker: the keys go back to A's draft.
 
 ## Folders left
 
