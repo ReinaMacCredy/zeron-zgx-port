@@ -179,3 +179,56 @@ Against gpui `Zeron Dev 72` (`scripts/run-macos-dev.sh`, isolated, on a dead edg
 - **U23-M11 stale engine.** Keep an engine from before U23 running and the new app installed. Have an agent call html_render with `url` or `path`. The reply names the skew ("older than the app … Restart the engine"), not "missing field html".
 - **U23-M12 zgx core: isolate the page's bootstrap (named zgx change, not made in the cloud).** In ReinaMacCredy/zgx, `crates/zgx-desktop/src/native_host/webkit.rs`: run app-supplied page scripts and the `zgx` channel in a `WKContentWorld` of their own (`WKUserScript initWithSource:injectionTime:forMainFrameOnly:inContentWorld:`, the handler added with `addScriptMessageHandler:contentWorld:name:`), and give `ui.webview` a way to run Zeron's bootstrap there (`evaluateJavaScript:inFrame:inContentWorld:` for `web:run`, and the bootstrap as a user script rather than inside the page's HTML). On WebKitGTK, `webkitgtk.rs`: `webkit_user_content_manager_register_script_message_handler_in_world` and a `webkit_script_world_new` world for the same scripts. With it, also a per-view navigation decision for `ui.webview` (`crates/zgx-script/src/node.rs` `guarded_web`, `crates/zgx/src/web_view.rs` `NavigationRequest` with `kind` passed to Luau), so a stored page's link opens in the browser and a script's `location.href` is refused before it loads, as gpui's `page_navigation`. Proof on the Mac after it lands: U23-M7 again, plus the page's own `window.webkit.messageHandlers.zgx` is undefined in the page world. Until then the HTML-card rows stay PARTIAL for this reason.
 - **U23-M13 the sheet's page.** Expand the pick card, click A2 in the sheet: the tray fills and the inline card's A2 ticks too; close, the inline card keeps its height (compare with a shot before opening). Switch the theme with the sheet closed, open it again: the sheet's page has the new colours. Send A and B, open the sheet: A and B are locked there too, and the count reads "2/3 sent".
+
+## U24 rest of the transcript (from u24-report.md)
+
+- **U24-M1 upstream #1157, to read on the Mac.** `gh pr view 1157 --repo zeronsh/zeron` (read only). The cloud can't reach it. Check whether it changes anything U24 ported:
+  - file links (glyph, sole row, inline code links, line anchors);
+  - tool rows by kind (labels, glyphs, action labels, skill open, image previews);
+  - the question chip, the error chip or the secret card;
+  - Claude Code's cards;
+  - the transcript's scroll anchoring.
+
+  For each change, say which zgx file follows it (ds/markdown, ds/activity, ds/transcript_rows, src/chat.rs, src/chat/code_links.rs, src/chat/tool_images.rs) or that it needs nothing.
+- **U24-M2 every row kind side by side, both themes.**
+  1. zgx Dev 60 (`zeron app launch --zgx --mock --n 60`) and gpui Dev 72 (`scripts/run-macos-dev.sh`), each with `ZERON_MOCK_SCRIPT=$PWD/.maestro/topic/zgx-port/u24-kinds.json` (a copy of `/tmp/cloud/dev24/kinds.json`, kept beside this report) in a mock chat whose folder holds `shots/shell.png`, `src/parse.rs`, `notes.md` and `skills/zgx-port/SKILL.md`.
+  2. Send "kinds", answer the two questions, then send "secret" and "fail".
+  3. Shot the reply, the questions, the secret card, the error and the tools opened: `shots/u24-m2-<kind>-{dark,light}-{gpui,zgx}.png`.
+  4. Sample:
+     - the question chip's fill and edge (gpui ink 0.045, hairline 0.08; zgx `$surface.raised`, `$border.subtle`);
+     - the error tile's wash;
+     - the secret card's fill;
+     - the Save securely button (gpui accent_strong; zgx `$zeron.primary.bg`).
+
+  Name each difference; U10's "milky" rule applies.
+- **U24-M3 file links.** In the M2 reply:
+  - the arrow after "parse.rs": 12 points, 4 in; sample its ink against gpui's `text_faint`;
+  - the file row of `[parse.rs](src/parse.rs:2)`: a 20-point well, black 16% dark and white 16% light in gpui, `$hover` in zgx; sample it;
+  - the `Cargo.toml` row;
+  - the code spans: `src/parse.rs:3` and `notes.md` linked under their names, `src/missing.rs` code.
+
+  Click each: Files opens at the line. ⌘-click each in both apps: a file link opens nothing, a web link opens the default browser (gpui's `LinkAction::External`, refused for files in shell.rs `activate_session_link`; zgx's host test `a_cmd_click_on_a_file_link…` proves it headless). Also a code span naming `Makefile` (no `.`) in the M2 folder: linked, its glyph, and Files opens it.
+- **U24-M4 tool rows.**
+  - Skill: sample the name (#c4b4ff dark, #7f22fe light) and click it, which opens SKILL.md (inside the folder).
+  - The widget, bot and checklist glyphs beside gpui's.
+  - "zeron.device_screenshot": does gpui show `zeron · device` on a real chat, as zgx does live, since the doc drops the input? If gpui names the action, find where it reads the input from.
+  - A file name: the click opens the file, the row doesn't fold.
+- **U24-M5 question, error and secret looks.** Shots as M2, plus "2 questions" with its two lines. At 700 wide and at 6 panes, the chips truncate their answers first.
+- **U24-M6 secret round trip.** On zgx Dev 60 with the script's "secret" turn:
+  1. type `tskey-test`, then Save securely;
+  2. check the engine's private file is written (the mock agent's `cat` of it, or the engine log), and the row reads "Secret saved";
+  3. send "secret" again and Decline: "Declined";
+  4. stop the engine mid-ask: the card shows the failure in warning.
+- **U24-M7 Claude Code cards.** Seed a chat with gpui's notes: gpui Dev 72 on a Claude Code chat, `/cost`, `/doctor`, `/status`, `/model`. This runs Claude Code's local commands, which spend no tokens, but it needs a Claude Code sign-in: Reina's call. Then open the same chat in zgx Dev 60 (the same engine) and compare. The pending card's seconds tick; Copy as Markdown, then paste; a /model pick changes the chip.
+- **U24-M8 frames.** On zgx Dev 60, on the M2 chat once settled:
+  - `zeron app frames` over 10 s idle (must be 0);
+  - during the pending card (one a second);
+  - during a scroll of a 2,000-row chat (make one with the script's default turn and `ZERON_MOCK_REPEAT`, or `zeron app` seeding). Record p50 and max frame time against HEAD's build on the same chat.
+- **U24-M9 thread mark.** A prompt mentioning a Claude chat and a Codex chat (`@` threads): each chip shows its brand mark (Claude's coral, OpenAI's in the text's ink), the same as gpui. A chat that isn't listed: the chat glyph.
+- **U24-M10 sent pasted text.** Paste 6,000 characters, then send. Compare the sent chip with gpui's 28-point pill, and press it: the viewer opens.
+- **U24-M11 tool pictures.** Open the M2 read row: the picture shows; check the size against gpui's 560×220 frame. Click it: the lightbox with both. A missing path: "Image unavailable".
+- **U24-M12 keyboard.** In a long mock chat of plain prompts and replies (the script's default turn with `ZERON_MOCK_REPEAT=20`), Shift+Tab from the composer, past its own buttons: the last reply's lane takes focus with the ring and its strip shows; Shift+Tab again, the prompt's; Tab: its Copy, Enter copies. Tab out to the composer: the strip goes unless the pointer is on it. Each message is now two stops (its lane, then Copy): judge whether that is too many doors in a long chat (gpui has none).
+- **U24-M14 Cmd-C across a file link.** On zgx Dev 60, in the M2 reply, drag-select from "The parser" past "parse.rs", press Cmd-C and paste into TextEdit and a Terminal: no invisible character after `parse.rs` (`pbpaste | xxd | grep -c 'e2 81 a0'` gives 0). zgx at the pinned rev already drops U+2060 in `selected_text` and `selected_html` (`crates/zgx/src/selection.rs` :1527-1561, :2618, :2705, ReinaMacCredy/zgx `zeron-fork`); the host test proves it headless, this checks the Mac's own Copy path.
+- **U24-M15 zgx core: a secure field's value in the inspect and accessibility trees.** A change to make on the zgx fork (`ReinaMacCredy/zgx`, `zeron-fork`), not made here: `crates/zgx-script/src/driver.rs` `tree_lines` prints a secure editor's value (`textbox "Secret" ="…"`) and its text child; mask both (dots, or no value), and give the accessibility value of a secure editor the same mask (`crates/zgx/src/` accessibility node building for editors). Then on the Mac: type `tskey-test` in the secret card, run `zeron app tree --target "Beta Dev 60"` and Accessibility Inspector on the field: neither shows `tskey-test`.
+- **U24-M16 split pane rows.** zgx Dev 60, two chats side by side (split), the second the M2 mock chat: in the right pane, Save securely on the secret card sends (the turn goes on), Log in on the signed-out error opens Settings > Providers, a `/model` chip changes that chat's model, and `parse.rs` has its glyph and opens. Then the same in a side-chat lane.
+- **U24-M13 reading place feel.** In a long mock chat, scroll up to the middle. Have the agent answer a question above the view (the script's ask) and an image load above (a slow `files.chat_image`). Nothing in view moves. Then steer mid-turn: no jump.
