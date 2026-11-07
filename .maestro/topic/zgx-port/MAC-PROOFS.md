@@ -98,3 +98,22 @@ Common setup for every item:
 
 ## U19 agent profiles (from u19-report.md)
 `.
+
+## U20 compaction and context (from u20-report.md)
+
+
+- **U20-M1: side by side with gpui Dev 72** on the same mock (`ZERON_MOCK_COMPACT=claude`, `ZERON_MOCK_COMPACT_MS=30000`, `ZERON_MOCK_CONTEXT=212000`):
+  - Send, then `/compact`.
+  - Shots in both themes at 1100 and at a 2-pane narrow width: the wait row, the chip, and Compacted.
+  - Sample the rule hairline, the tag edge (40%), the label and meta inks, and the panel fill (`$surface.raised` against gpui `surface_card` 0.85), and name the differences.
+  - Save under `shots/u20-*` and `u20-g-*`.
+- **U20-M2: rule animation frame by frame.** `zeron app frames` during Checking, Compacting and settle on both apps.
+  - Check: the sweep streak travels out from the label, the green fill runs from the label outward over 320 ms and fades by about 900 ms, and the icon crossfades.
+  - Idle must be 0 over 10 s after the settle.
+- **U20-M3: the open panel's look.** A fixture or a real classifier row with stage2 (Settings > Lab is gpui-only, so use gpui to produce one, then open the same chat on zgx). Compare the sections, the mono boxes, and the First/Second look with the accent edge.
+- **U20-M4: the ring and its card.** A chat with an idle plan (`ZERON_IDLE_COMPACT_MIN_TOKENS=1` on a Claude mock, if available):
+  - Shoot the dot, the accent and busy inks, the section rows, and the Prompt cache ticking (10 to 11 frames in 10 s while open, 0 closed).
+  - Shoot the copy chip's warning wash.
+  - Shoot the resume card's colours on a real 70-minute idle Claude chat, read only. Never press Compact on Reina's chats.
+- **U20-M5: the `/context` card.** Run a real Claude Code `/context` in a Dev chat only if Reina allows a real Claude run. Otherwise compare against a gpui card fed the same note. Check the series colours and the legend at 50%.
+- **U20-M6: Settings > Compaction.** Shots against gpui's Agents > Compaction in both themes, and the segmented controls.
