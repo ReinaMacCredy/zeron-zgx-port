@@ -1,10 +1,276 @@
 # U18 report: 2d model picker and the locked effort slider
 
-## Paused
+Cloud resume, 2026-11-07, Linux. Working tree only, nothing committed. No real model turn was run: every run was the mock harness on the Lead's engmini engine. No Haiku or Luna either.
+
+Proof layers:
+- Luau test.
+- Rust test.
+- A Linux mock Dev under Xvfb with software rendering. Its numbers are Linux's and never stand in for the Mac's.
+
+Colours, pixels, macOS popups, feel and keystroke timing are in the `## Mac proof list`.
+
+## Suites against the Linux baseline
+
+Both suites were run alone with `/tmp/cloud/full.sh u18final2`, after the last edit.
+
+- **UI `zgx test ui`: 1142 passed, 10 failed. No new red.**
+  - All 10 are on the Linux baseline list.
+  - Six baseline reds passed this run: the five `appearance_frame` tests and `a model's name rolls into place…`. They are Linux-flaky; U18-M9.
+  - Baseline: 1124 passed, 16 failed. This unit adds 12 tests (1152 against 1140).
+- **Host `cargo test --no-fail-fast --tests`: 589 passed, 13 failed.**
+  - The one new red is `plugins::official::tests::zeron_v2_is_in_step_with_the_default`. It is expected until the Lead blesses the v2 copies: `ds/tokens.luau`, `screens/chat/composer.luau`, `screens/chat/lane_tab.luau`.
+  - The other 12 are the baseline list.
+- **The run before** (`u18final`) had two more host reds. Both are fixed and rerun:
+  - `i18n_tests::translations_name_the_arguments_english_does`: the zh string lacked `{n}`.
+  - `focus_tests::escape_gives_focus_back_without_a_ring`: it expected the model picker to give the keys back to its chip. The brief and gpui say the draft.
+- **Earlier full UI run** (`run1`): reds from load only (time budget while other tests ran beside it). Each passed alone.
+
+## What changed, per feature, and how it was proven
+
+The Lead applied the Paused section's scratch work in place. This session finished it, then did the rest of the brief's "Cloud resume" list.
+
+### The ten failures the paused run left
+
+| Failure | Cause | Fix | Now |
+|---|---|---|---|
+| `chat_actions:145`, a pick with history | The row is `GPT-5.5`, and after No the picker was closed | The test picks `GPT-5.5`; No now brings the picker back (next section) | passes |
+| `chat_in_place:267`, no agents | Same label | The test presses the panel title and finds `GPT-5.5` | passes |
+| `composer_place:185`, empty trail | Already fixed by the `ui.show` wrap | none | passes |
+| `model_picker_in_place:180`, Devin 304x367 | Already fixed by `test_picker_committed` | none | passes |
+| `model_picker_motion` x2, `role:dialog matches 2` | A chip tooltip is a dialog too, and it opens when 30 frames run long under load | The tests read the panel by `.dropdown-panel`; `listed` skips a Tooltip | pass alone and in the suite |
+| `model_picker_keys:38` | Opus keeps the chat's Medium | Expectations follow Medium: ← Low, End High, Home Low, → Medium | passes |
+| `model_picker_keys:67` | Locator | `textbox "Search"` | passes |
+| `model_picker_keys`, ⌘ keys | Key names | Already `cmd+shift+f`, `cmd+3` | passes |
+| `model_picker_keys:146`, ranking | "an" is in no fixture name | Query "o": the Opuses by prefix, Sonnet within, Mini by description, no GPT | passes |
+
+The full host run also found `focus_tests::escape_gives_focus_back_without_a_ring` expecting the model picker to give the keys back to its chip, with options showing as it opens.
+- The brief's habit and gpui both say the draft takes the keys.
+- `src/focus_tests.rs` now opens it on `#model-picker-title` and expects `textbox "Message"` focused.
+
+### Switch dialog: No goes back, Yes gives the keys back
+
+- `screens/chat/model_switch.luau` `use` takes a `back()` callback.
+  - No (2, or Escape through ds.Dialog's own close) calls it, and the picker opens again. This matches gpui, whose card stays under its dialog (`cancel_model_switch`).
+  - Yes marks itself answered, so it doesn't call it.
+  - Why: zgx's picker is a popup window, and it closes as the modal opens. gpui draws the card and the dialog in one window.
+- Yes also hands the keys back to the draft 350 ms later.
+  - The wait outlasts ds/dialog's leaving and its modal's teardown. Without it, the teardown gives the keys to the chip.
+  - On the Linux Dev, before the fix: `button "Model" focused`. After: `textbox "Message" focused`.
+  - 140 ms lost to the teardown on the Dev, so the 350 is a measured guess. It is named for Reina's hand (U18-M7).
+- Wired in two places:
+  - The chat page: `shared.open_model`, `shared.focus`.
+  - Each side chat or pane: `chat_lane_model_open_{chat}` passed as `open_model`, and the lane's own field.
+- Proven by the Luau test `a pick on a chat with history asks first; yes lands it with its divider`: No brings back `#model-picker-title`, Yes closes it, and the draft is focused after.
+- Proven on the Linux Dev, keys only, on a mock chat:
+  - ↓ goes to the list; "fab" filters it to Fable 5; Enter brings up the dialog.
+  - 2: the picker is back, with the keys on its list.
+  - Enter or 1: the chip reads Fable 5, and the transcript reads "Model changed from Mock 1 to Fable 5."
+- Falsified: with no `back`, the test fails at :145; with no focus bump, it fails at :162.
+
+### `M.picks` gone, and the v2 copies
+
+- `shared.luau` no longer has `M.picks`: nothing reads it now. The v2 lane tab's `picks()` was a local function, never `M.picks`.
+- The v2 copies got the same change by applying the default's own diffs, plus a hand-made close of the composer column. Each copy's added and removed lines equal the default's, line for line.
+  - `templates/zeron-v2/screens/chat/composer.luau`
+  - `templates/zeron-v2/screens/chat/lane_tab.luau`
+  - `templates/zeron-v2/ds/tokens.luau` (done before this session)
+- v2 overlaid on a scratch copy of the UI:
+  - The `model`, `picker`, `side chat` and `switch` filters pass, except the baseline red `a model's name rolls…` and two v3-only tests.
+  - The `composer` filter fails 5 v3-shell tests: pane_floor, session_tabs x3, shell_keyboard. The same overlay of HEAD fails the same 5, so none comes from U18.
+- `zeron_v2_is_in_step_with_the_default` fails until blessed, as expected. The Lead runs `ZERON_V2_BLESS=1 cargo test --bin zeron-zgx zeron_v2_is_in_step` last.
+
+### `compactModelPicker` carried
+
+- `src/carried_settings.rs` carries gpui's `compactModelPicker` into `ds%2Fmodel_picker.luau%3A%3Amodel_picker_compact.json`, only when this app has no value yet.
+- Proven by the Rust test `the_sidebar_comes_across_as_it_was`, extended with it. Falsified: without the push, it fails at :232.
+
+| gpui `ui-settings.json` | zgx store |
+|---|---|
+| `compactModelPicker` (bool, default true) | `ds%2Fmodel_picker.luau%3A%3Amodel_picker_compact.json` |
+
+Stars are not carried: gpui keeps them in `composer-defaults`, in its data folder. This is unchanged from the paused decision.
+
+### New-model notice
+
+- Host (`src/chat.rs`):
+  - `Chats::announce` keeps what a listing names new for the first time. That is the engine's `announceIds`, which the engine hands out once across every window.
+  - It words each as gpui does: the agent's name and the models' labels. Each is numbered; the last 8 are kept.
+  - It is published as `catalog.announced`. The mock seed takes `announceIds` by agent.
+- UI (`screens/chat/model_switch.luau`, at module level):
+  - Posts gpui's banner through `ui.notify`. Title "New model available" or "New models available"; body "{agent} · {names}".
+  - Posts only while desktop notifications are on, read through the existing `notifications.get`, as gpui gates it.
+  - Posts once per window. A window that first looks with announcements already standing posts none: they were another window's.
+  - gpui posts a system notification here (`shell.rs` `crate::notify::post`), not a toast, so this does the same.
+- Proven by:
+  - The Rust test `the_picker_has_a_tab_per_agent_and_hears_what_is_new`. Falsified: without the empty-list guard, a listing that names nothing adds one, and the test fails.
+  - The Luau test `a model new to the engine is told once, in Zeron's words; one already standing isn't`. Falsified: posting from a window that hasn't looked yet fails at :180.
+  - The Linux Dev, with the mock seed: `chat_models_announced` reads `Codex · GPT-6 Sol`, "New model available".
+- The banner itself is U18-M5.
+
+### Option rows open on hover
+
+- `ds/model_picker.luau` `option_row`, following gpui's `HoverIntent`:
+  - A hover opens the option's choices at once when none is open.
+  - With another open, it opens only once the pointer has stayed 300 ms, gpui's grace. This stands in for gpui's pointer-triangle corridor: zgx gives no pointer position for it.
+  - A press on a row opened by hover keeps it open.
+- Proven by the Luau test `an option's choices open on hover, and a press keeps them`. Falsified: with the hover ignored, it fails at :126.
+- Not provable here: in the test harness and on the Linux Dev, an open submenu layer takes the pointer, so a hover on a second row reaches nothing. The crossing grace is U18-M3.
+- Named difference: a hover-opened list takes the keys, as a pressed one does.
+
+### Catalog states, rows and hints: tests for what the scratch tree built
+
+`picker_fixture.luau` gains an opt-in `test_picker_more`: a NEW model, a same-named row with a description, an agent still loading, a failed agent, and `on_retry`.
+
+- New test `a new model wears NEW; a listing agent holds its rows, a failed one says why and retries`. Falsified: with the loading state ignored, it fails.
+- New test `a new chat's full list opens on its stars with ⌘ hints; same-named rows say which`. Falsified: with the description always shown, it fails.
+- `the model picker opens on its panel, the list a press away` now also checks two things: the draft is focused after close, and a press outside closes the picker. Falsified: without the focus return, it fails at :643.
+
+### Lint and locales
+
+- `ds/effort_slider.luau`'s shadows in the level's colour (the halo and the keyboard ring) are now `ui.raw`, with the reason: no token holds a level's colour. The design-lint warning at :633 is gone. No other new lint in the owned files against the baseline log.
+- New key `chat.composer.new_models.title` in `en.json` and `zh-Hans.json`. The zh string names `{n}`, as `translations_name_the_arguments_english_does` asks. `spend` is left as it was in both files.
+
+## Linux mock Dev (Xvfb, software rendering, debug build with Luau asserts)
+
+The mock chat follows DRIVE.md's recipe: local checkout, mock harness only. The catalog is `u18-wip/catalog-announce.json`: the 203-model seed plus `announceIds`.
+
+| What | Linux | Brief's bar |
+|---|---|---|
+| Closed, field unfocused, 10 s | 0 frames | 0 |
+| Open at rest, panel, 10 s | 115 frames (11.6 fps), all "5 unnamed" writes; work p50/p95/max 2.30/3.45/5.72 ms | The locked slider rule: 12 fps while the card is open |
+| After Escape, draft focused, first 10 s | 16 frames, every 400 or 800 ms, then 0 over the next 10 s | The caret's blink, not the picker |
+| After close, field unfocused, 10 s | 0 frames | 0, no watch left |
+| Open the panel | 13 frames; first 13.4 ms; script 2.6 ms | Mac U18-M6 |
+| Open the list, 205 rows | 16 frames; first 70.7 ms; script 56.7 ms | Mac U18-M6. Every row is built: no virtualization |
+| Filter per keystroke "g", "p", "t" (205 rows, then 61, then 21) | Frame 14.2, 8.8, 4.3 ms; script 9.7, 3.4, 0.6 ms | Mac U18-M6 |
+| Composer box as the chip changes from Mock 1 to Fable 5 | 344,725 598x81 both times; the chip goes from 124 to 127 wide | The composer does not jump |
+| Press outside | The popup closed | It closes |
+| Picker open, press the sidebar's Search | The palette's search is focused, not the draft | A press on another field keeps its focus |
+
+## Decisions and differences named
+
+- The picker closes while the switch dialog asks, and No reopens it. gpui keeps its card under the dialog.
+- After Yes, focus waits 350 ms.
+- A hover-opened option list takes the keys.
+- Page swap: the content fades in over 200 ms where gpui resizes with its RESIZE animation (paused decision).
+- Light theme slider tint .3 and ring .45, deeper than the locked .14 and .3, for contrast (paused decision; U18-M4 checks it).
+- Picks land on the chat at once; a chat with history asks first. The pick held in the draft until a send is gone everywhere: the chat page, a side chat, a pane, v2.
+- Too many doors:
+  - Fast: the bolt and `f`, both gpui's.
+  - Layout toggle: the panel's button. gpui also has a row in Settings → Shortcuts; zgx has no such row, so one door is kept.
+  - New-model notice: the banner alone, no toast.
+- What an older host sees: no new host action or stream, so no `no host action named …`.
+  - `catalog.tabs` and `catalog.announced` read as absent: `c.tabs or c.harnesses`, `announced or {}`.
+  - `configure`'s `note` is ignored.
+  - `notifications.get` is an existing action.
+
+## Rows left, with reasons
+
+- **Provider instances** (instance tabs, failed instance rows, the instance accent dot): MISSING. It needs:
+  - `ListProviderInstances`, then `ListModels` per instance with `instanceId`.
+  - A model value that names its instance, carried through `merged_config`, the send, and `sessions.rs`'s model value.
+  - The picker's tabs keyed apart from `harness`.
+
+  The engmini engine has no instance to answer, and a mock seed would prove only the UI half. Planned, not started; usage O.
+- **Hover config card** on the full layout (Fusion), with its Effort relabel and two-choice switches: left, usage C. The default compact layout puts Lead first in its panel, as gpui's compact path does.
+- **Previous-harness mark stack**: left. It is drawn in `ds/sidebar.luau` (excluded) and needs `previousHarnesses` from `src/sessions.rs`.
+- **Starred row's provider subline** (full layout): PARTIAL.
+- **Not U18's**: profile rows and the profile tab are U19; there are no Tasks or Supervisor places in this port; the title-mode and commit-message pickers are in the settings region.
+- **Other pickers**, verified one by one in the checklist:
+  - Access note, project tooltip, session footer, terminal toggle: HAVE (U15, U16).
+  - Branch list: PARTIAL; "No project selected" was not found.
+  - Session branch chip: PARTIAL; it moves the chat to a worktree, never switches a branch in place.
+  - Copy chip: U20.
+- **Checklist region totals**: the totals at the top of the checklist were not recounted.
+
+## Files touched
+
+- Host:
+  - `apps/zgx/src/chat.rs`: `announce`, `catalog.announced`, the mock's `announceIds`, and the test `the_picker_has_a_tab_per_agent_and_hears_what_is_new`. This is on top of the scratch host change committed at 627d3da.
+  - `apps/zgx/src/carried_settings.rs`.
+  - `apps/zgx/src/focus_tests.rs`.
+- UI, from the scratch tree, finished here:
+  - `ds/model_picker.luau`, `ds/effort_slider.luau`, `ds/dropdown.luau`, `ds/composer.luau`, `ds/tokens.luau`, `ds/themes/zeron-light.json`, `ds/locale_en.luau`.
+  - `screens/chat/composer.luau`, `lane_tab.luau`, `shared.luau`, and the new `model_switch.luau`.
+  - `locales/en.json`, `zh-Hans.json`.
+- Fixtures: `picker_fixture.luau`, `lanes_fixture.luau`, `chat_fixture.luau` (`catalog_announces`).
+- Tests: `chat_actions`, `chat_in_place`, `lanes_in_place`, `session_tabs`, `model_picker_in_place`, `model_picker_motion`, and the new `model_picker_keys`.
+- v2 copies changed:
+  - `ui/templates/zeron-v2/screens/chat/composer.luau`
+  - `ui/templates/zeron-v2/screens/chat/lane_tab.luau`
+  - `ui/templates/zeron-v2/ds/tokens.luau`
+- Outside the owned list:
+  - `.maestro/topic/zgx-port/SURFACE-CHECKLIST.md`: verdict cells of the four sections.
+  - `u18-wip/catalog-announce.json`: the seed for the Mac.
+
+## Mac proof list
+
+Common setup for every item:
+- zgx: Dev 64 (`u18-wip/launch.sh`, `re.sh`), with `ZERON_ZGX_MOCK_CATALOG=.maestro/topic/zgx-port/u18-wip/catalog-announce.json`.
+- gpui: the isolated Dev 72 (`lg.sh`).
+- Mock chats only: read a chat's harness before pressing Enter.
+- Shots go to `.maestro/topic/zgx-port/shots/u18-*` (zgx) and `u18-g-*` (gpui).
+- Real popups are captured with `popcap <pid> <prefix>` (BRIEF-COMMON).
+
+- **U18-M1: shots side by side.** Both themes, with art and without, zgx against gpui each time. Sample the panel fill, the row wash, the selected row and the slider with popcap, compare with U15b's 12 and 36, and name each difference.
+  - Each tab of the full layout: Starred, an agent, Fx failed with Retry, Pi loading.
+  - Search with results ("gpt") and without ("zzz").
+  - The compact panel, the compact list, the full layout.
+  - The slider at each level of a five-level model.
+  - The context card on Opus 1M: 200K, 600K, Auto.
+  - The mid-chat switch dialog, for a model and for a provider.
+  - Each place the picker opens: the chat page, a side chat, a narrow split pane at 2 and 3 panes.
+  - Long names, all 205 rows scrolled, and no agents (`catalog_empty` on a fixture, or a seed with none).
+- **U18-M2: slider motion, frame by frame**, against DECISIONS "2026-11-06, effort slider", with `zeron app frames` during each:
+  - The 140 ms `out(3)` settle after a key.
+  - The 220 ms crossfade between levels.
+  - The 120 ms press layer.
+  - With Fast on: the halo's 925 ms breath at 12 fps, and the drift at 2.5 times.
+  - Reduced motion: the field stops.
+  - Light theme: each level's colour contrast, since the tint .3 and ring .45 are deeper than locked.
+- **U18-M3: under a real pointer.**
+  - Tab tooltips; the star tooltip ("Add {label} to favorites", with the ⌘⇧F line); a row's blurb after 500 ms; "Back · Esc".
+  - The compact strip lit by scroll position, and the viewed tab revealed.
+  - With Lead's list open, cross the Sidekick row toward it in under 300 ms: Lead's list must stay. Rest on Sidekick: it switches after 300 ms.
+- **U18-M4: colours.** The star's tint (accent in compact, warning in full), the NEW badge, the slider's ring and fill per level, and the popup's tone against gpui's, in both themes.
+- **U18-M5: new-model banner.** Launch Dev 64 with `catalog-announce.json`.
+  - Settings → Notifications, desktop on: one banner, "New model available / Codex · GPT-6 Sol". A second window opened afterwards posts none.
+  - Desktop off: no banner.
+- **U18-M6: performance**, on the final tree, release Dev 64, with the load average beside each number.
+  - `frames` over 10 s with the picker closed: 0.
+  - Open at rest: Linux reads 115 frames, about 12 fps. Also with Fast on: the paused report read 58 per 5 s.
+  - After close, with the draft unfocused: 0.
+  - Under reduced motion.
+  - The 205-row list: first frame, max frame and script. Linux debug: 70.7 and 56.7 ms.
+  - Filter per keystroke, g then p then t. Linux: 14.2, 8.8, 4.3 ms.
+  - The keystroke bench `u18-wip/keys.py final` at 1, 500 and 5,000 characters, against `u16-report.md` and the paused baseline (load 25.3: script total 11687, 4570, 7051 µs).
+- **U18-M7: hand checks.**
+  - A real drag on the slider, trackpad included.
+  - The chip's glide, frame by frame, from Mock 1 to Fable 5: its width over the frames, and the composer's box unchanged.
+  - Focus after Yes: whether 350 ms reads as lag, and whether the draft takes the keys every time.
+  - A press outside the open picker on the sidebar's search or a pane's draft: the target keeps focus (it did on Linux, with the palette's search).
+  - A mid-chat provider switch from a side chat.
+- **U18-M8: upstream PRs to read on the Mac** (`gh pr view N -R zeronsh/zeron`, `gh pr diff`). Name each taken, part or left.
+  - #1237: keys taken; the "could not be had" wording was done by U15b.
+  - #1164: the usage ring, part.
+  - Still to view and classify: #1254, #1225, #1223, #1185, #1182, #1150.
+  - Any open PR touching `ds/model_picker.luau`, `ds/effort_slider.luau` or `screens/chat/composer*.luau`. Look for picker keys, catalog error rows, slider changes, the switch dialog.
+- **U18-M9: Linux-only reds.** Confirm `a model's name rolls into place…` (650 against 649 on Linux) is green in the Mac's full `zgx test ui`.
+- **U18-M10: running Devs.** After Reina installs, read `zeron app errors` on Dev 60 and 61, read only. Their older hosts lack `catalog.tabs` and `announced`, which must read as absent.
+
+## Folders left
+
+- `.maestro/topic/zgx-port/u18-wip/`: the paused scratch's durable copy, with `catalog-announce.json` added.
+- `/tmp/cloud/u18/`: logs, the v2 overlay copies `v2/` and `v2h/`, the falsify script.
+- `/tmp/cloud/dev/`: the Dev's data folder, as launch.sh leaves it.
+- The Dev was quit with `/opt/engmini/quit.sh`. Xvfb is still running, as that script leaves it.
+- On the Mac, from the paused session: `target/zgx-dev64`, `target/macos-dev72`, and the scratchpad `$S/u18`.
+
+## History: paused on the Mac
 
 Paused 2026-11-07 on the coordinator's word: Reina is leaving with the Mac. A fresh delegate takes over and this section is everything it gets. Nothing is committed. No real model turn was run: none.
 
-### State of the live tree
+#### State of the live tree
 
 - `apps/zgx/ui`: untouched. No U18 file has been installed. It matches HEAD `ccb1b90ee`, so Reina's windows load no half-applied change.
 - `apps/zgx/src/chat.rs`: edited in place, uncommitted (`git diff` saved as `u18-wip/chat-rs.patch`, 220 lines). Every change adds to the host and reads as absent to the current UI. `apps/zgx/target/release/zeron-zgx` was built with it. What it does:
@@ -18,7 +284,7 @@ Paused 2026-11-07 on the coordinator's word: Reina is leaving with the Mac. A fr
   - No new host action or stream was added, so there is no `no host action named ...` risk yet.
 - `git status --short` at pause: ` M apps/zgx/src/chat.rs`, plus `.omo/`, `.openidea/` and `skills/`, which are not ours and must not be touched.
 
-### Where the work is
+#### Where the work is
 
 `S=/private/tmp/claude-501/-Users-reinamaccredy-Code-zeron-fork/e1e8f0cb-9248-4500-9fd3-98322f7a1570/scratchpad`. It sits under `/private/tmp`, which macOS empties on reboot, so a durable copy is in `.maestro/topic/zgx-port/u18-wip/`.
 
@@ -41,7 +307,7 @@ Paused 2026-11-07 on the coordinator's word: Reina is leaving with the Mac. A fr
   - `t1,t2,t4,t5.py`: Dev drive scripts.
 - Shots: 21 files in `.maestro/topic/zgx-port/shots/u18-*` are drive shots from earlier scratch builds. Only `u18-g-panel-dark.png` (gpui compact panel) and `u18-t5-dialog-dark.png` are reference-quality. Retake all final shots.
 
-### What the scratch tree holds, by file
+#### What the scratch tree holds, by file
 
 - `ds/effort_slider.luau`: rewritten to the lock (DECISIONS "2026-11-06, effort slider in U18").
   - Constants: H 36, rail 28 full round, thumb 44x32 fixed, `PAST=14`, `FPS=12`, Fast `to` +.12, `wander` +.1, drift x2.5, halo breath 925 ms.
@@ -76,13 +342,13 @@ Paused 2026-11-07 on the coordinator's word: Reina is leaving with the Mac. A fr
   - Changed: `chat_actions`, `chat_in_place`, `lanes_in_place`, `session_tabs`, `model_picker_in_place` and `model_picker_motion`.
   - New: `tests/model_picker_keys.test.luau`.
 
-### Decisions taken, and why
+#### Decisions taken, and why
 
 - Picks land on the chat at once (brief habit 1) instead of being held in the draft. That is why the `picks` store is going away. A chat with history asks first, as gpui's `needs_switch_warning` does.
 - Page swap: gpui resizes the panel with a RESIZE animation. Here the popup is a real window, so it takes its size in one step and the content fades in over 200 ms. Name this difference in the report.
 - The compact layout is the default, as in gpui. Stars stay per-store in zgx. gpui keeps them in `composer-defaults` in its data dir and they are not carried over.
 
-### Measures so far
+#### Measures so far
 
 | | Baseline HEAD `ccb1b90ee` | U18 scratch on Dev 64 |
 |---|---|---|
@@ -98,7 +364,7 @@ Paused 2026-11-07 on the coordinator's word: Reina is leaving with the Mac. A fr
   - 5,000 characters (load 23.7): 8 frames, script 1101/1231/7051, frame 6436/9703/9703.
 - Final-tree keystroke, 200-row first frame, max frame and filter per keystroke: not yet measured.
 
-### Rows
+#### Rows
 
 - Pressed on Dev 64, on scratch:
   - The chip reads "Mock 1 Medium" on a model-null chat; `Choose…` is gone.
@@ -120,7 +386,7 @@ Paused 2026-11-07 on the coordinator's word: Reina is leaving with the Mac. A fr
   - Carried setting `compactModelPicker` -> `ds%2Fmodel_picker.luau%3A%3Amodel_picker_compact.json` in `src/carried_settings.rs`: not added.
 - Checklist verdict cells: not yet updated. The sections are at `SURFACE-CHECKLIST.md` lines 2223, 2320, 2338 and 2393.
 
-### Last full `zgx test ui` on scratch
+#### Last full `zgx test ui` on scratch
 
 Result: 1136 passed, 12 failed. The run came before `pending_edits.py`, so it predates `close_with` and the trail wrap. Of the 12, 2 are on the known red list: `a settings link`, `About says`. The other 10:
 
@@ -133,7 +399,7 @@ Result: 1136 passed, 12 failed. The run came before `pending_edits.py`, so it pr
    - :120 and the ⌘3 line: key names are `cmd+shift+f` and `cmd+3`, now fixed.
    - :146: the ranking assert needs rechecking against the fixture's descriptions.
 
-### Traps hit
+#### Traps hit
 
 - `ui.use_state` works only inside `ui.component`. Use `ui.state(key)` elsewhere: `model_switch.use`, plain `Composer`.
 - `gradient` needs literal colours (`ui.theme.get`).
@@ -147,7 +413,7 @@ Result: 1136 passed, 12 failed. The run came before `pending_edits.py`, so it pr
 - `check.sh` filters by substring, not regex. "0 passed" means the filter matched nothing.
 - `tools/i18n.py merge` reformats `"spend"` in both locale JSONs. Undo it each time.
 
-### Next, in order
+#### Next, in order
 
 1. Run `fullscratch.sh` on scratch and fix the remaining failures above.
 2. Give the v2 copies the same change, `templates/zeron-v2/screens/chat/composer.luau` and `lane_tab.luau`; tokens are already done. Then remove `M.picks` from `shared.luau`.
@@ -178,7 +444,7 @@ Result: 1136 passed, 12 failed. The run came before `pending_edits.py`, so it pr
 9. Run the full `zgx test ui` alone, then `cargo test --no-fail-fast --tests` from `apps/zgx`, then last `ZERON_V2_BLESS=1 cargo test --bin zeron-zgx zeron_v2_is_in_step`.
 10. Write the full report.
 
-### Running state and folders left
+#### Running state and folders left
 
 - Dev 64 and its engine are quit, and gpui Dev 72's engine (pid 20351) was stopped. `pgrep` shows no process from `target/zgx-dev64` or `target/macos-dev72`.
 - Folders left:
