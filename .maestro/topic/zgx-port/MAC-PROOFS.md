@@ -95,3 +95,6 @@ Common setup for every item:
   - Split two panes. Open the picker from pane A's composer, then press into pane B's draft. Type: the letters land in B.
   - The same with the side chat's draft, and with the sidebar's Search.
   - Escape on the picker: the keys go back to A's draft.
+
+## U19 agent profiles (from u19-report.md)
+`.
