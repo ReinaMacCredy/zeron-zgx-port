@@ -1,0 +1,44 @@
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-sync` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running tests/claude.rs (target/debug/deps/claude-13dca767c78ff3ab)
+
+running 1 test
+test shared_skill_colliding_with_builtin_keeps_file_delivery ... FAILED
+
+failures:
+
+---- shared_skill_colliding_with_builtin_keeps_file_delivery stdout ----
+
+thread 'shared_skill_colliding_with_builtin_keeps_file_delivery' (1654922) panicked at crates/harness/tests/claude.rs:1432:10:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shared_skill_colliding_with_builtin_keeps_file_delivery
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 54 filtered out; finished in 1.47s
+
+error: test failed, to rerun pass `-p zeron-harness --test claude`

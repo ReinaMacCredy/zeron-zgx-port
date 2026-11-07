@@ -1,0 +1,62 @@
+--- loading/no accounts label
+agents.on_device set
+@112 #rail-usage button "Loading usage…" 6,827 34x34
+agents.on_device set
+@112 #rail-usage button "No plan usage reported" 6,827 34x34
+--- amber
+agents.on_device set
+@112 #rail-usage button "Usage: Codex · 5h 87%, Weekly 41%" 6,827 34x34
+--- hot
+agents.on_device set
+@112 #rail-usage button "Usage: limit reached" 6,827 34x34
+  @1340 img 16,837 14x14
+  @1953 #rail-usage-limit 28,828 12x12
+nothing matches `#rail-usage-limit`
+--- pointer moves into the card
+main  1512x949
+  popup @753 46,835 136x26
+pointer at 200,780
+main  1512x949
+pointer gone:
+main  1512x949
+  popup @1352 46,96 84x26
+--- low
+agents.on_device set
+@112 #rail-usage button "Usage: Claude Code · 5h 30%" 6,827 34x34
+--- update
+engine.update = {"ours":true,"stale":false}
+engine.update set
+@1899 #update-rail-button button "Zeron's engine is out of date" 6,867 34x34
+  @2083 img 16,877 14x14
+nothing matches `#engine-update`
+main  1512x949
+  popup @1352 46,96 84x26
+  popup @1667 46,56 92x26
+@312 #update-rail-button dialog "Tooltip" 46,871 310x26 hidden
+  @553 text "It was started outside this app: restart it there to update …" 55,876 292x16 hidden
+clicked @1899
+screens/engine/update.luau::engine_update_asked = false
+engine.update set
+nothing matches `#update-rail-button`
+@717 #settings-trigger button "Settings" 6,907 34x34
+--- old kept in sidebar
+engine.interface set
+@1651 #engine-update button "This Zeron needs a newer engine" 59,874 240x30
+nothing matches `#update-rail-button`
+engine.interface set
+nothing matches `#engine-update`
+--- plugin gone
+plugins.pages = [{"icon":"pull-request","id":"pulls","plugin":"github","plugin_name":"GitHub","title":"Pull requests"}]
+plugins.pages set
+@1554 #open-pull-requests button "Pull requests" 6,92 34x34
+  @63 #rail-new-chat button "New chat" 6,52 34x34
+  @1554 #open-pull-requests button "Pull requests" 6,92 34x34
+  @1884 #rail-usage button "Usage: Claude Code · 5h 30%" 6,827 34x34
+plugins.pages set
+@1554 #open-pull-requests button "Pull requests" 6,92 34x34
+@1208 #sidebar-actions 59,50 240x62
+  @2038 button "Search" 59,50 240x30
+  @867 button "Other page" 59,82 240x30
+… 23 more (narrow with a target, --depth, or --budget)
+plugins.pages set
+agents.on_device set

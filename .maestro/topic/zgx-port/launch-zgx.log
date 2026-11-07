@@ -1,0 +1,24 @@
+launch: building and opening Zeron Beta Dev 60 (port 49860); log /Users/reinamaccredy/Code/zeron-fork/target/zgx-dev60/launch.log
+launch: Zeron Beta Dev 60 15s: 
+launch: Zeron Beta Dev 60 30s: gc: zeron-ui 8G > 8G
+launch: Zeron Beta Dev 60 45s:     = note: this warning originates in the macro `sel_impl` which comes from the expansion of the macro `msg_send` (in Nightly builds, run with -Z macro-backtrace for more info)
+launch: Zeron Beta Dev 60 60s:      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+launch: Zeron Beta Dev 60 75s:     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+launch: Zeron Beta Dev 60 90s:    Compiling zeron v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/apps/zeron)
+launch: Zeron Beta Dev 60 105s:    Compiling zeron-cli v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/cli)
+launch: Zeron Beta Dev 60 120s:    Compiling zeron-cli v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/cli)
+launch: Zeron Beta Dev 60 135s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 150s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 165s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 180s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 196s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 211s:     = help: consider removing this field
+{
+  "label": "Zeron Beta Dev 60",
+  "pid": 67585,
+  "port": 49860,
+  "root": "/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev60",
+  "log": "/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev60/launch.log",
+  "bundleId": null
+}
+target/debug/zeron app launch --zgx --mock  0.07s user 0.12s system 0% cpu 3:35.24 total

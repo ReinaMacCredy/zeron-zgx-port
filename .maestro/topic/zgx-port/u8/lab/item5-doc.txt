@@ -1,0 +1,10 @@
+== base engine (target/u8-base), same mock script
+decoded doc secrets: ['U8SECRET-typed', 'U8SECRET-v']
+./data/profiles/local/docs.sqlite3-wal:3
+./data/profiles/local/journals/b8000000-0000-4000-8000-00000000000a.jsonl:3
+./doc-frame.json:1
+== fixed engine, same mock script
+decoded doc secrets: []
+{"kind": "mcp", "server": "zeron", "tool": "computer", "input": {"app": "Notes", "actions": [{"tool": "type_text"}, {"tool": "set_value"}, {"tool": "press_key", "detail": "cmd+s"}], "title": "Sign in to Notes"}}
+{"kind": "mcp", "server": "zeron", "tool": "computer", "input": {"title": "Read the clipboard"}}
+./data/profiles/local/journals/b8000000-0000-4000-8000-00000000000a.jsonl:3

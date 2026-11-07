@@ -1,0 +1,13 @@
+{
+  "command": {
+    "choose": "Choose wallpapers…",
+    "shuffle": "Random wallpaper"
+  },
+  "dialog": {
+    "title": "Choose wallpapers",
+    "images": "Images"
+  },
+  "problem": {
+    "no_images": "None of these could be read. Choose images such as PNG or JPEG."
+  }
+}

@@ -1,0 +1,10 @@
+launch: building and opening Zeron Dev 60 (port 49860); log /Users/reinamaccredy/Code/zeron-fork/target/macos-dev60/launch.log
+{
+  "label": "Zeron Dev 60",
+  "pid": 94929,
+  "port": 49860,
+  "root": "/Users/reinamaccredy/Code/zeron-fork/target/macos-dev60",
+  "log": "/Users/reinamaccredy/Code/zeron-fork/target/macos-dev60/launch.log",
+  "bundleId": "sh.zeron.app.dev60"
+}
+target/debug/zeron app launch --mock  0.03s user 0.04s system 0% cpu 12.714 total

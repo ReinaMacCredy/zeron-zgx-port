@@ -1,0 +1,187 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Shell chrome</title>
+<style>
+:root{--W:#0e0e10;--side:#0e0e10;--rail:#202020;--ink:#ececee;--ink2:#9a9aa2;--ink3:#66666e;--edge:rgba(255,255,255,.07);--hov:rgba(255,255,255,.08);--sel:rgba(255,255,255,.10);--scrim:14,14,16;
+--ui-fg:var(--foreground,#ececee);--ui-mut:var(--muted-foreground,#9a9aa2);--ui-bd:var(--border,rgba(255,255,255,.12));--ui-card:var(--card,#17171a);--ui-acc:var(--primary,#c86a9a);--ui-acc-fg:var(--primary-foreground,#fff);}
+html[data-appearance=light]{--W:#fdfdfd;--side:#f6f6f7;--rail:#e8e8ea;--ink:#17171a;--ink2:#5e5e66;--ink3:#8c8c94;--edge:rgba(0,0,0,.08);--hov:rgba(0,0,0,.06);--sel:rgba(0,0,0,.08);--scrim:253,253,253}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 var(--font-sans,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif);color:var(--ui-fg)}
+.hint{color:var(--ui-mut);margin:0 0 10px}
+.ctl{display:grid;gap:8px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:start}
+.g>b{font-weight:600;padding-top:5px;font-size:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{all:unset;cursor:pointer;padding:4px 10px;border:1px solid var(--ui-bd);border-radius:7px;font-size:12px;color:var(--ui-fg);transition:background .1s}
+.seg button:hover{background:var(--hover,rgba(127,127,127,.14))}
+.seg button.on{background:var(--ui-acc);border-color:var(--ui-acc);color:var(--ui-acc-fg)}
+.seg button.pick:not(.on)::after{content:" (đề xuất)";color:var(--ui-mut)}
+.cost{grid-column:2;color:var(--ui-mut);font-size:12px;min-height:18px}
+#frame{position:relative;overflow:hidden;border-radius:12px;background:#000}
+#stage{position:absolute;left:0;top:0;width:1320px;height:760px;transform-origin:0 0;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.win{position:absolute;inset:0;background:var(--W);overflow:hidden;color:var(--ink);--d:1}
+.a{position:absolute;transition:left calc(.26s*var(--s,1)) cubic-bezier(.2,.8,.2,1),top calc(.26s*var(--s,1)) cubic-bezier(.2,.8,.2,1),width calc(.26s*var(--s,1)) cubic-bezier(.2,.8,.2,1),height calc(.26s*var(--s,1)) cubic-bezier(.2,.8,.2,1),opacity calc(.18s*var(--s,1)) ease-out,border-radius calc(.18s*var(--s,1)) ease-out}
+#art{overflow:hidden}
+#artImg{position:absolute;left:0;top:0;width:1320px;height:760px;background:url("art.jpg") center top/1320px auto no-repeat;transition:transform calc(.26s*var(--s,1)) cubic-bezier(.2,.8,.2,1)}
+#artDim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--scrim),.56) 0,rgba(var(--scrim),.68) 45%,rgba(var(--scrim),1) 74%)}
+#rail{background-color:var(--rail);transition:background-color calc(.18s*var(--s,1)) ease-out;left:0;top:0;bottom:0;width:46px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:52px 0 12px;z-index:3}
+#rail .sp{flex:1}
+.ib{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);cursor:pointer;transition:background .1s}
+.ib:hover{background:var(--hov)}
+svg{display:block;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#side{top:0;bottom:0;overflow:hidden;z-index:2}
+#sideIn{position:absolute;right:0;top:0;bottom:0;width:247px;padding:50px 10px 12px 13px}
+.list .row,#rows .row{white-space:nowrap}.row{height:30px;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 8px;color:var(--ink2);cursor:pointer;white-space:nowrap;transition:background .1s}
+.row:hover{background:var(--hov)}.row.on{background:var(--sel);color:var(--ink)}
+.row i{width:6px;height:6px;border-radius:9px;background:var(--ink3);flex:none}
+.row span{flex:1;overflow:hidden;text-overflow:ellipsis}.row em{font-style:normal;color:var(--ink3);font-size:11px}
+.cap{color:var(--ink3);font-size:12px;padding:12px 8px 4px}
+#bar{left:0;right:0;top:0;height:42px;z-index:5;pointer-events:none}
+#bar>*{pointer-events:auto}
+.lights{position:absolute;left:14px;top:15px;display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:9px}
+#tog{top:6px;left:82px}#mark{top:11px;left:122px;font-weight:600;font-size:14px}
+#dots{top:6px}#nav{top:6px;display:flex;gap:2px}
+#tabs{top:0;height:42px;display:flex;gap:4px;overflow:hidden;align-items:flex-end}
+.tab{position:relative;flex:0 0 150px;min-width:0;height:32px;margin-bottom:5px;display:flex;align-items:center;gap:8px;padding:0 4px 0 10px;font-size:12px;color:var(--ink2);border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .1s}
+.tab:hover{background:var(--hov)}.tab i{width:6px;height:6px;border-radius:9px;background:var(--ink3);flex:none}
+.tab span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}.tab u{width:24px;text-align:center;text-decoration:none;opacity:0}.tab.on u,.tab:hover u{opacity:.7}
+.tab.on{color:var(--ink)}
+.tab.on.folder{height:37px;margin-bottom:0;border-radius:10px 10px 0 0;background:rgba(var(--scrim),.0);box-shadow:inset 0 1px 0 var(--edge),inset 1px 0 0 var(--edge),inset -1px 0 0 var(--edge);background-image:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08))}
+.tab.on.pill{background:var(--sel)}
+#shade{z-index:1}
+#line{height:1px;background:var(--edge);z-index:4}
+#soft{z-index:2}
+#card{pointer-events:none;box-shadow:inset 0 0 0 1px var(--edge);z-index:1}
+#page{z-index:3;overflow:hidden}
+.col{position:absolute;left:50%;top:70px;width:560px;margin-left:-280px;transition:opacity calc(.18s*var(--s,1))}
+.col h3{margin:0 0 10px;font-size:18px;color:var(--ink)}.col p{margin:0 0 10px;font-size:14px;color:var(--ink);opacity:.9}
+.col pre{margin:12px 0;padding:12px 14px;border-radius:10px;background:rgba(127,127,127,.09);font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+.comp{position:absolute;left:50%;bottom:16px;width:560px;margin-left:-280px;height:58px;border-radius:26px;border:1px solid var(--edge);background:rgba(var(--scrim),.82);display:flex;align-items:center;padding:0 18px;color:var(--ink3);font-size:13px}
+#set{position:absolute;inset:0;display:none}
+#set .list{position:absolute;left:0;top:0;bottom:0;width:247px;padding:54px 8px 12px;background:var(--side);box-shadow:inset -1px 0 0 var(--edge)}
+#set .body{position:absolute;left:247px;right:0;top:42px;bottom:0;padding:22px 0 0}
+.sc{width:560px;margin:0 auto 12px;border-radius:12px;background:rgba(127,127,127,.08)}
+.sc div{display:flex;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--edge);font-size:13px;color:var(--ink)}.sc div:last-child{border:0}
+.sc small{color:var(--ink3)}
+.lab{position:absolute;right:10px;bottom:10px;z-index:9;font-size:12px;padding:3px 8px;border-radius:7px;background:rgba(0,0,0,.6);color:#fff}
+.note{margin-top:10px;color:var(--ui-mut);font-size:12px}
+.note b{color:var(--ui-fg)}
+</style></head><body>
+<p class="hint">Bản chốt: A2 + B2 + C1. Bấm được như app thật: nút toggle, tab, bánh răng, Back to chats.</p>
+<div class="ctl">
+ <div class="g"><b>Trạng thái</b><div class="seg" id="st"></div></div>
+</div>
+<div id="frame"><div id="stage"><div class="win" id="win">
+ <div class="a" id="art"><div id="artImg"></div><div id="artDim"></div></div>
+ <div class="a" id="shade"></div>
+ <div class="a" id="soft"></div>
+ <div class="a" id="card"></div>
+ <div class="a" id="line"></div>
+ <div class="a" id="rail">
+  <div class="ib" title="New chat"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="M18 3l3 3-9 9H9v-3z"/></svg></div>
+  <div class="ib" title="Pull requests"><svg width="17" height="17" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-3"/></svg></div>
+  <div class="sp"></div>
+  <div class="ib" id="gear" title="Settings"><svg width="17" height="17" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div>
+ </div>
+ <div class="a" id="side"><div id="sideIn"><div class="row"><svg width="15" height="15" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><em>⌘K</em></div><div class="cap">Sessions</div><div id="rows"></div></div></div>
+ <div class="a" id="page">
+   <div id="chat"><div class="col"><h3>Streaming pipeline</h3><p>Every turn flows through the same path:</p><p>1. <b>Doc command</b>, the composer queues a durable entry</p><p>2. <b>Host executor</b>, the host device dispatches it</p><p>3. <b>Fold</b>, events fold into parts every 120 ms</p><pre>folded = fold_event_into_parts(&amp;folded, &amp;event);
+writer.sync(&amp;folded)?;</pre></div><div class="comp">Ask anything, @ to mention…</div></div>
+   <div id="set"><div class="list"><div class="row" id="backchat"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Back to chats</span></div><div class="cap">Personal</div><div class="row">General</div><div class="row on">Appearance</div><div class="row">Notifications</div><div class="row">Files</div><div class="row">Shortcuts</div><div class="cap">Devices</div><div class="row">Providers</div><div class="row">Devices</div></div><div class="body"><div class="sc"><div>Glass tint<small>96%</small></div><div>Dim bright backdrops<small>On</small></div><div>Inset card<small id="insetv">On</small></div></div><div class="sc"><div>Wallpaper<small>Image</small></div><div>Chat background<small>On</small></div></div></div></div>
+ </div>
+ <div class="a" id="bar">
+  <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+  <div class="a ib" id="tog" title="Toggle sidebar"><svg width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14"/></svg></div>
+  <div class="a" id="mark">Zeron</div>
+  <div class="a ib" id="dots"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.6"/></svg></div>
+  <div class="a" id="nav"><div class="ib"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div><div class="ib"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+  <div class="a" id="tabs"></div>
+ </div>
+ <div class="lab" id="lab"></div>
+</div></div></div>
+<p class="note" id="diff"></p>
+<script>
+const $=s=>document.querySelector(s);
+const D={inset:true,sidebar:true,route:'chat',A:'a2',B:'b2',C:'c1',zoom:false,slow:false,tab:2};
+let S=Object.assign({},D);
+const TABS=['Ship the shop','Fix the build','Tab mở lâu với tên rất dài để xem cắt chữ','Review onboarding','Update docs','Draft release notes','Migrate settings'];
+$('#rows').innerHTML=TABS.map((t,i)=>`<div class="row" data-t="${i}"><i></i><span>${t}</span><em>2h</em></div>`).join('');
+function stateBtns(){const b=[['inset',S.inset?'Inset: bật':'Inset: tắt'],['sidebar',S.sidebar?'Sidebar: hiện':'Sidebar: ẩn'],['route',S.route=='chat'?'Trang: Chat':'Trang: Settings'],['zoom','Phóng góc'],['slow','Chậm x4'],['reset','Reset']];
+ $('#st').innerHTML=b.map(([k,l])=>`<button data-s="${k}" class="${(k=='zoom'&&S.zoom)||(k=='slow'&&S.slow)?'on':''}">${l}</button>`).join('')}
+$('#st').onclick=e=>{const k=e.target.dataset.s;if(!k)return;if(k=='reset')S=Object.assign({},D);else if(k=='route')S.route=S.route=='chat'?'settings':'chat';else S[k]=!S[k];draw()};
+$('#tog').onclick=()=>{S.sidebar=!S.sidebar;draw()};$('#gear').onclick=()=>{S.route='settings';draw()};$('#backchat').onclick=()=>{S.route='chat';draw()};
+$('#rows').onclick=e=>{const r=e.target.closest('[data-t]');if(r){S.tab=+r.dataset.t;S.route='chat';draw()}};
+$('#tabs').onclick=e=>{const r=e.target.closest('[data-t]');if(r){S.tab=+r.dataset.t;S.route='chat';draw()}};
+function st(el,o){for(const k in o)el.style[k]=o[k]===null?'':(typeof o[k]=='number'&&k!='opacity'?o[k]+'px':o[k])}
+function draw(){
+ const W=1320,H=760,RAIL=46,SW=247,GAP=4,R=12,BAR=42;
+ document.documentElement.style.setProperty('--s',S.slow?4:1);
+ const settings=S.route=='settings',sw=settings?0:(S.sidebar?SW:0),edge=settings?RAIL+SW:RAIL+sw;
+ const L=S.inset?edge+GAP:edge;
+ const wid=W-L-(S.inset?GAP:0);
+ st($('#side'),{left:RAIL,width:sw});
+ // settings draws its own list; the app sidebar keeps out of its way
+ $('#chat').style.display=settings?'none':'block';$('#set').style.display=settings?'block':'none';
+ $('#insetv').textContent=S.inset?'On':'Off';
+ const inside=S.inset&&S.A=='a1';const block=S.inset&&(S.A=='a1'||S.A=='a2');
+ const top=block?GAP:0;
+ // title bar pieces
+ const open=S.sidebar||settings;const dotsX=Math.max(edge-32,112);
+ st($('#mark'),{opacity:open?1:0});st($('#dots'),{left:dotsX,opacity:open&&!settings?1:0});
+ const navX=open?L+8:120;
+ st($('#nav'),{left:navX});
+ const tabsX=navX+66+(open?0:30);
+ st($('#tabs'),{left:tabsX,width:W-tabsX-44});
+ $('#tabs').innerHTML=TABS.map((t,i)=>`<div class="tab ${i==S.tab&&!settings?'on '+(inside?'pill':'folder'):''}" data-t="${i}"><i></i><span>${t}</span><u>×</u></div>`).join('');
+ document.querySelectorAll('#rows .row').forEach((r,i)=>r.classList.toggle('on',i==S.tab&&!settings));
+ // art
+ const flat=!S.inset;let artL=L,artT=top,artW=wid,artH=H-top-(S.inset?GAP:0);
+ let artShow=settings?0:1,radius='0';
+ if(S.inset){
+  if(block)radius=`${R}px ${R}px ${R}px ${R}px`;
+  else if(S.A=='a3'){artL=0;artW=W;artT=0;artH=H-GAP}
+  else {artT=0;artH=H-GAP;radius=`0 0 ${R}px ${R}px`}
+ }else if(S.C=='c1'&&!S.sidebar){artL=0;artW=W;}
+ st($('#art'),{left:artL,top:artT,width:artW,height:artH,borderRadius:radius,opacity:artShow});
+ $('#artImg').style.transform=`translate(${-artL}px,${-artT}px)`;
+ // band shade over the art along the bar
+ const fadeBar=flat&&S.B=='b2';
+ const bandTop=block?GAP:0;
+ st($('#shade'),{left:artL,top:bandTop,width:artW,height:fadeBar?BAR+46-bandTop:BAR-bandTop,opacity:artShow,borderRadius:block?`${R}px ${R}px 0 0`:'0',background:fadeBar?`linear-gradient(rgba(var(--scrim),.55) 40%,rgba(var(--scrim),0))`:`rgba(var(--scrim),.55)`});
+ // soft edges
+ let soft={opacity:0,left:0,top:0,width:0,height:0,background:'none'};
+ if(S.inset&&S.A=='a3'&&!settings)soft={opacity:1,left:0,top:0,width:L,height:BAR,background:`linear-gradient(90deg,var(--W) ${Math.max(L-140,0)}px,rgba(var(--scrim),0))`};
+ if(!S.inset&&!settings&&!S.sidebar&&S.C=='c1')soft={opacity:1,left:0,top:0,width:72,height:H,background:'linear-gradient(90deg,rgba(var(--scrim),.72),rgba(var(--scrim),0))'};
+ if(!S.inset&&!settings&&S.C=='c2')soft={opacity:1,left:edge,top:0,width:48,height:H,background:'linear-gradient(90deg,var(--W),rgba(var(--scrim),0))'};
+ st($('#soft'),soft);
+ // card edge
+ const showCard=S.inset;
+ const cardTop=block?GAP:BAR;
+ st($('#card'),{left:L,top:cardTop,width:wid,height:H-cardTop-GAP,borderRadius:R,opacity:showCard?1:0});
+ // bar line
+ let line=0;if(!S.inset&&S.B!='b2')line=1;if(!S.inset&&S.B=='old'&&settings)line=0;
+ st($('#line'),{left:edge,top:BAR,width:W-edge,opacity:line});
+ // rail tone
+ const railTone=(!S.inset&&!S.sidebar&&S.C=='c1'&&!settings)?'transparent':(!S.inset&&S.C=='c2')?'var(--W)':(S.inset?'var(--W)':'var(--rail)');
+ $('#rail').style.background=railTone;
+ $('#side').style.background=S.inset?'var(--W)':'var(--side)';
+ // page
+ const pTop=BAR+(S.inset?1:0);
+ const pageL=settings?RAIL:L;
+ $('#set .list').style.background=S.inset?'var(--W)':'var(--side)';
+ st($('#page'),{left:pageL,top:settings?0:pTop,width:W-pageL-(S.inset?GAP:0),height:H-(settings?0:pTop)-(S.inset?GAP:0),borderRadius:S.inset&&!settings?`0 0 ${R}px ${R}px`:'0'});
+ // before-fix: art on settings' bar
+ if(settings&&!S.inset&&S.B=='old'){st($('#art'),{left:0,top:0,width:W,height:BAR,opacity:1,borderRadius:'0'});$('#artImg').style.transform='translate(0,0)';$('#artDim').style.opacity=.35;st($('#shade'),{opacity:0})}else{$('#artDim').style.opacity=1}
+ // zoom
+ const fw=$('#frame').clientWidth,base=fw/W;
+ const sc=S.zoom?Math.max(base*2.4,1.4):base;
+ const fx=S.zoom?-Math.max(L-160,0)*sc:0;
+ $('#frame').style.height=(S.zoom?300:H*base)+'px';
+ $('#stage').style.transform=`translate(${fx}px,0) scale(${sc})`;
+ // labels
+ $('#lab').textContent=S.inset?'A2':(settings?'B2':(S.sidebar?'B2':'B2 + C1'));
+ stateBtns();
+}
+window.addEventListener('resize',draw);
+draw();
+</script>
+</body></html>

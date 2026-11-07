@@ -1,0 +1,7 @@
+exit 0 mcp
+exit 0 doc
+exit 0 engine-e2e
+exit 101 mobile-computer
+exit 101 linux-mcp
+exit 101 examples
+exit 0 build

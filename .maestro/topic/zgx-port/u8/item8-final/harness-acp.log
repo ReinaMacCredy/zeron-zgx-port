@@ -1,0 +1,32 @@
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-sync` (lib) generated 2 warnings
+   Compiling zeron-harness v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.04s
+     Running tests/acp.rs (target/debug/deps/acp-45cf8b3229e9ffd8)
+
+running 1 test
+test all_acp_harnesses_use_project_scoped_session_command_updates ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 88 filtered out; finished in 0.75s
+

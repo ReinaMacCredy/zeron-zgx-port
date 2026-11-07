@@ -1,0 +1,21 @@
+chat 8126306b-bf6e-48a1-afdd-c6c8b4b1fca5
+-- first frames of WatchDocMessages (keys, rejections)
+['commandRejections', 'contextUsage', 'replayBaseline', 'reset']
+[{"commandId": "e8fb118d-0c68-4f4c-8afe-31fa18f027bd", "reason": "git: fatal: invalid reference: HEAD"}]
+-- composer line
+            @820 button "Not delivered — send again" 567,151 684x17
+            @814 text "Your message didn't send: git: fatal: invalid reference: HEA…" 595,834 327x17
+full text: Your message didn't send: git: fatal: invalid reference: HEAD
+-- retry while the repo is still empty
+clicked @820
+            @820 button "Not delivered — send again" 567,151 684x17
+            @17 text "Your message didn't send: git: fatal: invalid reference: HEA…" 595,834 327x17
+rejections now 2
+-- commit in the repo, retry: the line goes and the turn runs
+clicked @820
+          @116 button "hello empty repo" 59,124 240x30
+              @796 text "hello empty repo" 1120,69 115x24
+        @35 #page-title "hello empty repo" 328,43 0x0 hidden
+        @80 #session-tab-8126306b-bf6e-48a1-afdd-c6c8b4b1fca5 tab "hello empty repo" 210,7 154x28
+(mock reply:)
+entries 2 rejections 2

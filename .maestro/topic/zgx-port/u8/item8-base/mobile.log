@@ -1,0 +1,225 @@
+   Compiling serde_core v1.0.229
+   Compiling stable_deref_trait v1.2.1
+   Compiling zerofrom v0.1.8
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling serde_json v1.0.151
+   Compiling objc2 v0.6.4
+   Compiling bytemuck v1.25.2
+   Compiling rustix v1.1.4
+   Compiling heapless v0.9.3
+   Compiling yoke v0.8.3
+   Compiling heapless v0.8.0
+   Compiling regex-automata v0.4.18
+   Compiling zerovec v0.11.7
+   Compiling zerotrie v0.2.5
+   Compiling uniffi_internal_macros v0.32.2
+   Compiling profiling v1.0.18
+   Compiling icu_locale_fallback_data v2.3.0
+   Compiling tempfile v3.27.0
+   Compiling fs-err v3.3.1
+   Compiling generic-btree v0.10.7
+   Compiling camino v1.2.6
+   Compiling icu_segmenter_data v2.3.0
+   Compiling block2 v0.6.2
+   Compiling tinystr v0.8.4
+   Compiling potential_utf v0.1.6
+   Compiling loro-delta v1.13.0
+   Compiling tiny-skia-path v0.11.4
+   Compiling icu_locale_core v2.3.0
+   Compiling icu_collections v2.3.0
+   Compiling tiny-skia v0.11.4
+   Compiling uniffi_core v0.32.2
+   Compiling serde v1.0.229
+   Compiling bitflags v2.13.1
+   Compiling uuid v1.24.0
+   Compiling nix v0.31.3
+   Compiling icu_provider v2.3.0
+   Compiling pulldown-cmark v0.12.2
+   Compiling smallvec v1.15.2
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_properties v2.3.0
+   Compiling parking_lot v0.12.5
+   Compiling icu_normalizer v2.3.0
+   Compiling tokio v1.53.1
+   Compiling heapless v0.7.17
+   Compiling idna_adapter v1.2.2
+   Compiling loro-rle v1.6.0
+   Compiling quick_cache v0.6.24
+   Compiling idna v1.1.0
+   Compiling postcard v1.1.3
+   Compiling objc2-core-foundation v0.3.2
+   Compiling loro_fractional_index v1.13.0
+   Compiling im v15.1.0
+   Compiling chrono v0.4.45
+   Compiling url v2.5.8
+   Compiling serde_columnar v0.3.14
+   Compiling system-configuration v0.7.0
+   Compiling rtc-shared v0.20.5
+   Compiling loro-common v1.17.0
+   Compiling objc2-foundation v0.3.2
+   Compiling rtc-rtp v0.20.5
+   Compiling rtc-stun v0.20.5
+   Compiling rtc-rtcp v0.20.5
+   Compiling loro-kv-store v1.17.0
+   Compiling zeron-proto v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/proto)
+   Compiling tokio-rustls v0.26.4
+   Compiling hyper v1.11.0
+   Compiling objc2-metal v0.3.2
+   Compiling loro-internal v1.17.1
+   Compiling tower v0.5.3
+   Compiling tokio-util v0.7.19
+   Compiling hyper-util v0.1.20
+   Compiling naga v29.0.4
+   Compiling tower-http v0.6.11
+   Compiling hyper-rustls v0.27.9
+   Compiling tokio-tungstenite v0.24.0
+   Compiling objc2-quartz-core v0.3.2
+   Compiling rtc-sctp v0.20.5
+   Compiling rtc-mdns v0.20.5
+   Compiling serde_urlencoded v0.7.1
+   Compiling wgpu-types v29.0.4
+   Compiling raw-window-metal v1.1.0
+   Compiling reqwest v0.12.28
+   Compiling rtc-interceptor v0.20.5
+   Compiling rtc-datachannel v0.20.5
+   Compiling rtc-ice v0.20.5
+   Compiling rtc-srtp v0.20.5
+   Compiling rtc-media v0.20.5
+   Compiling rtc-turn v0.20.5
+   Compiling rtc-sdp v0.20.5
+   Compiling rtc-dtls v0.20.5
+   Compiling rusqlite v0.32.1
+   Compiling tree-sitter v0.26.11
+   Compiling png v0.18.1
+   Compiling uniffi_pipeline v0.32.2
+   Compiling rtc v0.20.5
+   Compiling image v0.25.10
+   Compiling gltf-json v1.4.1
+   Compiling wgpu-naga-bridge v29.0.4
+   Compiling wgpu-hal v29.0.4
+   Compiling webrtc v0.20.5
+   Compiling loro v1.17.1
+   Compiling wgpu-core-deps-apple v29.0.4
+   Compiling kurbo v0.13.1
+   Compiling regex v1.13.1
+   Compiling zeron-doc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/doc)
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling serde_spanned v1.1.1
+   Compiling toml_edit v0.22.27
+   Compiling toml v1.1.4+spec-1.1.0
+   Compiling zeron-preview v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/preview)
+warning: unused import: `IpAddr`
+ --> crates/preview/src/discovery.rs:7:11
+  |
+7 |     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+  |           ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/preview/src/mux.rs:368:34
+    |
+368 | ...                   .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |                        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+368 -                                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+368 +                                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |
+
+   Compiling svgtypes v0.16.1
+   Compiling zeron-sync v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/sync)
+   Compiling wgpu-core v29.0.4
+   Compiling gltf v1.4.1
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling uniffi_meta v0.32.2
+   Compiling zeron-rpc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/rpc)
+   Compiling polling v3.11.0
+warning: `zeron-sync` (lib) generated 2 warnings
+   Compiling rustix-openpty v0.2.0
+   Compiling mlua v0.12.2
+   Compiling icu_locale_fallback v2.3.0
+warning: `zeron-preview` (lib) generated 2 warnings (run `cargo fix --lib -p zeron-preview` to apply 2 suggestions)
+   Compiling vte v0.15.0
+   Compiling semver v1.0.28
+   Compiling cargo-platform v0.3.3
+   Compiling uniffi_macros v0.32.2
+   Compiling wgpu v29.0.4
+   Compiling cargo_metadata v0.23.1
+   Compiling alacritty_terminal v0.26.0
+   Compiling zeron-term-link v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/term-link)
+   Compiling zeron-visual v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/visual)
+   Compiling zeron-voice-session v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/voice-session)
+   Compiling icu_segmenter v2.3.0
+   Compiling tree-sitter-highlight v0.26.11
+   Compiling usvg v0.46.0
+   Compiling toml v0.8.23
+   Compiling zeron-update v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/update)
+   Compiling rustybuzz v0.20.1
+   Compiling plist v1.10.0
+   Compiling json5 v0.4.1
+   Compiling rgb v0.8.53
+   Compiling hashbrown v0.15.5
+   Compiling zeron-visual-gpu v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/visual-gpu)
+   Compiling zeron-text v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/text)
+   Compiling resvg v0.46.0
+   Compiling zeron-theme v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/theme)
+   Compiling zeron-docs v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/docs)
+   Compiling zeron-syntax v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/syntax)
+   Compiling zeron-client v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/client)
+   Compiling zeron-term v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/term)
+   Compiling zeron-markdown v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/markdown)
+warning: unused import: `TOOL_GROUPS`
+ --> crates/client/src/host_settings/profile_tools.rs:2:27
+  |
+2 |     HarnessToolInventory, TOOL_GROUPS, ToolGroup, ToolSettingsState, listed_tool_groups, rules_on,
+  |                           ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling uniffi v0.32.2
+warning: `zeron-client` (lib) generated 1 warning (run `cargo fix --lib -p zeron-client` to apply 1 suggestion)
+   Compiling zeron-mobile v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/mobile)
+warning: unused import: `cloud::*`
+  --> crates/mobile/src/client_ffi/mod.rs:35:9
+   |
+35 | pub use cloud::*;
+   |         ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-mobile` (lib test) generated 1 warning (run `cargo fix --lib -p zeron-mobile --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 21s
+     Running unittests src/lib.rs (target/debug/deps/zeron_mobile-2999228ab0da2887)
+
+running 1 test
+test docs::tests::whats_new_has_features ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.00s
+

@@ -1,0 +1,132 @@
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-sync` (lib) generated 2 warnings
+warning: unused import: `IpAddr`
+ --> crates/preview/src/discovery.rs:7:11
+  |
+7 |     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+  |           ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/preview/src/mux.rs:368:34
+    |
+368 | ...                   .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |                        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+368 -                                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+368 +                                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |
+
+warning: `zeron-preview` (lib) generated 2 warnings (run `cargo fix --lib -p zeron-preview` to apply 2 suggestions)
+warning: unused doc comment
+    --> crates/engine/src/sessions.rs:7414:1
+     |
+7414 | / /// Test-only instrumentation: how often `drive_run`'s coalesced commit branch
+7415 | | /// fires. The sink-dirty regression test proves the branch ticks once per
+7416 | | /// commit window instead of spinning on a deadline left in the past.
+7417 | | /// Thread-local so parallel tests' runs can't bleed into the count: the
+7418 | | /// test's current-thread runtime runs its spawned `drive_run` on its own
+7419 | | /// thread.
+     | |_----------^
+     |   |
+     |   rustdoc does not generate documentation for macro invocations
+     |
+     = help: to document an item produced by a macro, the macro must produce the documentation as part of its expansion
+     = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/engine/src/computer/frame_route.rs:41:14
+   |
+41 |             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+41 -             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+41 +             .try_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/engine/src/computer/tools/tests/ref_tokens.rs:385:18
+    |
+385 |                 .fetch_update(
+    |                  ^^^^^^^^^^^^
+    |
+help: replace the use of the deprecated method
+    |
+385 -                 .fetch_update(
+385 +                 .try_update(
+    |
+
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `zeron-engine` (lib test) generated 4 warnings (run `cargo fix --lib -p zeron-engine --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running unittests src/lib.rs (target/debug/deps/zeron_engine-1a5266fe7a3f41a0)
+
+running 34 tests
+test provider_acp_registry::tests::live_registry_smoke ... ignored, live: fetches the real ACP Registry and installs two agents
+test acp_registry::tests::registry_methods_are_handled_here ... ok
+test provider_acp_registry::tests::only_pinned_uvx_packages_run ... ok
+test provider_acp_registry::tests::only_pinned_npm_packages_install ... ok
+test registry::gate_tests::custom_prediction_apis_need_https_except_on_loopback ... ok
+test registry::gate_tests::cloud_harness_ids_mirror_the_proto_contract ... ok
+test registry::gate_tests::update_marker_rejects_new_boundary_actions ... ok
+test registry::tests::antigravity_detection_subprocess ... ok
+test registry::gate_tests::run_environment_fills_env_only_when_installed ... ok
+test registry::tests::a_chats_tool_set_narrows_the_global_one_and_keeps_its_settings ... ok
+test provider_acp_registry::tests::the_index_parses_leniently_and_offers_only_this_platforms_agents ... ok
+test registry::tests::antigravity_detection_ignores_legacy_opt_in_and_preserves_opt_out ... ok
+test registry::tests::descriptor_without_new_fields_parses_with_fallbacks ... ok
+test provider_acp_registry::tests::a_registry_instance_launches_from_its_prepare_record ... ok
+test registry::gate_tests::runs_carry_the_commit_credit_hooks ... ok
+test registry::tests::lazy_slot_lists_without_resolving ... ok
+test registry::tests::legacy_allow_list_migrates_to_opt_outs ... ok
+test registry::tests::machine_without_clis_enables_nothing ... ok
+test registry::tests::mid_turn_steering_requires_support_and_a_step_boundary ... ok
+test registry::tests::native_subagents_switch_off_per_harness_and_persist ... ok
+test registry::tests::new_models_announce_once_and_stay_new_for_the_window ... ok
+test registry::tests::newly_found_harnesses_enable_themselves_without_reviving_opt_outs ... ok
+test registry::tests::routing_settings_persist_and_refuse_unknown_harnesses ... ok
+test registry::title_tests::old_harness_preferences_default_to_automatic_titles ... ok
+test registry::title_tests::title_preferences_persist_and_validate_harness_model_pairs ... ok
+test registry::gate_tests::queued_update_writer_precedes_later_dispatches ... ok
+test registry::tests::antigravity_server_path_controls_detection_and_enablement ... ok
+test registry::gate_tests::discovery_waits_for_updates_and_keeps_lease_after_caller_cancellation ... ok
+test registry::gate_tests::cloud_platform_registers_only_codex_and_claude ... ok
+test registry::tests::enablement_stamps_guards_and_persists ... ok
+test registry::tests::lazy_descriptors_offer_the_modes_their_harness_honors ... ok
+test registry::tests::default_registry_lists_mock_claude_codex_and_grok_slots ... ok
+test registry::tests::detection_never_enables_the_mock ... ok
+test registry::tests::codex_lazy_descriptor_matches_resolved_harness ... ok
+
+test result: ok. 33 passed; 0 failed; 1 ignored; 0 measured; 2525 filtered out; finished in 2.69s
+

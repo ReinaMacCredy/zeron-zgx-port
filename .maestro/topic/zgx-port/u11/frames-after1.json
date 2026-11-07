@@ -1,0 +1,24 @@
+{
+ "idle_10s": {
+  "frames": 0,
+  "text": "0 frames: nothing to pace (did anything change there? a target that doesn't scroll or move draws nothing new)"
+ },
+ "switch_8": {
+  "frames": 158,
+  "interval_ms": 9.12,
+  "work_ms": {
+   "max": 39.782,
+   "mean": 7.9,
+   "p50": 6.541,
+   "p90": 12.021,
+   "p95": 25.271,
+   "p99": 35.855
+  },
+  "longest_gap_ms": 534.91,
+  "text": "158 frames, every 9.12 ms (median), longest gap 534.91 ms, 35 over 1.5 frames; work 6.54 ms median, 25.27 ms p95, 39.78 ms most (frame 774)"
+ },
+ "close_3": {
+  "frames": 0,
+  "text": "0 frames: nothing to pace (did anything change there? a target that doesn't scroll or move draws nothing new)"
+ }
+}

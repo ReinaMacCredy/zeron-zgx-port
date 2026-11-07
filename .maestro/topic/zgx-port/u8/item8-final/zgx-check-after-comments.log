@@ -1,0 +1,106 @@
+    Checking ring v0.17.14
+    Checking wgpu-hal v29.0.4 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking psm v0.1.32
+    Checking zgx-taffy v0.9.2 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking winit v0.30.13 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking zgx-harfrust v0.5.3 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking accesskit_consumer v0.38.0 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking zgx-zune-jpeg v0.5.15 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking zgx-alacritty-terminal v0.26.1 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking libmimalloc-sys v0.1.49
+    Checking stacker v0.1.25
+    Checking zgx-mlua v0.12.7 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking mimalloc v0.1.52
+    Checking zgx-ghostty-sys v0.1.10 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking libsqlite3-sys v0.30.1
+    Checking accesskit_macos v0.26.3 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking rusqlite v0.32.1
+    Checking zeron-proto v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/proto)
+    Checking zgx v0.1.10 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking rustls-webpki v0.103.16
+    Checking accesskit_winit v0.33.2
+    Checking wgpu-core-deps-apple v29.0.4
+    Checking wgpu-core v29.0.4
+    Checking rustls v0.23.46
+    Checking zgx-cosmic-text v0.19.10 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking tokio-rustls v0.26.6
+    Checking ureq v3.5.0
+    Checking ureq v2.12.1
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.12.28
+    Checking wgpu v29.0.4
+    Checking zeron-update v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/update)
+    Checking zeron-cli v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/cli)
+    Checking zeron-visual-gpu v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/visual-gpu)
+    Checking zgx-gpu v0.1.10 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking zgx-components v0.1.10 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking zgx-terminal v0.1.10 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking zgx-script v0.1.10 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking zgx-desktop v0.1.10 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking zgx-run v0.1.10 (https://github.com/zeronsh/zgx?rev=21f8fa29fd8af4f190c2ba6e939aa8ce688e5d09#21f8fa29)
+    Checking zeron-zgx v0.0.0 (/Users/reinamaccredy/Code/zeron-fork/apps/zgx)
+warning: unused import: `zgx_desktop::WindowContext`
+  --> src/agents.rs:70:5
+   |
+70 | use zgx_desktop::WindowContext;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Choice`
+  --> src/themes.rs:30:32
+   |
+30 | pub use zeron_theme::catalog::{Choice, TemplateTheme, chosen, choice_of, find_builtin, save_choice};
+   |                                ^^^^^^
+
+warning: unused variable: `a`
+   --> src/sessions.rs:311:13
+    |
+311 |         let a = a.clone();
+    |             ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `SWITCHES` is never used
+  --> src/dev.rs:16:11
+   |
+16 | pub const SWITCHES: &[&str] = &[
+   |           ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `SMOKE_SWITCHES` is never used
+  --> src/dev.rs:30:11
+   |
+30 | pub const SMOKE_SWITCHES: &[&str] = &["ZERON_ZGX_UI", "ZERON_ZGX_NO_BROWSER", "ZERON_ZGX_SHELL_RUN_DIR"];
+   |           ^^^^^^^^^^^^^^
+
+warning: function `kawase_deviation` is never used
+  --> src/desktop_blur.rs:47:8
+   |
+47 | pub fn kawase_deviation(size: i64, passes: i64) -> f64 {
+   |        ^^^^^^^^^^^^^^^^
+
+warning: field `0` is never read
+   --> src/engine/rpc.rs:541:23
+    |
+541 | pub struct SetUpWatch(Rc<RefCell<Option<Watch>>>);
+    |            ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |            |
+    |            field in this struct
+    |
+    = help: consider removing this field
+
+warning: field `moved` is never read
+   --> src/sessions.rs:142:5
+    |
+139 | struct Row {
+    |        --- field in this struct
+...
+142 |     moved: i64,
+    |     ^^^^^
+
+warning: `zeron-zgx` (bin "zeron-zgx") generated 8 warnings (run `cargo fix --bin "zeron-zgx" -p zeron-zgx` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.35s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

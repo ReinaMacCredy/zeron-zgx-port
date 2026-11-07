@@ -1,0 +1,83 @@
+== base gpui on shared engine, registry own agent added by RPC as zgx does
+{
+  "frame": 3416
+}
+-- picker rows:
+  e17 Button "Model: Mock 1 Medium" @1004,447 125x32 expanded=true [click]
+  e26 Button "Usage: Claude Code · 5h 29%, Weekly 15%, Fable 0%" @6,715 34x34 [click,focus]
+    e41 Button "Medium · Mock 1 · Change model" @878,490 210x48 [click]
+-- match U8:
+window 4294967297 "Zeron" 1320x880 nodes=0/42 focus=e40
+{
+  "frame": 3513,
+  "handled": [
+    true
+  ]
+}
+{
+  "frame": 4179
+}
+{
+  "frame": 4256
+}
+-- all model picker rows
+  e40 Dialog "Model picker" @873,485 256x328 [focus]
+    e44 Button "Back" @878,490 32x32 [click]
+    e45 Button "Jump to Mock" @912,490 32x32 [click]
+    e46 Button "Jump to Claude Code" @946,490 32x32 [click]
+    e47 Button "Jump to Codex" @980,490 32x32 [click]
+    e48 Button "Jump to Devin" @1014,490 32x32 [click]
+    e49 Button "Jump to Grok" @1048,490 32x32 [click]
+    e50 Button "Jump to Hermes" @1082,490 32x32 [click]
+    e51 Button "Jump to Pi" @1116,490 32x32 [click]
+    e52 Button "Jump to Muse Code" @1150,490 32x32 [click]
+    e53 SearchInput "Search models…" placeholder="Search models…" @906,534 212x23 focused [focus,setValue]
+    e54 ListBoxOption "Mock 1 · Mock" @878,570 246x32 selected [click]
+      e55 Button "Add Mock 1 to favorites" @1096,574 24x24 toggled=false [click]
+    e56 ListBoxOption "Fable 5 · Mock" @878,604 246x32 [click]
+      e57 Button "Add Fable 5 to favorites" @1096,608 24x24 toggled=false [click]
+    e58 ListBoxOption "Opus 5.5 · Claude Code\nBest for everyday, complex tasks" @878,638 246x32 [click]
+      e59 Button "Add Opus 5.5 to favorites" @1096,642 24x24 toggled=false [click]
+    e60 ListBoxOption "Fable 5.1 · Claude Code\nMost intelligent model for building agents" @878,672 246x32 [c
+      e61 Button "Add Fable 5.1 to favorites" @1096,676 24x24 toggled=false [click]
+    e62 ListBoxOption "Fable 5 · Claude Code\nPrevious generation Fable" @878,706 246x32 [click]
+      e63 Button "Add Fable 5 to favorites" @1096,710 24x24 toggled=false [click]
+    e64 ListBoxOption "Opus 4.8 · Claude Code\nPrevious generation Opus" @878,740 246x32 [click]
+      e65 Button "Add Opus 4.8 to favorites" @1096,744 24x24 toggled=false [click]
+    e66 ListBoxOption "Opus 4.7 · Claude Code\nOlder generation Opus" @878,774 246x32 [click]
+      e67 Button "Add Opus 4.7 to favorites" @1096,778 24x24 toggled=false [click]
+window 4294967297 "Zeron" 1320x880 nodes=0/63 focus=e53
+{
+  "frame": 4343,
+  "handled": [
+    true
+  ]
+}
+{
+  "frame": 4350,
+  "handled": [
+    true
+  ]
+}
+
+== toggles on base gpui + zgx on one engine (data /Users/reinamaccredy/Code/zeron-fork/target/u8-lab/g1/data/ui-settings.json)
+before: notificationsEnabled= True
+`"Desktop notifications"` matches 2 nodes:
+  @689 text "Desktop notifications" 606,152 130x18
+  @692 switch "Desktop notifications" 1172,158 40x24
+narrow it (a role, `>>`, `[n]`, or `@n`)
+after zgx turns it off: notificationsEnabled= True
+{  "frame": 11001,  "size": {    "w": 1320.0,    "h": 880.0  },  "motionScale": 1.0,  "theme": {    "mode": "dark",    "
+
+after gpui saves anything else (set theme): notificationsEnabled= True
+                @689 text "Desktop notifications" 606,152 130x18
+                @692 switch "Desktop notifications" 1172,158 40x24 checked
+
+== toggles on base gpui + zgx on one engine (data /Users/reinamaccredy/Code/zeron-fork/target/u8-lab/g1/data/ui-settings.json)
+before: notificationsEnabled= True
+clicked @692
+after zgx turns it off: notificationsEnabled= False
+{  "frame": 11002,  "size": {    "w": 1320.0,    "h": 880.0 
+
+after gpui saves anything else (set theme): notificationsEnabled= True
+                @692 switch "Desktop notifications" 1172,158 40x24 focused unchecked
