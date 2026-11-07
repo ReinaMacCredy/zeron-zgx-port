@@ -86,3 +86,12 @@ Common setup for every item:
 - **U18-M9: Linux-only reds.** Confirm `a model's name rolls into place…` (650 against 649 on Linux) is green in the Mac's full `zgx test ui`.
 - **U18-M10: running Devs.** After Reina installs, read `zeron app errors` on Dev 60 and 61, read only. Their older hosts lack `catalog.tabs` and `announced`, which must read as absent.
 
+- **U18-M11: the switch dialog after review**, on Dev 64 on a mock chat with history. Pick Fable 5 so "Switch model?" shows.
+  - Escape: the app keeps answering, the dialog leaves, and the picker stands again in its real popup with nothing landed. Watch the RSS in Activity Monitor for 30 s: flat.
+  - Again, then a press on the dimmed backdrop: the same.
+  - Again, then Tab to "No, go back" and Enter: nothing lands, the picker is back.
+  - A provider pick (Claude Code's model on a Mock chat): the dialog reads "No, keep Mock" and "Keep Mock for this chat." Compare the words with gpui Dev 72's dialog. Answer 2 or Escape, never Yes: Claude Code is a real agent, and a send there would spend Reina's quota.
+- **U18-M12: focus after a press outside, under a real pointer.**
+  - Split two panes. Open the picker from pane A's composer, then press into pane B's draft. Type: the letters land in B.
+  - The same with the side chat's draft, and with the sidebar's Search.
+  - Escape on the picker: the keys go back to A's draft.
