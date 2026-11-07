@@ -62,12 +62,12 @@ Entry-level verdicts summarised from the rows named.
 | Upstream: Cursor in your usage | PARTIAL | Settings > Usage exists (`8f270d149`). Neither app has Cursor token rows (`crates/proto/src/usage.rs:59`). Ring following the model not compared | New chat and pages > Usage |
 | Upstream: quieter PR watches, tools for themes and plugins | PARTIAL | Plugins and Themes pages exist. Settings > Tools, which turns those tools off, is MISSING | Settings > Tools |
 | Settings as a sidebar tree | PARTIAL | Flat list with headings. Search shows the path and reaches the row. No groups or guide line | Settings > Settings shell |
-| Compaction page, Lab page | MISSING | Neither exists | Settings > Compaction, Lab |
+| Compaction page, Lab page | PARTIAL | U20: Compaction page built (Settings > Compaction); Lab not (out of U20) | Settings > Compaction, Lab |
 | Limited agent key, "Agents use the full token" | MISSING | Switch absent. The key itself is engine behaviour | Settings > Lab |
 | Very large image opens downscaled | UNSURE | Needs a 10000 px image in a reply | Transcript > Images |
 | 120 px image previews in the composer | PARTIAL | A 40-high chip with a 56 thumb, not a 120 preview | Composer > Attachments |
 | Dark to System follows the OS | UNSURE | Scheme control exists; the follow-up path needs a run | Settings > Appearance |
-| Compaction queued no longer stalls, divider stays whole | MISSING | No compaction rows at all | Transcript > Compaction |
+| Compaction queued no longer stalls, divider stays whole | HAVE | U20: the wait row from the session's plan; Luau `the queued divider stays whole…`, falsified | Transcript > Compaction |
 | Home under New chat is one panel | MISSING | Slot and first-project state only | New chat and pages > Home |
 | Titlebar pill, tray with Ask Supervisor | MISSING | No pill, no tray | Frame > Title bar; Composer > Side chats, tray rows |
 | Quick capture puts extra text in notes | MISSING | No Quick capture | Tasks, Supervisor, Inbox > Quick capture |
@@ -1333,21 +1333,21 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Compaction queued, starts when the turn settles | crates/ui/src/transcript/compaction_card.rs:612 | MISSING | Searched `Compacted`, `compaction`, `classifier`, `CompactChat`, `RequestCompact` under the scope: empty. System entries dropped at chat.rs:2565 | core? | A |
-| Checking whether to compact, with harness chip and timer | crates/ui/src/transcript/compaction_card.rs:171 | MISSING | Same search | core? | A |
-| Checking the agent's note | crates/ui/src/transcript/compaction_card.rs:169 | MISSING | Same search | core? | A |
-| Compacting with Carry over or New task tag, tokens, elapsed against the usual time | crates/ui/src/transcript/compaction_card.rs:638 | MISSING | Same search | core? | A |
-| Compacted card: pre to post tokens, duration, verdict tag, chevron | crates/ui/src/transcript/compaction_card.rs:800 | MISSING | Same search | core? | A |
-| Compacted in the background, Swapped in tag, N turns as text | crates/ui/src/transcript/compaction_card.rs:798 | MISSING | Same search | core? | A |
-| Not compacted, context kept | crates/ui/src/transcript/compaction_card.rs:813 | MISSING | Same search | core? | A |
-| Not compacted, the classifier gave no answer | crates/ui/src/transcript/compaction_card.rs:818 | MISSING | Same search | core? | A |
-| Classifier decision row | crates/ui/src/transcript/compaction_card.rs:823 | MISSING | Same search | core? | A |
-| Open panel: WHAT THE AGENT KEPT, Summary, Carried over, nothing carried | crates/ui/src/transcript/compaction_card.rs:951 | MISSING | Same search | core? | A |
-| Open panel: CLASSIFIER, Decision, Reason, Decided by, Context, Tokens | crates/ui/src/transcript/compaction_card.rs:1065 | MISSING | Same search | core? | A |
-| Open panel: what the classifier saw, First look, Second look, Reply | crates/ui/src/transcript/compaction_card.rs:1061 | MISSING | Same search | core? | A |
-| Plain compaction divider (idle, agent), expanding what was kept | crates/ui/src/transcript/compaction_card.rs:1170 | MISSING | Same search | core? | A |
-| Rule animation: fill and fade as phases morph, icon crossfade | crates/ui/src/transcript/compaction_card.rs:340 | MISSING | Same search | template? | A |
-| Resume compaction card on an idle large Claude chat | crates/ui/src/composer.rs:6908 | MISSING | Searched `resume_compaction`, `RESUME_COMPACTION`: empty. Composer-pills owns it, listed since the brief names it | core? | A |
+| Compaction queued, starts when the turn settles | crates/ui/src/transcript/compaction_card.rs:612 | HAVE | U20: ds/compaction.luau `Wait` from chat.rs `compaction_wait` (CompactionWait::of); Luau `the wait stands in the trailer's place…`, `the queued divider stays whole…` (falsified: right rule dropped); Rust `a_chat_says_which_compaction_it_waits_on…`. Mock cannot queue an agent compaction: fixture | core? | A |
+| Checking whether to compact, with harness chip and timer | crates/ui/src/transcript/compaction_card.rs:171 | HAVE | U20: `Wait` checking head, agent mark and model chip, 1 s clock; Luau `the wait stands…` (clock counted, falsified); real mock classifier ran on the Linux Dev, too brief to catch, so the phase is proven by fixture | core? | A |
+| Checking the agent's note | crates/ui/src/transcript/compaction_card.rs:169 | HAVE | U20: `agent_note` from compactPlan Agent; Luau `the wait stands…`; Rust `a_chat_says_which…` | core? | A |
+| Compacting with Carry over or New task tag, tokens, elapsed against the usual time | crates/ui/src/transcript/compaction_card.rs:638 | HAVE | U20: tag, tokens, `usual` = median compaction duration (chat.rs); Luau `the wait stands…`, `a decision that compacts shows it on its own row…`; Linux Dev /compact with ZERON_MOCK_COMPACT=claude: Compacting · Ns ticking, chip Compacting | core? | A |
+| Compacted card: pre to post tokens, duration, verdict tag, chevron | crates/ui/src/transcript/compaction_card.rs:800 | HAVE | U20: classifier row with its compaction folded in (chat.rs `merge_compaction_rows`, Rust falsified); Luau `each outcome's divider…`; Linux Dev: "Compacted · 212.0k → 69.0k · 8s" | core? | A |
+| Compacted in the background, Swapped in tag, N turns as text | crates/ui/src/transcript/compaction_card.rs:798 | HAVE | U20: `background_copy` → Swapped in, `turns` from carried (chat.rs `carried_turns`, Rust); Luau `each outcome's divider…`. Mock cannot copy-compact here: fixture | core? | A |
+| Not compacted, context kept | crates/ui/src/transcript/compaction_card.rs:813 | HAVE | U20: Luau `each outcome's divider…` (fixture: mock classifier never answers Same task) | core? | A |
+| Not compacted, the classifier gave no answer | crates/ui/src/transcript/compaction_card.rs:818 | HAVE | U20: Luau `each outcome's divider…`; Linux Dev, real mock classifier at Check from 100K: "Not compacted · No answer · 212.0k · the classifier gave no answer", panel opened | core? | A |
+| Classifier decision row | crates/ui/src/transcript/compaction_card.rs:823 | HAVE | U20: New/Carry without its compaction yet: "Classifier · 212.0k · 1.7s"; Luau `each outcome's divider…` | core? | A |
+| Open panel: WHAT THE AGENT KEPT, Summary, Carried over, nothing carried | crates/ui/src/transcript/compaction_card.rs:951 | HAVE | U20: `kept_section`; Luau `the open panel…`, `a plain divider opens what the agent kept…`; click and Enter toggle, click outside keeps it | core? | A |
+| Open panel: CLASSIFIER, Decision, Reason, Decided by, Context, Tokens | crates/ui/src/transcript/compaction_card.rs:1065 | HAVE | U20: `classifier_section`; Luau `the open panel…`; Linux Dev on the real mock record. Model shown as its id (gpui's display label not looked up) | core? | A |
+| Open panel: what the classifier saw, First look, Second look, Reply | crates/ui/src/transcript/compaction_card.rs:1061 | HAVE | U20: link toggles the input and Reply, or the two looks side by side with the deciding one in the accent edge; Luau `the open panel…`; Dev Reply box | core? | A |
+| Plain compaction divider (idle, agent), expanding what was kept | crates/ui/src/transcript/compaction_card.rs:1170 | HAVE | U20: text shown only with no sizes, as gpui; chevron only with a summary or carried; Luau `each outcome…`, `a plain divider opens…`; Dev /compact divider | core? | A |
+| Rule animation: fill and fade as phases morph, icon crossfade | crates/ui/src/transcript/compaction_card.rs:340 | PARTIAL (Mac proof U20-M2) | U20: accent sweep 1400 ms loop at 30 fps while live (on_visible), green fill 320 ms and 400 ms fade on settle, icon crossfade 200 ms, words roll; 0 frames idle on Linux Dev before and after; feel and frame-by-frame are Mac | template? | A |
+| Resume compaction card on an idle large Claude chat | crates/ui/src/composer.rs:6908 | HAVE | U20: chat.rs `resume_offer` through zeron_proto `resume_compaction_due`, gated by `compact_blocked` (Rust falsified); ds/compaction `Resume`; Luau `the resume card…` (Keep falsified). Not on Dev: needs Claude and 70 min idle | core? | A |
 
 ### Markers and dividers
 
@@ -1365,8 +1365,8 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| /context card: bar, legend, Autocompact buffer, Free | crates/ui/src/transcript/claude_cards.rs:448 | MISSING | Searched `claude_config`, `Compact now`, `Manage tools`, `Copy as Markdown` under the scope (the last only in ui/demos): empty. Dropped at chat.rs:2565 | core? | A |
-| /context actions: Compact now, Manage tools, Context settings | crates/ui/src/transcript/claude_cards.rs:635 | MISSING | Same search | core? | A |
+| /context card: bar, legend, Autocompact buffer, Free | crates/ui/src/transcript/claude_cards.rs:448 | PARTIAL | U20: chat.rs `context_report` (proto parse_context), ds/compaction_context.luau; Rust `a_context_answer_becomes_the_card_s_bar_and_legend`, Luau `a /context card…`. Not drawn: the groups' folds, card chrome (Copy, Raw), tip and colours Mac U20-M5 | core? | A |
+| /context actions: Compact now, Manage tools, Context settings | crates/ui/src/transcript/claude_cards.rs:635 | PARTIAL | U20: Compact now (chat.compact) and Context settings (to Settings > Compaction; gpui opens General); Manage tools left: zgx has no Tools page | core? | A |
 | /usage card: Last 24h and 7d, What uses your limits, Open Usage page | crates/ui/src/transcript/claude_cards.rs:713 | MISSING | Same search | core? | B |
 | /model card | crates/ui/src/transcript/claude_cards.rs:898 | MISSING | Same search | core? | A |
 | /mcp card, Manage in Settings | crates/ui/src/transcript/claude_cards.rs:976 | MISSING | Same search | core? | - |
@@ -1705,7 +1705,7 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | "Queued, will send automatically" word in warning ink while offline | crates/ui/src/transcript.rs:10927 | HAVE | U16: as the trailer row; real offline path not held on Dev, Reina to confirm with the link down | - | A |
 | "Starting a Cloud machine" and "Waking the Cloud machine" words | crates/ui/src/transcript.rs:10931 | HAVE | U16: as the trailer row; Rust and Luau tests only for the state, never on a real Cloud machine | - | O |
 | "Consulting advisor" word | crates/ui/src/transcript.rs:10938 | HAVE | U16: as the trailer row; Dev 64 and Dev 72 same mock turn | - | A |
-| Compaction wait row replaces the trailer | crates/ui/src/transcript.rs:10838 | MISSING | Left to U20, per brief | core? | A |
+| Compaction wait row replaces the trailer | crates/ui/src/transcript.rs:10838 | HAVE | U20: transcript.luau `waiting_line` and the last row's trailer give way to `Compaction.Wait`; Luau `the wait stands…` (Sending… gone, then back), `a compaction never moves the reading place or the composer` | core? | A |
 | "Not delivered, click to retry" row | crates/ui/src/transcript.rs:10833 | HAVE | apps/zgx/ui/ds/transcript.luau:381 `locale.t("ds.transcript.not_delivered")` with on_retry at :394; wired apps/zgx/ui/screens/chat/session.luau:265 to `chat.retry` apps/zgx/src/chat.rs:335 | - | A |
 
 ### Pill row above the composer
@@ -2005,8 +2005,8 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 |---|---|---|---|---|---|
 | Failure chip Warning or Error, click to clear | crates/ui/src/composer.rs:13584 | HAVE | U15: #composer-failure card, role alert, copy; click clears on Dev 64; composer foot does not move; shots u15-notice-* | - | A |
 | Link notice, spinner or dot: Offline, Reconnecting, Syncing, Can't reach | crates/ui/src/composer.rs:792 | HAVE | apps/zgx/ui/screens/chat/link_notice.luau; apps/zgx/ui/screens/chat/composer.luau:423 | - | A |
-| Compaction running chip with rolling words | crates/ui/src/composer.rs:13607 | MISSING | U15: hand-off U20 | core? | A |
-| Resume compaction card: Compact, Keep full history | crates/ui/src/composer.rs:13648 | MISSING | U15: hand-off U20 | core? | A |
+| Compaction running chip with rolling words | crates/ui/src/composer.rs:13607 | HAVE | U20: ds/compaction `Chip` (RollText), above the composer; Luau `the composer's chip…`; Linux Dev /compact | core? | A |
+| Resume compaction card: Compact, Keep full history | crates/ui/src/composer.rs:13648 | HAVE | U20: as the resume row above; colours Mac U20-M4 | core? | A |
 | "Compaction failed: ..." | crates/ui/src/composer.rs:10082 | HAVE | U15: chat.compact rejection reason in the failure card; compile and Luau level | core? | A |
 | Computer effort tip: Use Medium, Dismiss tip | crates/ui/src/composer.rs:13689 | MISSING | U15: hand-off U25 | engine? | B |
 | Limit notice words: limit reached, Resets at | crates/ui/src/composer/limit_notice.rs:113 | PARTIAL | U15: ds/composer_limit.luau; tests "a limit", "a reset already past", falsified. No {window} word: host has no usage window here. Look by a session value on Dev 64, shot u15-limit-worktree-dark | core? | B |
@@ -2101,11 +2101,11 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 | Card "not reported", "no limit", "waiting" lines | crates/ui/src/context_usage.rs:358 | HAVE | apps/zgx/ui/ds/context_usage.luau:45 `no_limit`, :47 `waiting`, :49 `unreported` | - | A |
 | Ring source: replicated chat usage | crates/ui/src/context_usage.rs:1 | HAVE | apps/zgx/src/chat.rs:1107 `frame.get("contextUsage")`, :3472 published | - | A |
 | Ring window overridden by a chat's auto-compact budget | crates/ui/src/context_usage.rs:308 | HAVE | U16: chat.rs `chat_budget` through zeron_proto::model_options; Rust `a_chats_picks_set_the_rings_window`, falsified. Mock has no budget, so not on Dev | - | A |
-| Card Compact context button, disabled reasons | crates/ui/src/context_usage.rs:129 | MISSING | Left to U20, per brief | core? | A |
-| Card "Idle for X; the prompt cache has expired." | crates/ui/src/context_usage.rs:100 | MISSING | Left to U20, per brief | core? | A |
-| Card compact section: Compacting, Agent, Background, Idle with rows Prompt cache, Compacts at, Copy started, Swaps in | crates/proto/src/stats_view.rs:185 | MISSING | Left to U20, per brief | core? | A |
-| Ring compact dot and busy colour | crates/ui/src/context_usage.rs:213 | MISSING | Left to U20, per brief | core? | A |
-| Copy chip "Compacting a copy · m:ss", "Copy ready ..." | crates/ui/src/pickers.rs:6420 | MISSING | Left to U20, per brief | core? | A |
+| Card Compact context button, disabled reasons | crates/ui/src/context_usage.rs:129 | HAVE | U20: ds/compaction `CardPart`, `compact_blocked` (compacting, running, the agent's words); Luau `the ring's card…` | core? | A |
+| Card "Idle for X; the prompt cache has expired." | crates/ui/src/context_usage.rs:100 | HAVE | U20: from the resume offer; Luau `the ring's card…` | core? | A |
+| Card compact section: Compacting, Agent, Background, Idle with rows Prompt cache, Compacts at, Copy started, Swaps in | crates/proto/src/stats_view.rs:185 | HAVE | U20: chat.rs `compact_plan` (proto CompactSection), Prompt cache row ticking 1 s while the card shows (session_stats.cache_of); Rust and Luau `the ring's card…` | core? | A |
+| Ring compact dot and busy colour | crates/ui/src/context_usage.rs:213 | PARTIAL (Mac proof U20-M4) | U20: #composer-context-dot, accent with a plan, `$zeron.status.working` while compacting; Luau `the ring's card…`; colour is Mac | core? | A |
+| Copy chip "Compacting a copy · m:ss", "Copy ready ..." | crates/ui/src/pickers.rs:6420 | HAVE | U20: ds/compaction `CopyChip` beside the ring (gpui: after the stats chip), 1 s clock only while running; Luau `a copy compacting in the background…`; Rust compact_plan copy | core? | A |
 | Footer terminal toggle | crates/ui/src/pickers.rs:6265 | HAVE | U16: ds/composer.luau:672 `terminal_button` #composer-terminal, screens/panel `terminal_shown`; pressed on Dev 64, panel "Terminal 1" opens, Kbd shows, second press closes; u16-pair-terminal-open | - | C |
 | PR badge in composer footer | crates/ui/src/pickers.rs:6443 | HAVE | U16: plugins-builtin/github places after .composer-footer-status (the hook named in the brief is inside the pill, so a new footer selector); Rust `github_s_pull_request_stands_in_the_composer_s_footer` with a fake GitHub, falsified. Dev has no gh, so Reina to confirm on a real pull request | - | C |
 | Footer fold steps as width shrinks | crates/ui/src/composer.rs:14187 | HAVE | U16: chip keeps cache and fades its label, ring and terminal keep; no chip or PR place with no git; no PR place in a side chat; u16-z-size-*, u16-g-size-*, u16-pair-widths-dark, split in u16-z-split-dark. At 605 with a 183 wide footer the cache word clips (named in u16-report) | - | A |
@@ -2302,20 +2302,20 @@ Other regions' surfaces found here:
 |---|---|---|---|---|---|
 | A model's options as rows: name, value, chevron, nested list with "Default" and a check | crates/ui/src/pickers.rs:8361, 8585; crates/proto/src/model_catalog.rs:48, 69 | HAVE | apps/zgx/ui/ds/model_picker.luau:362 `option_row`, tag at line 372. On a Claude model these are the only context controls: "Context Window 1M" and "Auto-compact Auto" as two lists | - | A |
 | Option row opens on hover with intent and a safe path to the list | crates/ui/src/pickers.rs:8218, 8622 | PARTIAL | apps/zgx/ui/ds/model_picker.luau:395 `on_click = menu.toggle`, click only | template? | A |
-| Context card: the two options merged, heading "Context" | crates/ui/src/pickers.rs:8780, 8902 | MISSING | Searched `contextWindow`, `autoCompact`, `Long context`, `compacts at` in apps/zgx/ui and apps/zgx/src: nothing but the generic rows above | template? | A |
-| "Long context" toggle: pill switch, accent when on, flips between 200K and 1M | crates/ui/src/pickers.rs:8827, 4156 | MISSING | Same search | template? | A |
-| Context row's 200K chip: zone button left of the track, warning fill when chosen | crates/ui/src/pickers.rs:8931, 9337 | MISSING | Same search | template? | A |
-| Slider 300K to 1M: track with stops 300K, 400K, 600K, 800K, then Auto labelled 1M | crates/ui/src/pickers.rs:8949, 1193; crates/proto/src/model_catalog.rs:84; crates/proto/src/model_options.rs:94 | MISSING | Same search; Auto-compact is a list, with "Auto" first | template? | A |
-| Stop labels under the track, current bold, each clickable | crates/ui/src/pickers.rs:9026 | MISSING | Same search | template? | A |
-| Track dimmed to 50% on 200K | crates/ui/src/pickers.rs:8960, 9062 | MISSING | Same search | template? | A |
-| Thumb glide between stops | crates/ui/src/pickers.rs:4110, 4150 | MISSING | Same search | template? | A |
-| Readout "1M window · compacts at ~567K" (owner's comma is a middle dot; 600K less 33K headroom) | crates/ui/src/pickers.rs:9066, 9079; crates/proto/src/model_options.rs:7, 28 | MISSING | Same search; threshold maths lives in crates/proto, which zgx does not link (apps/zgx/src/chat.rs:2590) | core? | A |
-| Readout's window name in warning tint on 200K | crates/ui/src/pickers.rs:9078 | MISSING | Same search | template? | A |
-| Yellow warning "Switching to 200K compacts this chat (~202K in use)" | crates/ui/src/pickers.rs:9089; crates/proto/src/model_options.rs:86 | MISSING | Same search; tokens exist as `context_tokens` (apps/zgx/src/chat.rs:3472) but the picker gets none | core? | A |
-| Warning, selected form "~{in_use} in use; the next message compacts it" | crates/proto/src/model_options.rs:83 | MISSING | Same search | core? | A |
+| Context card: the two options merged, heading "Context" | crates/ui/src/pickers.rs:8780, 8902 | HAVE | U18 built it (ds/model_picker.luau `context_card`), Luau `the context card: long context and its stops write one pick, the readout following` (tests/model_picker_keys); verdict set by U20 | template? | A |
+| "Long context" toggle: pill switch, accent when on, flips between 200K and 1M | crates/ui/src/pickers.rs:8827, 4156 | HAVE | U18 built it (ds/model_picker.luau `context_card`), Luau `the context card: long context and its stops write one pick, the readout following` (tests/model_picker_keys); verdict set by U20 | template? | A |
+| Context row's 200K chip: zone button left of the track, warning fill when chosen | crates/ui/src/pickers.rs:8931, 9337 | HAVE | U18 built it (ds/model_picker.luau `context_card`), Luau `the context card: long context and its stops write one pick, the readout following` (tests/model_picker_keys); verdict set by U20; tint Mac U18-M1 | template? | A |
+| Slider 300K to 1M: track with stops 300K, 400K, 600K, 800K, then Auto labelled 1M | crates/ui/src/pickers.rs:8949, 1193; crates/proto/src/model_catalog.rs:84; crates/proto/src/model_options.rs:94 | HAVE | U18 built it (ds/model_picker.luau `context_card`), Luau `the context card: long context and its stops write one pick, the readout following` (tests/model_picker_keys); verdict set by U20 | template? | A |
+| Stop labels under the track, current bold, each clickable | crates/ui/src/pickers.rs:9026 | HAVE | U18 built it (ds/model_picker.luau `context_card`), Luau `the context card: long context and its stops write one pick, the readout following` (tests/model_picker_keys); verdict set by U20 (clicks "600K") | template? | A |
+| Track dimmed to 50% on 200K | crates/ui/src/pickers.rs:8960, 9062 | PARTIAL (Mac proof U18-M1) | opacity 0.5 tween in `context_card`; the look is Mac | template? | A |
+| Thumb glide between stops | crates/ui/src/pickers.rs:4110, 4150 | PARTIAL (Mac proof U18-M2) | ds/effort_slider glide; feel is Mac | template? | A |
+| Readout "1M window · compacts at ~567K" (owner's comma is a middle dot; 600K less 33K headroom) | crates/ui/src/pickers.rs:9066, 9079; crates/proto/src/model_options.rs:7, 28 | HAVE | U18 built it (ds/model_picker.luau `context_card`), Luau `the context card: long context and its stops write one pick, the readout following` (tests/model_picker_keys); verdict set by U20: "compacts at ~567K", HEADROOM 33000 | core? | A |
+| Readout's window name in warning tint on 200K | crates/ui/src/pickers.rs:9078 | PARTIAL (Mac proof U18-M1) | U18: warning ink on 200K in `context_card`; colour is Mac | template? | A |
+| Yellow warning "Switching to 200K compacts this chat (~202K in use)" | crates/ui/src/pickers.rs:9089; crates/proto/src/model_options.rs:86 | HAVE | U18 built it (ds/model_picker.luau `context_card`), Luau `the context card: long context and its stops write one pick, the readout following` (tests/model_picker_keys); verdict set by U20 | core? | A |
+| Warning, selected form "~{in_use} in use; the next message compacts it" | crates/proto/src/model_options.rs:83 | HAVE | U18 built it (ds/model_picker.luau `context_card`), Luau `the context card: long context and its stops write one pick, the readout following` (tests/model_picker_keys); verdict set by U20 | core? | A |
 | Warning line under a choice in the nested list | crates/ui/src/pickers.rs:8576 | MISSING | apps/zgx/src/chat.rs:889 a choice carries `id` and `label` only | core? | A |
-| Card keys: Left and Right walk the stops, Enter flips long context | crates/ui/src/pickers.rs:5461, 4168, 4521 | MISSING | Same search | template? | A |
-| Picks stay coherent: 200K clears the compact stop's effect, one write for both | crates/ui/src/pickers.rs:4121; crates/proto/src/model_options.rs:28 | PARTIAL | apps/zgx/ui/ds/model_picker.luau:152 sets each option alone; Auto-compact stays settable on 200K, where the engine ignores it | template? | A |
+| Card keys: Left and Right walk the stops, Enter flips long context | crates/ui/src/pickers.rs:5461, 4168, 4521 | MISSING | U20 checked: the card's slider has `keys = false` (ds/model_picker.luau); left, the picker is U18's file | template? | A |
+| Picks stay coherent: 200K clears the compact stop's effect, one write for both | crates/ui/src/pickers.rs:4121; crates/proto/src/model_options.rs:28 | HAVE | U18 `set_context`: one options write for both; Luau test above | template? | A |
 
 ### Provider and model switch mid chat
 
@@ -2404,7 +2404,7 @@ Other regions' surfaces found here:
 | Branch chip on a draft: "From {name}", "Select ref" | crates/ui/src/pickers.rs:4755 | PARTIAL | apps/zgx/ui/ds/composer.luau:2028 branch dropdown; wording differs | template? | A |
 | Session footer: "Local checkout", "Worktree · {folder}", "· removed", "Detached", "No ref" | crates/ui/src/pickers.rs:6314, 6340, 6349 | HAVE | session_place.luau "Worktree · {folder}", "Detached"; ds/composer.luau "· removed" (U16) | core? | A |
 | Session branch chip opens the list and switches refs (`pick_session_ref`) | crates/ui/src/pickers.rs:6378, 3392 | PARTIAL | session_place.luau opens the refs; a pick moves the chat to that worktree or the main checkout, it never switches a branch in place (gpui `pick_session_ref` does) | core? | A |
-| Copy chip: "Compacting a copy · m:ss", "Copy ready · swaps when the turn ends", "Copy ready · waits for background work" | crates/ui/src/pickers.rs:74, 93, 6419 | MISSING | U20 (compaction), per u16-report.md | core? | A |
+| Copy chip: "Compacting a copy · m:ss", "Copy ready · swaps when the turn ends", "Copy ready · waits for background work" | crates/ui/src/pickers.rs:74, 93, 6419 | HAVE | U20: ds/compaction `CopyChip`, as the footer row | core? | A |
 | Terminal toggle button, tooltip "Terminal" | crates/ui/src/pickers.rs:128 | HAVE | ds/composer.luau `terminal_button`, `#composer-terminal` (U16) | template? | C |
 
 ### Coverage notes
@@ -3748,12 +3748,12 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Compact idle chats before the cache expires | crates/ui/src/settings/compaction.rs:18,408 | MISSING | searched `GetCompactionSettings`, `SetCompactionSettings`, `compaction_settings`: empty; not in ENGINE_METHODS | core? | A |
-| Idle threshold | crates/ui/src/settings/compaction.rs:421 | MISSING | same search: empty | core? | A |
-| Let agents compact themselves | crates/ui/src/settings/compaction.rs:19,473 | MISSING | same search: empty | core? | A |
-| In tasks | crates/ui/src/settings/compaction.rs:20,485 | MISSING | same search: empty | core? | A |
-| Remind at or Check from: Off, 100K, 150K, 200K | crates/ui/src/settings/compaction.rs:504-514 | MISSING | same search: empty | core? | A |
-| Load and save error lines | crates/ui/src/settings/compaction.rs:326 | MISSING | same search: empty | core? | A |
+| Compact idle chats before the cache expires | crates/ui/src/settings/compaction.rs:18,408 | HAVE | U20: screens/settings/compaction.luau, ENGINE_METHODS +Get/SetCompactionSettings; Luau `compaction settings:` x3; Linux Dev read the real engine's values | core? | A |
+| Idle threshold | crates/ui/src/settings/compaction.rs:421 | HAVE | U20: segmented 100K/150K/200K; Luau `compaction settings: each change…` | core? | A |
+| Let agents compact themselves | crates/ui/src/settings/compaction.rs:19,473 | HAVE | U20: the `compact` tool's switch through Get/SetToolSettings (added to ENGINE_METHODS); Luau | core? | A |
+| In tasks | crates/ui/src/settings/compaction.rs:20,485 | HAVE | U20: `missions`; Luau | core? | A |
+| Remind at or Check from: Off, 100K, 150K, 200K | crates/ui/src/settings/compaction.rs:504-514 | HAVE | U20: name follows `mode`; Linux Dev: Check from 100K written to the engine's harness-prefs.json | core? | A |
+| Load and save error lines | crates/ui/src/settings/compaction.rs:326 | HAVE | U20: load error Callout with Retry, a refused save put back with its words under the rows (#compaction-refused); Luau `a refused change goes back…` | core? | A |
 
 ### Lab
 
