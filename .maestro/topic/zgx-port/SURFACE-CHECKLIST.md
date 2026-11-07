@@ -2179,13 +2179,13 @@ Other regions' surfaces found here:
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Split chip: profile half with brand icon and bold name (held to `PROFILE_NAME_MAX`) | crates/ui/src/pickers.rs:5886 | MISSING | Searched `agent.?profile` and `profileId` across apps/zgx: only apps/zgx/src/chat.rs:1920, 4205 (strips `profileId` on an agent change) and plugins' account `profile_id`; `ListAgentProfiles` (crates/rpc/src/lib.rs:390) is never called | core? | A |
-| Split chip: 1x12 hairline between the halves | crates/ui/src/pickers.rs:5917 | MISSING | Same search; no split in Dropdown's trigger (apps/zgx/ui/ds/dropdown.luau:800) | core? | A |
-| Active profile indicator: drift dot, 6 pt in `theme.warning` beside the name | crates/ui/src/pickers.rs:5903 | MISSING | Same search; no drift computed, no `ProfileDrift` equivalent | core? | A |
-| Per-half hover: each half washes alone and is its own click target | crates/ui/src/pickers.rs:5871 | MISSING | Same search | core? | A |
-| Profile half click opens the profiles-only card, tabs hidden, search "Search profiles…" | crates/ui/src/pickers.rs:2903, 2916, 7626 | MISSING | Same search; `Search profiles` appears nowhere in apps/zgx/ui | core? | A |
-| Chip cap grows with a profile (248 to 320) | crates/ui/src/pickers.rs:9598 | MISSING | Follows the split chip | core? | A |
-| Screen-reader name "{name} · Change profile" | crates/ui/src/pickers.rs:5890 | MISSING | Follows the split chip | core? | A |
+| Split chip: profile half with brand icon and bold name (held to `PROFILE_NAME_MAX`) | crates/ui/src/pickers.rs:5886 | PARTIAL (Mac proof U19-M1) | ds/composer.luau `profile_half`: AgentMark 16 + semibold name held to `profile_look.NAME_MAX` 96; apps/zgx/ui/tests/profiles.test.luau "a profiled chat's chip is two" | core? | A |
+| Split chip: 1x12 hairline between the halves | crates/ui/src/pickers.rs:5917 | PARTIAL (Mac proof U19-M1) | ds/composer.luau `profile_half`: `ui.div { w = 1, h = 12, bg = "$border" }` (gpui hairline 0.18) | core? | A |
+| Active profile indicator: drift dot, 6 pt in `theme.warning` beside the name | crates/ui/src/pickers.rs:5903 | PARTIAL (Mac proof U19-M2) | ds/composer.luau `#picker-model-profile-drift` 6x6 `$warning`, from the host's `session.profile.edited` (src/agent_profiles.rs `applied`); apps/zgx/ui/tests/profiles.test.luau "the drift dot shows…", falsified | core? | A |
+| Per-half hover: each half washes alone and is its own click target | crates/ui/src/pickers.rs:5871 | PARTIAL (Mac proof U19-M1) | Two click targets proven (apps/zgx/ui/tests/profiles.test.luau first test: the profile half opens the card, the model half the picker); each half's `$hover` wash is visual | core? | A |
+| Profile half click opens the profiles-only card, tabs hidden, search "Search profiles…" | crates/ui/src/pickers.rs:2903, 2916, 7626 | HAVE | ds/profile_picker.luau (its own card, no tabs), search "Search profiles…"; apps/zgx/ui/tests/profiles.test.luau first test | core? | A |
+| Chip cap grows with a profile (248 to 320) | crates/ui/src/pickers.rs:9598 | PARTIAL (Mac proof U19-M3) | ds/composer.luau `PROFILE_SHARE = MODEL_SHARE * 320 / 248` (zgx caps by share of the pill); composer box unmoved proven in apps/zgx/ui/tests/profiles.test.luau "applying a profile on a chat with none" | core? | A |
+| Screen-reader name "{name} · Change profile" | crates/ui/src/pickers.rs:5890 | HAVE | ds/composer.luau `ds.profiles.change`; apps/zgx/ui/tests/profiles.test.luau finds `role:button "Planner · Change profile"` | core? | A |
 
 ### Opening, closing, motion
 
@@ -2232,8 +2232,8 @@ Other regions' surfaces found here:
 | Opens on Starred on a new chat when stars exist (full picker) | crates/ui/src/pickers.rs:2924 | HAVE | U18: `on_open` takes the Starred tab on a new chat with stars in the full layout. Luau `a new chat's full list opens on its stars with ⌘ hints…` | template? | A |
 | Empty Starred: "No starred models yet" plus a hint to hit a row's star | crates/ui/src/pickers.rs:7520 | HAVE | U18: `empty` returns `no_starred` and its hint | - | A |
 | Starred rows keep a provider subline with mark and name (Favorites, full picker) | crates/ui/src/pickers.rs:7771 | PARTIAL | Each row wears its agent's mark; no provider name line under a starred row (U18 left: full layout only, rare) | template? | A |
-| Profile tab in the strip (`LUCIDE_USER_ROUND`) | crates/ui/src/pickers.rs:7298 | MISSING | U19 (profiles) | core? | A |
-| Profile tab's applied dot: 5 pt accent, warning when drifted | crates/ui/src/pickers.rs:7300, 7337 | MISSING | U19 (profiles) | core? | A |
+| Profile tab in the strip (`LUCIDE_USER_ROUND`) | crates/ui/src/pickers.rs:7298 | PARTIAL | ds/model_picker.luau `#model-tab-profiles` (user-rounded) after Starred in the full layout; it opens the profiles card in the picker's place (two cards on one anchor), where gpui switches the rail inside one card; apps/zgx/ui/tests/profiles.test.luau | core? | A |
+| Profile tab's applied dot: 5 pt accent, warning when drifted | crates/ui/src/pickers.rs:7300, 7337 | PARTIAL (Mac proof U19-M4) | ds/model_picker.luau `profile_dot`: 5x5 `$accent`, `$warning` drifted; no test reads it | core? | A |
 | Provider instance tabs: mark, expands to its label when viewed, accent dot | crates/ui/src/pickers.rs:1960, 7400, 7412 | MISSING | U18 left, reason in u18-report.md "Rows left": needs `ListProviderInstances`, per-instance `ListModels` and `instanceId` through the catalog, `merged_config`, the send and the picker's tab keys; no engine here answers it | core? | O |
 | Compact list header: back button, tooltip "Back · Esc" | crates/ui/src/pickers/compact.rs:628 | HAVE | U18: `back_head`, tooltip "Back · Esc"; Escape steps back (Luau `Escape steps back from the list, and closes the panel`); the tooltip itself is Mac proof U18-M3 | template? | A |
 | Compact provider strip: icons that jump the one list to a group, tooltip name, "Jump to {name}", lit by scroll position | crates/ui/src/pickers/compact.rs:493, 522, 583 | HAVE | U18: icons jump the one list to their group, "Jump to {name}" (Luau `a catalog with no agents…` and `Fusion is picked like any model…` press "Jump to Codex", "Jump to Devin"); lit by scroll position is visual, Mac proof U18-M3 | template? | A |
@@ -2332,7 +2332,7 @@ Other regions' surfaces found here:
 | Divider "Model changed from {from} to {to}." on a model change | crates/ui/src/pickers.rs:3801; crates/proto/src/model_switch.rs:77 | HAVE | U18: `configure` passes `note`/`note_hint`; Linux Dev transcript read "Model changed from Mock 1 to Fable 5." | core? | O |
 | Transcript seam drawn "[mark] From → [mark] To" (transcript region) | crates/proto/src/model_switch.rs:34 | HAVE | apps/zgx/src/chat.rs:2558 `"system" =>`, role `switch`, with `from_mark`, `to_mark` | - | O |
 | Previous-harness mark: overlapping stack of past agents on a chat | crates/ui/src/pickers.rs:9824, 9868; crates/proto/src/entities.rs:661; crates/ui/src/shell/spaces.rs:7471; crates/ui/src/composer/mentions.rs:178 | MISSING | U18 left: the stack is drawn in ds/sidebar.luau (excluded) and needs `previousHarnesses` read in apps/zgx/src/sessions.rs | core? | O |
-| Profile applied across agents goes through the same dialog | crates/ui/src/pickers/profiles.rs:219 | MISSING | U19 (profiles) | core? | A |
+| Profile applied across agents goes through the same dialog | crates/ui/src/pickers/profiles.rs:219 | HAVE | screens/chat/composer_profiles.luau `apply` → model_switch.use (its own key); apps/zgx/ui/tests/profiles.test.luau "another agent's profile … asks first", Linux Dev too | core? | A |
 | Add provider entry point: not in the picker; the picker's empty state names Settings → Providers, the button is on that page | crates/ui/src/settings/harnesses.rs:305; crates/ui/src/pickers.rs:7228 | PARTIAL | Settings has apps/zgx/ui/screens/settings/add_agent.luau, an ACP registry flow; no `ProviderInstance` wizard (settings region) | core? | O |
 
 ### Every place the picker opens
@@ -2343,7 +2343,7 @@ Other regions' surfaces found here:
 | Side chat and split pane composer | crates/ui/src/shell/side_chats.rs:917 | HAVE | U18: screens/chat/lane_tab.luau passes `fast`, `options`, `take`, `committed`, `context_tokens`; a pick lands on that chat with the same dialog. Luau `a side chat's own model shows in its picker…` (lanes_in_place) | template? | B |
 | Task card's agent chip | crates/ui/src/tasks/card.rs:184, 1412 | MISSING | No task card in zgx: searched `TaskCard`, `Mission` routes in apps/zgx/ui/screens/shell/route.luau, apps/zgx/ui/screens/chat/init.luau: none | core? | C |
 | Supervisor: holds a Pickers but never draws it, only `resolved` for its run config | crates/ui/src/supervisor.rs:1021, 1718 | MISSING | zgx `supervisor` is engine connection code; no such page | core? | C |
-| Profile editor: its own choosers, not this picker (settings page and the picker's edit page) | crates/ui/src/pickers/profiles.rs:1141; crates/ui/src/settings/agent_profiles.rs:21 | MISSING | No profile editor in zgx | core? | A |
+| Profile editor: its own choosers, not this picker (settings page and the picker's edit page) | crates/ui/src/pickers/profiles.rs:1141; crates/ui/src/settings/agent_profiles.rs:21 | HAVE | ds/profile_picker.luau edit page choosers; screens/settings/agent_profiles.luau Selects; apps/zgx/ui/tests/profiles.test.luau, apps/zgx/ui/tests/settings_agent_profiles.test.luau | core? | A |
 | Plan card: the code has no picker there; the plan flow sets plan mode through the permission picker | crates/ui/src/pickers.rs:2641 | HAVE | apps/zgx/ui/ds/composer.luau:365 `plan_row`, a switch in the access panel | - | A |
 | Task completions: a picker never drawn, feeding the composer's slash list | crates/ui/src/composer/task_completions.rs:209 | MISSING | No Tasks in zgx; same search as the task card | core? | C |
 | Title mode: Thread naming | crates/ui/src/pickers.rs:1413, 10228; crates/ui/src/settings/thread_naming.rs:29 | PARTIAL | apps/zgx/ui/screens/settings/general.luau:142 a plain list with "Session agent"; no tabs or stars (settings region) | template? | B |
@@ -2356,39 +2356,39 @@ Other regions' surfaces found here:
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Profiles card (`pickers/profiles.rs`): the list inside the picker, fits its content | crates/ui/src/pickers/profiles.rs:450; crates/ui/src/pickers.rs:6601 | MISSING | Same `agent.?profile` search across apps/zgx | core? | A |
-| Search over name and notes, "No profiles found" | crates/ui/src/pickers/profiles.rs:32, 476 | MISSING | Same search | core? | A |
-| "Profiles unavailable: {error}" | crates/ui/src/pickers/profiles.rs:473 | MISSING | Same search | core? | A |
-| Row "No profile", "Keeps the model, drops instructions", dashed icon, check when none applied | crates/ui/src/pickers/profiles.rs:744; crates/proto/src/picker.rs:6 | MISSING | Same search; apps/zgx/src/chat.rs:1920 only ever drops it | core? | A |
-| Profile row: brand badge 24 pt (`brand_badge`), name, summary line "Codex · GPT-5.6 · Supervised · X-High", "N tools off" | crates/ui/src/pickers/profiles.rs:541, 630; crates/ui/src/agent_profiles.rs:11, 28; crates/proto/src/entities.rs:2706 | MISSING | Same search | core? | A |
-| Applied row: accent wash, 3 pt left bar, check | crates/ui/src/pickers/profiles.rs:519, 641 | MISSING | Same search | core? | A |
-| Badge "Active", badge "Edited" in warning tint | crates/ui/src/pickers/profiles.rs:565; crates/proto/src/picker.rs:8 | MISSING | Same search | core? | A |
-| Badge "by agent" (made by an agent through the MCP tool) | crates/ui/src/pickers/profiles.rs:582 | MISSING | Same search | core? | A |
-| Drift line in warning tint: "{a} → {b}", "effort {a} → {b}", "{names} changed", "tools changed", "instructions changed" | crates/ui/src/pickers/profiles.rs:632, 155; crates/proto/src/picker.rs:143 | MISSING | Same search | core? | A |
-| "Revert" re-applies the profile | crates/ui/src/pickers/profiles.rs:597 | MISSING | Same search | core? | A |
-| "Save" writes the drift back into the profile | crates/ui/src/pickers/profiles.rs:607, 129 | MISSING | Same search; `UpsertAgentProfile` uncalled | core? | A |
-| "switch" tag on a profile of another agent | crates/ui/src/pickers/profiles.rs:649 | MISSING | Same search | core? | A |
-| Pencil on row hover opens the edit page | crates/ui/src/pickers/profiles.rs:658 | MISSING | Same search | core? | A |
-| Footer row "Save current as profile", greys to "A profile can't hold an ACP agent yet" | crates/ui/src/pickers/profiles.rs:696, 734 | MISSING | Same search | core? | A |
-| Keys: Up, Down, Enter on profile rows | crates/ui/src/pickers.rs:4508, 5515 | MISSING | Same search | core? | A |
-| Applying a profile sets model, effort, access, options, instructions, disabled tools | crates/ui/src/pickers/profiles.rs:205; crates/proto/src/picker.rs:24 | MISSING | Same search; apps/zgx/src/chat.rs:1889 `merged_config` writes no instructions or tools | core? | A |
+| Profiles card (`pickers/profiles.rs`): the list inside the picker, fits its content | crates/ui/src/pickers/profiles.rs:450; crates/ui/src/pickers.rs:6601 | PARTIAL (Mac proof U19-M5) | ds/profile_picker.luau: a Dropdown fitting its rows up to 440 (`view`); width 304 | core? | A |
+| Search over name and notes, "No profiles found" | crates/ui/src/pickers/profiles.rs:32, 476 | HAVE | ds/profile_look.luau `matches`; apps/zgx/ui/tests/profiles.test.luau "search narrows by name and notes" | core? | A |
+| "Profiles unavailable: {error}" | crates/ui/src/pickers/profiles.rs:473 | HAVE | apps/zgx/ui/tests/profiles.test.luau "profiles that don't list say why"; Linux Dev with `u19-wip/catalog-profiles-error.json` | core? | A |
+| Row "No profile", "Keeps the model, drops instructions", dashed icon, check when none applied | crates/ui/src/pickers/profiles.rs:744; crates/proto/src/picker.rs:6 | HAVE | ds/profile_picker.luau `none` row (lucide-circle-dashed, check when none); host `chat.apply_profile` with no profile = proto `detach_profile`; apps/zgx/ui/tests/profiles.test.luau | core? | A |
+| Profile row: brand badge 24 pt (`brand_badge`), name, summary line "Codex · GPT-5.6 · Supervised · X-High", "N tools off" | crates/ui/src/pickers/profiles.rs:541, 630; crates/ui/src/agent_profiles.rs:11, 28; crates/proto/src/entities.rs:2706 | PARTIAL (Mac proof U19-M5) | ds/profile_look.luau `badge`/`line` ("Claude · Opus · Auto-accept edits · Medium", "N tools off"); words proven in apps/zgx/ui/tests/profiles.test.luau; badge look on the Mac | core? | A |
+| Applied row: accent wash, 3 pt left bar, check | crates/ui/src/pickers/profiles.rs:519, 641 | PARTIAL (Mac proof U19-M5) | ds/profile_picker.luau: `$zeron.popup.selected` wash (gpui accent_wash .5), 3-wide `$accent` bar at the card's edge, check | core? | A |
+| Badge "Active", badge "Edited" in warning tint | crates/ui/src/pickers/profiles.rs:565; crates/proto/src/picker.rs:8 | PARTIAL (Mac proof U19-M5) | `$zeron.tone.accent.wash` / `$zeron.tone.warning.wash` (0.14 / 0.12, gpui 0.16); words in apps/zgx/ui/tests/profiles.test.luau | core? | A |
+| Badge "by agent" (made by an agent through the MCP tool) | crates/ui/src/pickers/profiles.rs:582 | HAVE | apps/zgx/ui/tests/profiles.test.luau first test; apps/zgx/ui/tests/settings_agent_profiles.test.luau; seeded by an agent on the Linux Dev (`byAgent`) | core? | A |
+| Drift line in warning tint: "{a} → {b}", "effort {a} → {b}", "{names} changed", "tools changed", "instructions changed" | crates/ui/src/pickers/profiles.rs:632, 155; crates/proto/src/picker.rs:143 | PARTIAL (Mac proof U19-M5) | Host `applied_value` (zeron_proto `drift`), words ds/profile_look.luau `drift_line` in both locales; apps/zgx/ui/tests/profiles.test.luau "effort High → Low", "instructions changed"; Linux Dev "Supervised → Full access" | core? | A |
+| "Revert" re-applies the profile | crates/ui/src/pickers/profiles.rs:597 | HAVE | apps/zgx/ui/tests/profiles.test.luau drift test (card closes, as gpui's `animate_close`); Linux Dev | core? | A |
+| "Save" writes the drift back into the profile | crates/ui/src/pickers/profiles.rs:607, 129 | HAVE | host `profiles.absorb` (zeron_proto `absorb`) → UpsertAgentProfile; apps/zgx/ui/tests/profiles.test.luau; Linux Dev | core? | A |
+| "switch" tag on a profile of another agent | crates/ui/src/pickers/profiles.rs:649 | HAVE | apps/zgx/ui/tests/profiles.test.luau first test | core? | A |
+| Pencil on row hover opens the edit page | crates/ui/src/pickers/profiles.rs:658 | HAVE | apps/zgx/ui/tests/profiles.test.luau edit page tests (hover, `#profile-quick-edit-<id>`) | core? | A |
+| Footer row "Save current as profile", greys to "A profile can't hold an ACP agent yet" | crates/ui/src/pickers/profiles.rs:696, 734 | PARTIAL | Save current opens the page on the chat's picks (apps/zgx/ui/tests/profiles.test.luau); the ACP grey (`can_save`, harness `acp`) is wired, no test | core? | A |
+| Keys: Up, Down, Enter on profile rows | crates/ui/src/pickers.rs:4508, 5515 | HAVE | apps/zgx/ui/tests/profiles.test.luau "Up, Down and Enter walk the card"; Linux Dev | core? | A |
+| Applying a profile sets model, effort, access, options, instructions, disabled tools | crates/ui/src/pickers/profiles.rs:205; crates/proto/src/picker.rs:24 | HAVE | src/agent_profiles.rs `apply` (zeron_proto `apply_to`), Rust test `a_profile_lands_as_the_shipping_app_applies_it…`, falsified; new chat: composer_profiles `land` + send `profile` | core? | A |
 
 ### Saving or editing a profile from the picker
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Edit page header: back, brand badge, "New profile" or "Edit {name}" | crates/ui/src/pickers/profiles.rs:1000, 1033 | MISSING | Same `agent.?profile` search across apps/zgx | core? | A |
-| Field Name, "Profile name", Enter saves | crates/ui/src/pickers/profiles.rs:336, 342, 1330 | MISSING | Same search | core? | A |
-| Fields Agent and Model, each a chooser page; picking an agent clears the model | crates/ui/src/pickers/profiles.rs:1193, 1333, 930 | MISSING | Same search | core? | A |
-| Fields Mode and Effort, "Keep current" first | crates/ui/src/pickers/profiles.rs:838, 845, 1343 | MISSING | Same search | core? | A |
-| Model option fields in pairs (Context Window, Auto-compact), "Keep current" | crates/ui/src/pickers/profiles.rs:1221, 1353; crates/ui/src/agent_profiles.rs:69 | MISSING | Same search | core? | A |
-| Field "When to use", "When to use this profile" | crates/ui/src/pickers/profiles.rs:339, 1256 | MISSING | Same search | core? | A |
-| Notes expand toggle, others fold to a summary row, count "~N / M tokens" | crates/ui/src/pickers/profiles.rs:1282, 1303, 1260; crates/ui/src/agent_profiles.rs:80, 90, 115 | MISSING | Same search | core? | A |
-| Error "Give the profile a name.", engine error in red | crates/ui/src/pickers/profiles.rs:402, 1360 | MISSING | Same search | core? | A |
-| "Use current selection" | crates/ui/src/pickers/profiles.rs:1396 | MISSING | Same search | core? | A |
-| "More…" hands the draft to Settings > Agent profiles | crates/ui/src/pickers/profiles.rs:1409, 434; crates/ui/src/agent_profiles.rs:160 | MISSING | Same search | core? | A |
-| "Save", "Saving…" | crates/ui/src/pickers/profiles.rs:1412 | MISSING | Same search | core? | A |
-| Escape steps out: choosing, then expanded, then page | crates/ui/src/pickers.rs:5378 | MISSING | Same search | core? | A |
+| Edit page header: back, brand badge, "New profile" or "Edit {name}" | crates/ui/src/pickers/profiles.rs:1000, 1033 | HAVE | apps/zgx/ui/tests/profiles.test.luau ("Edit Planner", "New profile", `#profile-edit-back`) | core? | A |
+| Field Name, "Profile name", Enter saves | crates/ui/src/pickers/profiles.rs:336, 342, 1330 | HAVE | apps/zgx/ui/tests/profiles.test.luau "Enter in the name saves" | core? | A |
+| Fields Agent and Model, each a chooser page; picking an agent clears the model | crates/ui/src/pickers/profiles.rs:1193, 1333, 930 | HAVE | Chooser pages, and another agent clearing the model: apps/zgx/ui/tests/profiles.test.luau "the edit page saves…" | core? | A |
+| Fields Mode and Effort, "Keep current" first | crates/ui/src/pickers/profiles.rs:838, 845, 1343 | HAVE | apps/zgx/ui/tests/profiles.test.luau (effort Low, Keep current) | core? | A |
+| Model option fields in pairs (Context Window, Auto-compact), "Keep current" | crates/ui/src/pickers/profiles.rs:1221, 1353; crates/ui/src/agent_profiles.rs:69 | PARTIAL | ds/profile_picker.luau `option_rows` in pairs with Keep current; no test picks one | core? | A |
+| Field "When to use", "When to use this profile" | crates/ui/src/pickers/profiles.rs:339, 1256 | HAVE | apps/zgx/ui/tests/profiles.test.luau; Linux Dev | core? | A |
+| Notes expand toggle, others fold to a summary row, count "~N / M tokens" | crates/ui/src/pickers/profiles.rs:1282, 1303, 1260; crates/ui/src/agent_profiles.rs:80, 90, 115 | HAVE | apps/zgx/ui/tests/profiles.test.luau Escape test (folded row, `~N / M tokens`) | core? | A |
+| Error "Give the profile a name.", engine error in red | crates/ui/src/pickers/profiles.rs:402, 1360 | HAVE | apps/zgx/ui/tests/profiles.test.luau "the edit page saves…" (both errors' words) | core? | A |
+| "Use current selection" | crates/ui/src/pickers/profiles.rs:1396 | HAVE | apps/zgx/ui/tests/profiles.test.luau "Save current as profile…" | core? | A |
+| "More…" hands the draft to Settings > Agent profiles | crates/ui/src/pickers/profiles.rs:1409, 434; crates/ui/src/agent_profiles.rs:160 | HAVE | apps/zgx/ui/tests/profiles.test.luau (pending set), apps/zgx/ui/tests/settings_agent_profiles.test.luau (pending opens the editor); Linux Dev | core? | A |
+| "Save", "Saving…" | crates/ui/src/pickers/profiles.rs:1412 | PARTIAL | Save proven; "Saving…" shows while the host's promise is out, untested (the fixtures settle at once) | core? | A |
+| Escape steps out: choosing, then expanded, then page | crates/ui/src/pickers.rs:5378 | HAVE | apps/zgx/ui/tests/profiles.test.luau "Escape steps out of the edit page" | core? | A |
 
 ### Other pickers living in pickers.rs (composer footer, may overlap composer-pills)
 
@@ -3686,25 +3686,25 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| New profile header button | crates/ui/src/settings/agent_profiles.rs:96 | MISSING | searched `AgentProfile`, `agent_profile` in ui and src: empty | core? | A |
-| Profile list, empty text, intro line | crates/ui/src/settings/agent_profiles.rs:1353,1486 | MISSING | same search: empty | core? | A |
-| Reorder profiles | crates/ui/src/settings/agent_profiles.rs:559 | MISSING | same search: empty | core? | A |
-| Edit a row | crates/ui/src/settings/agent_profiles.rs:1447 | MISSING | same search: empty | core? | A |
-| Global System prompt with Save | crates/ui/src/settings/agent_profiles.rs:279-301 | MISSING | same search: empty | core? | A |
-| Editor: Name | crates/ui/src/settings/agent_profiles.rs:961 | MISSING | same search: empty | core? | A |
-| Editor: Agent select | crates/ui/src/settings/agent_profiles.rs:617,968 | MISSING | same search: empty | core? | A |
-| Editor: Model select, Keep current | crates/ui/src/settings/agent_profiles.rs:644-651 | MISSING | same search: empty | core? | A |
-| Editor: Mode select | crates/ui/src/settings/agent_profiles.rs:679 | MISSING | same search: empty | core? | A |
-| Editor: Effort select | crates/ui/src/settings/agent_profiles.rs:704 | MISSING | same search: empty | core? | A |
-| Editor: harness option selects | crates/ui/src/settings/agent_profiles.rs:738-750 | MISSING | same search: empty | core? | A |
-| Editor: Instructions | crates/ui/src/settings/agent_profiles.rs:843 | MISSING | same search: empty | core? | A |
-| Editor: When to use | crates/ui/src/settings/agent_profiles.rs:850 | MISSING | same search: empty | core? | A |
-| Editor: folded rows, Tools summary | crates/ui/src/settings/agent_profiles.rs:906-934 | MISSING | same search: empty | core? | A |
-| Profile tools: Zeron tools list | crates/ui/src/settings/agent_profiles.rs:1042 | MISSING | same search: empty | core? | A |
-| Profile tools: Claude built-in, asked from Claude Code | crates/ui/src/settings/agent_profiles.rs:1141-1149 | MISSING | same search: empty | core? | A |
-| Profile tools: MCP servers, none in config | crates/ui/src/settings/agent_profiles.rs:1180-1183 | MISSING | same search: empty | core? | A |
-| Profile tools: Not found group | crates/ui/src/settings/agent_profiles.rs:1224 | MISSING | same search: empty | core? | A |
-| Editor: Remove with confirm, Cancel, Save, name required | crates/ui/src/settings/agent_profiles.rs:520,798-824 | MISSING | same search: empty | core? | A |
+| New profile header button | crates/ui/src/settings/agent_profiles.rs:96 | HAVE | screens/settings/agent_profiles.luau `#profile-new`; apps/zgx/ui/tests/settings_agent_profiles.test.luau | core? | A |
+| Profile list, empty text, intro line | crates/ui/src/settings/agent_profiles.rs:1353,1486 | PARTIAL | List and intro proven (apps/zgx/ui/tests/settings_agent_profiles.test.luau); the empty text is wired, untested | core? | A |
+| Reorder profiles | crates/ui/src/settings/agent_profiles.rs:559 | HAVE | host `profiles.reorder`; apps/zgx/ui/tests/settings_agent_profiles.test.luau; Linux Dev | core? | A |
+| Edit a row | crates/ui/src/settings/agent_profiles.rs:1447 | HAVE | apps/zgx/ui/tests/settings_agent_profiles.test.luau | core? | A |
+| Global System prompt with Save | crates/ui/src/settings/agent_profiles.rs:279-301 | HAVE | host `profiles.system_prompt`/`set_system_prompt`; apps/zgx/ui/tests/settings_agent_profiles.test.luau | core? | A |
+| Editor: Name | crates/ui/src/settings/agent_profiles.rs:961 | HAVE | apps/zgx/ui/tests/settings_agent_profiles.test.luau | core? | A |
+| Editor: Agent select | crates/ui/src/settings/agent_profiles.rs:617,968 | PARTIAL | ds.Select of the catalog's agents, no brand marks (gpui's have them); untested | core? | A |
+| Editor: Model select, Keep current | crates/ui/src/settings/agent_profiles.rs:644-651 | PARTIAL | wired, untested | core? | A |
+| Editor: Mode select | crates/ui/src/settings/agent_profiles.rs:679 | PARTIAL | wired with each mode's hint, untested | core? | A |
+| Editor: Effort select | crates/ui/src/settings/agent_profiles.rs:704 | PARTIAL | wired, untested | core? | A |
+| Editor: harness option selects | crates/ui/src/settings/agent_profiles.rs:738-750 | PARTIAL | wired in pairs, untested | core? | A |
+| Editor: Instructions | crates/ui/src/settings/agent_profiles.rs:843 | HAVE | apps/zgx/ui/tests/settings_agent_profiles.test.luau (filled and saved); token count when opened out (Linux Dev "~3 / 4K tokens") | core? | A |
+| Editor: When to use | crates/ui/src/settings/agent_profiles.rs:850 | HAVE | apps/zgx/ui/tests/settings_agent_profiles.test.luau | core? | A |
+| Editor: folded rows, Tools summary | crates/ui/src/settings/agent_profiles.rs:906-934 | HAVE | apps/zgx/ui/tests/settings_agent_profiles.test.luau ("3 off", folded rows, Escape folds first); Linux Dev | core? | A |
+| Profile tools: Zeron tools list | crates/ui/src/settings/agent_profiles.rs:1042 | HAVE | host `profiles.tools` (zeron_proto `listed_tool_groups`, GetToolSettings ceiling); apps/zgx/ui/tests/settings_agent_profiles.test.luau; Linux Dev | core? | A |
+| Profile tools: Claude built-in, asked from Claude Code | crates/ui/src/settings/agent_profiles.rs:1141-1149 | HAVE | ListHarnessTools; apps/zgx/ui/tests/settings_agent_profiles.test.luau; Linux Dev | core? | A |
+| Profile tools: MCP servers, none in config | crates/ui/src/settings/agent_profiles.rs:1180-1183 | HAVE | apps/zgx/ui/tests/settings_agent_profiles.test.luau | core? | A |
+| Profile tools: Not found group | crates/ui/src/settings/agent_profiles.rs:1224 | PARTIAL | host `unlisted_rules`; wired, untested | core? | A |
+| Editor: Remove with confirm, Cancel, Save, name required | crates/ui/src/settings/agent_profiles.rs:520,798-824 | HAVE | apps/zgx/ui/tests/settings_agent_profiles.test.luau | core? | A |
 
 ### Routing
 
