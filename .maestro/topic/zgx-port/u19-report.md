@@ -155,6 +155,10 @@ Against gpui `Zeron Dev 72` (`scripts/run-macos-dev.sh`, isolated, on a dead edg
 - **U19-M8** Frames on the Mac: chip at rest 10 s (0), card open at rest 10 s (the caret only), after Escape 10 s (0); the card's open and the edit page's open timed with `zeron app frames`, against gpui's.
 - **U19-M9** Focus with real popups: open the full picker, press Profiles, click Scout: the keys should be on the draft. Then open the card from the profile half, Enter on a row: draft. Then "Switch provider?" Yes: draft after the dialog. Note any path that leaves them on a chip.
 - **U19-M10** Keystroke feel: Up/Down through the card's rows, typing in its search, Escape steps on the edit page.
+- **U19-M11** (after review) Tab on the edit page with real macOS popups: the card from the profile half, Save current as profile, then Tab from Name through Agent, Model, Mode, Effort, the option fields, When to use and its expand button, Use current selection, More… and Save, and Shift-Tab back to Name. The card stays open throughout, never closes on Tab. With VoiceOver on, note what the card is read as (zgx now names its panel a group, not a listbox, so Tab can walk it) and whether its rows are still read as options; compare gpui `Zeron Dev 72`.
+- **U19-M12** (after review) A model-null chat with history (a chat made on an agent the picker doesn't list, so the Model chip names no model): open the full picker's Profiles tab and pick a profile on another agent. Expect "Switch provider?" (gpui asks too), No: nothing changes and the card is back; Yes: the transcript's seam "[mark] From → [mark] To". Shoot `u19-model-null-switch.png`.
+- **U19-M13** (after review) The profile half's mark after an agent drift: Planner (a Claude profile) applied, then pick a Codex model from the model half. The profile half should show Codex's mark (the chat's agent, gpui's chip icon), the name still Planner with the drift dot. Shoot both apps: `u19-chip-drift-agent-{zgx,gpui}.png`.
+- **U19-M14** (after review, extends U19-M9) Focus after the Profiles tab, with real popups, 10 tries mixing a click on a row, Down then Enter, and a row picked within 100 ms of the tab press: the keys must be on the draft every time. On Linux (fixture and Dev) it never failed in 12 tries; if it fails on the Mac, note which press, and whether the Model chip shows the focus ring.
 
 ## Files touched
 
@@ -171,3 +175,50 @@ Against gpui `Zeron Dev 72` (`scripts/run-macos-dev.sh`, isolated, on a dead edg
 ## Folders left
 
 - `/tmp/cloud/dev19`, `/tmp/cloud/dev19e`: the two Linux Dev data dirs (quit).
+
+## After review
+
+Cloud, 2026-11-07, Linux, by the reviewer. Findings in `u19-review.md` (written before this report was read). Working tree only, nothing committed. Every fix below has a Luau test that failed with the fix taken out and passes with it (falsified by putting the old line back, then restored).
+
+### The report's open findings
+
+1. **Tab does not walk the edit page's fields: fixed.** Cause: the card's panel root (`ds/dropdown.luau`, the `list_when` branch) had `role = "listbox"`, and zgx makes every listbox one Tab stop (zgx `crates/zgx/src/compose.rs:7235`, a ListBox is a vertical focus group; `input.rs` `next_focus` takes a group as one stop), so Tab came back to Name. With `tab_inside` the root is now a plain `group`; no zgx fork change. Test: `Tab walks the edit page's fields and keeps the card…` (was `Tab on the edit page keeps the card…`): Name → Agent → Model, Shift-Tab twice back to Name, the card open throughout. Falsified (role back to listbox: fails at the Agent chooser's focus). Linux Dev with real popups: Name → `#profile-edit-harness` → `#profile-edit-model`, Shift-Tab twice → Name. Screen-reader naming goes on the Mac list (U19-M11).
+2. **Keys left on the Model chip after applying from the Profiles tab: not reproduced, pinned, left on the Mac list.** Tried in the fixture (a row clicked 1, 2, 4 and 8 frames after the tab press) and in the Linux Dev with real popups (click, three quick repeats, Down then Enter, Escape): the draft had the keys every time. A likely mechanism, from zgx's code: the card's focus scope opens over the model picker's closing one and, as that one is removed, inherits its return target, the Model chip (`input.rs` `remove_focus_scope`, the `next.previous = scope.previous` repair); the composer's deferred refocus normally lands after it. Without a failing case I changed nothing; `applying a profile on a chat with none…` now asserts the draft has the keys after the tab path, so a regression there shows. U19-M14 has the Mac steps.
+3. **Settings says "Loading…" for good on a host without the actions: fixed.** `composer_profiles` now calls `profiles.load` bare inside `M.load`'s `pcall` and, when the host has no such action, sets `profiles_absent`; Settings then says "This version of Zeron can't keep agent profiles." (`settings.agent_profiles.unavailable_host`, en and zh-Hans) and hides New profile. The card still reads as no profiles. Test: `on a host without profiles the page says so, never Loading for good` (shell fixture command `profiles_old_host`: `profiles.load` raises as a missing action does). Falsified (absent never set: fails at `#agent-profiles-absent`).
+4. **The switch divider after Yes: it shows; what hid it was the engine folding a switch.** Linux Dev, a mock chat with an answered turn: Reviewer from the chip → "Switch provider?" → 1 → the transcript's seam "Switched from mock-fable-5 to sonnet-5" (U18's `[mark] From → [mark] To` row). A switch made on top of a switch nobody has sent to yet folds into the first, and one that comes back to where it started leaves no seam at all (crates/engine/src/provider_switch.rs:40-66, `unanswered_switch_note` and `fold_switch_note`): the same engine gpui runs. Seen live too: Reviewer (Mock → Claude Code), then Fable 5 back on Mock without a send between, and the seam went. The first run's first apply also sent no note at all: that was review finding 1 below. Incidental, not this unit: the seam names model ids ("mock-fable-5"), not their labels (src/chat.rs `handoff_switch`, U18's seam).
+
+### Review findings
+
+| # | Finding | Fate |
+|---|---|---|
+| 1 | HIGH: on a chat with no model, another agent's profile landed with no dialog and no divider | **Fixed.** The profile's switch reads the chat's agent as `"<agent>/"` when its model is nil, so `model_switch.take` asks, as gpui's `apply_profile` does (pickers/profiles.rs:228-266); `model_switch.ask_for` names an agent-only `from` by the agent. Files: `screens/chat/composer_profiles.luau`, `screens/chat/model_switch.luau`. Test `on a chat with no model, another agent's profile asks first too, and Yes lands with its divider` (dialog shown, nothing applied before Yes, `apply_profile:s3:planner|note` after). Falsified. |
+| 2 | MEDIUM: the profile half wore the profile's agent mark, not the chat's | **Fixed.** The binding's `agent()` (the chat's or the draft's agent from the catalog) gives the half its mark, as gpui's chip icon (`pickers.rs:5897`, `row_icon(effective_harness)`); the profile's mark only until the catalog lists that agent. Files: `ds/composer.luau`, `screens/chat/composer_profiles.luau`. Test `the profile half wears the mark of the agent the chat runs on, not the profile's` (Planner on a chat moved to Codex: Codex's mark). Falsified. |
+| 3 | MEDIUM: Mode offered every mode to an agent whose catalog lists none | **Fixed.** `profile_look.modes` (gpui's `offered_access_modes`, pickers.rs:327-333): an agent not listed, all three; listed with none, Full access alone. Used by the card's chooser and Settings' select. Files: `ds/profile_look.luau`, `ds/profile_picker.luau`, `screens/settings/agent_profiles.luau`; fixture command `catalog_full_only`. Test `the edit page offers Full access alone to an agent whose catalog names no mode`. Falsified. |
+| 4 | MEDIUM: Tab | Open finding 1 above. |
+| 5 | MEDIUM: Settings "Loading…" on an older host | Open finding 3 above. |
+| 6 | LOW: tests that could not fail | **Fixed.** The reorder test counts reorders (exactly one) instead of a `never` with a trailing comma; `applying a profile on a chat with none…` now checks the Profiles tab's dot (`#model-tab-profiles-dot`, id added) with a profile and without. The dot check falsified (the dot's `ui.show` forced false). The reorder count could not be made to fail: with the button's guard gone, `M.move`'s own guard (or the stub's concat on a hole) still stops a second call. |
+| 7 | LOW: a new chat's profile with a model keeps the old effort | Left: zgx's composer refits efforts to the model's ladder; the remembered level gpui would pick is lost, nothing runs wrong. |
+| 8 | LOW: a failed reload hides a ready list in Settings | Left (gpui keeps the list with an error strip, settings/agent_profiles.rs:172-178). |
+| 9 | LOW: an unsent side chat's chip says no profile while it is made with its parent's config | Left, unverified against gpui's unsaved side chat. |
+
+No finding was answered with "gpui disagrees".
+
+### Linux mock Dev (Xvfb, software rendering, debug build)
+
+Seed `u19-wip/catalog-profiles.json`, fresh data dir `/tmp/cloud/dev19r`, a mock chat with two answered turns (no real model, no credentials). Checked live: Tab on the edit page (above), the divider (above), the Profiles tab's focus (above), the chip at rest with a profile 10 s: **0 frames** (Linux). The Dev was quit; app and engine stopped.
+
+### Suites (`/tmp/cloud/full.sh u19fix`, after the last edit)
+
+- **UI `zgx test ui`: 1171 passed, 12 failed** (this unit's after-review tests among them: 1183 in all, 4 new). Eleven reds are on the baseline list; the five `appearance_frame` baseline reds passed this run, Linux-flaky as before.
+  - One red not on the baseline: `an inner group with a session in a state, or the session open, shows past the first five` (sidebar_tree): "mount: shell_fixture.luau: script exceeded its time budget" under the full run's load. Rerun alone twice: passed both times. Nothing of this pass touches the sidebar; the time budget is the same flake as the `app_rail` ones in this report's first run.
+- **Host `cargo test --no-fail-fast --tests`: 593 passed, 12 failed, no new red.** The 12 are the baseline list. `zeron_v2_is_in_step_with_the_default` now passes (U19's `.base.json` came with aca9ed1), and no v2 copy changed after review.
+
+### Files changed after review
+
+- UI: `ds/composer.luau`, `ds/dropdown.luau` (the panel's role with `tab_inside`), `ds/model_picker.luau` (the dot's id), `ds/profile_look.luau` (`modes`), `ds/profile_picker.luau`, `screens/chat/composer_profiles.luau`, `screens/chat/model_switch.luau`, `screens/settings/agent_profiles.luau`.
+- Locales: `ui/locales/en.json`, `ui/locales/zh-Hans.json` (`settings.agent_profiles.unavailable_host`; a `settings.*` key, so `ds/locale_en.luau` is unchanged).
+- Fixtures and tests: `ui/profiles_stub.luau` (`profiles_old_host`, `catalog_full_only`), `ui/tests/profiles.test.luau` (3 new, 2 extended), `ui/tests/settings_agent_profiles.test.luau` (1 new, 1 tightened).
+- No host (`apps/zgx/src`) change, no `crates/**`, no zgx fork change.
+- **v2 copies: none changed after review** (none of the files above has a copy in `ui/templates/zeron-v2/`). The two from U19 (`screens/chat/composer.luau`, `screens/chat/lane_tab.luau`) still wait for the Lead's bless.
+- `.maestro/topic/zgx-port/u19-review.md` (new), two evidence cells in `SURFACE-CHECKLIST.md` (split chip's icon, Mode's choices).
+- Folder left: `/tmp/cloud/dev19r` (the Dev's data dir, quit).
