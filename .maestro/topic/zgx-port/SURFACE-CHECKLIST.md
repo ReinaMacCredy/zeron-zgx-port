@@ -3458,7 +3458,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Color scheme cards with live miniature preview (System, Light, Dark) | crates/ui/src/settings/appearance.rs:4471,2497 | PARTIAL | apps/zgx/ui/screens/settings/appearance.luau:287 `ds.Segmented { value = appearance.scheme`; works, no preview cards | template? | A |
+| Color scheme cards with live miniature preview (System, Light, Dark) | crates/ui/src/settings/appearance.rs:4471,2497 | PARTIAL (Mac proof U27-M9) | U27b: ds/appearance_picker.luau `Schemes` (setup's own cards, each a small window in the theme its scheme wears now, `palettes.scheme.*`) stacked under Appearance's Mode; ui/tests/themes_in_place.test.luau "three cards"; look U27-M9 | template? | A |
 | Light theme select | crates/ui/src/settings/appearance.rs:4505,3052 | HAVE | apps/zgx/ui/screens/settings/appearance.luau:221 `themes.use_for(kind, id)`, zgx's own theme store, not gpui's | - | A |
 | Dark theme select | crates/ui/src/settings/appearance.rs:4508,3052 | HAVE | same row, apps/zgx/ui/screens/settings/appearance.luau:255 `theme_row("dark")`; hidden when the scheme is Light | - | A |
 | Accent color swatches | crates/ui/src/settings/appearance.rs:4525-4590 | HAVE | apps/zgx/ui/screens/settings/appearance.luau:305 `ds.AppearancePicker.Accents { value = ds.look.accent }`, persisted in apps/zgx/ui/ds/look.luau:39 | - | A |
@@ -3507,12 +3507,12 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | Pause animations in background | crates/ui/src/settings/appearance.rs:4995 | HAVE | U27: apps/zgx/ui/ds/motion.luau `pause_in_background` (persist `motion_pause_background`) makes `reduced()` true while `ui.window.active` is false; row in Appearance's Motion; ui/tests/settings_motion.test.luau; carried; feel U27-M6 | core? | A |
 | Smooth scrolling | crates/ui/src/settings/appearance.rs:5036 | MISSING | U27 left: zgx's `ui.scroll` has no wheel smoothing to switch (types/zgx.d.luau: none); needs a zgx core option on the scroll container (ReinaMacCredy/zgx `crates/zgx-script`); a switch alone would change nothing | core? | A |
 | Theme library: Add theme and Imported list | crates/ui/src/settings/appearance.rs:4400-4423 | HAVE | apps/zgx/ui/screens/themes/page.luau:433 `themes.page.import`, apps/zgx/ui/screens/themes/state.luau:49 `ui.call("themes.import", path)`; a page of its own, not a row group | - | A |
-| Theme library: Linked list, Link to source, Reload | crates/ui/src/settings/appearance.rs:3266,4287,4442 | MISSING | searched `Link`, `Reload`, `linked` in screens/themes: no live link, imports only | core? | A |
-| Library entry: Reveal, Review, Duplicate as editable, Unlink | crates/ui/src/settings/appearance.rs:4303-4351 | MISSING | apps/zgx/ui/screens/themes/page.luau offers use, rename, remove, show template only (:197-240) | core? | A |
+| Theme library: Linked list, Link to source, Reload | crates/ui/src/settings/appearance.rs:3266,4287,4442 | HAVE | U27b: Add a theme's Link to source (host `themes.add` link, zeron_theme InstallMode::Link); a linked one under Yours says "Linked file · path" (gpui's separate Linked heading: a byline here); Reload in its ⋯ menu (`themes.reload`); Rust `themes::tests::a_linked_theme_reloads_…`, Luau themes_in_place "a linked theme reloads…" | core? | A |
+| Library entry: Reveal, Review, Duplicate as editable, Unlink | crates/ui/src/settings/appearance.rs:4303-4351 | HAVE | U27b: ⋯ menu Reload, Reveal (`themes.reveal`, src/files.rs reveal_in_finder; the file manager itself U27-M10), Review mapping, Duplicate as editable (`custom-themes/<id>.zeron-theme.json`, origin editable), Unlink; Rust `a_duplicate_is_an_editable_file_…`; Luau themes_in_place | core? | A |
 | Library entry: Remove | crates/ui/src/settings/appearance.rs:4369 | HAVE | apps/zgx/ui/screens/themes/page.luau:240 `themes.page.remove`, apps/zgx/ui/screens/themes/state.luau:204 `function M.remove` | - | A |
-| Last known good warning on a broken linked theme | crates/ui/src/settings/appearance.rs:4256, 5071 | PARTIAL | apps/zgx/ui/screens/themes/page.luau:56 `needs_fixing`; no last known good because no link | core? | A |
-| Add a theme dialog: Source, Browse, Detected themes, Details, Analyze, Import selected | crates/ui/src/settings/appearance.rs:3113-3580 | PARTIAL | apps/zgx/ui/screens/themes/page.luau:132 file chooser and :454 drop; no variant picking, no detail view | core? | A |
-| Theme mapping review dialog and report panel | crates/ui/src/settings/appearance.rs:2722,4176 | MISSING | searched `mapping`, `Validation`, `Fallback` in screens/themes: empty | core? | A |
+| Last known good warning on a broken linked theme | crates/ui/src/settings/appearance.rs:4256, 5071 | HAVE | U27b: a failed Reload keeps the family (zeron_theme `reload`), saved with its warning; the row says "Using last known good · <why>"; Rust and Luau tests (falsified) | core? | A |
+| Add a theme dialog: Source, Browse, Detected themes, Details, Analyze, Import selected | crates/ui/src/settings/appearance.rs:3113-3580 | HAVE | U27b: screens/themes/page.luau Add a theme: Source + Browse…, Import a copy / Link to source, Analyze theme (`themes.analyze`), Detected themes with a checkbox each and what didn't compile, Import selected (`themes.add` with the ids); gpui's per-variant Details are the Review dialog; a dropped file still imports a copy at once (zgx's drop, a second way kept); look U27-M10 | core? | A |
+| Theme mapping review dialog and report panel | crates/ui/src/settings/appearance.rs:2722,4176 | HAVE | U27b: Review mapping dialog (`themes.review`: each variant's mappings role ← key value, fell back, dropped, adjusted, warnings, checks from zeron_theme ImportReport); Rust and Luau tests; look U27-M10 | core? | A |
 | Render math switch | crates/ui/src/settings/appearance.rs:502 | HAVE | apps/zgx/ui/screens/settings/appearance.luau:391 `ds.Switch { value = math_.render` (apps/zgx/ui/ds/math.luau) | - | - |
 | Math font select | crates/ui/src/settings/appearance.rs:457,539 | HAVE | apps/zgx/ui/screens/settings/appearance.luau:396 `value = math_.face`, disabled while math is off | - | - |
 | Math size select | crates/ui/src/settings/appearance.rs:476,553 | HAVE | apps/zgx/ui/screens/settings/appearance.luau:415 `value = math_.size` | - | - |
@@ -3586,7 +3586,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | List of bindings in named groups | crates/ui/src/settings/shortcuts.rs:868 GROUP_ORDER, 1625 | PARTIAL | apps/zgx/ui/screens/settings/shortcuts.luau:69 `ORDER` Sessions, Panels, Go, App against gpui Appearance, Files, Browser, Panels, Sessions, Projects, Jump | template? | - |
 | Click a binding, press keys, Escape cancels | crates/ui/src/settings/shortcuts.rs:664,721 | HAVE | apps/zgx/ui/screens/settings/shortcuts.luau:193 `Shortcut.Recorder {`, :208 on_change | - | - |
 | Conflict refused, "Shortcuts must be unique" | crates/ui/src/settings/shortcuts.rs:1647 | HAVE | apps/zgx/ui/screens/settings/shortcuts.luau:209 `local owner = s.owner(combo, id)` then `settings.shortcuts.taken`, names whose it is; apps/zgx/ui/screens/shell/keys.luau:124 `ui.shortcut_owner` | - | - |
-| Key rule hint, "Use Control, Option or Command" | crates/ui/src/settings/shortcuts.rs:805 | MISSING | searched `modifier`, `hint` in apps/zgx/ui/ds/shortcut_recorder.luau: only `press` and `press_waiting` words | template? | - |
+| Key rule hint, "Use Control, Option or Command" | crates/ui/src/settings/shortcuts.rs:805 | HAVE | U27b: gpui's rule is the Appshot hotkey's: its recorder (screens/settings/appshots.luau) says it in place of "Press a shortcut…" when a key with no modifier is pressed; ui/tests/appshots.test.luau | template? | - |
 | Reset on a rebound row | crates/ui/src/settings/shortcuts.rs:735-744 | HAVE | apps/zgx/ui/screens/settings/shortcuts.luau:180 `ui.t("settings.shortcuts.reset")`, :188 `s.reset(id)`, shown while `s.customized(id)` | - | - |
 | Restore defaults | crates/ui/src/settings/shortcuts.rs:266 | HAVE | apps/zgx/ui/screens/settings/shortcuts.luau:234 `ui.t("settings.shortcuts.restore")`, `s.reset_all()` | - | - |
 | Bindings: Random wallpaper | crates/ui/src/settings.rs ShortcutId::RandomWallpaper | HAVE | Stale row: apps/zgx/ui/screens/shell/keys.luau `shell.random_wallpaper` cmd+u (U10), listed in Shortcuts | core? | A |
@@ -3597,8 +3597,8 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | Bindings: Save file | crates/ui/src/settings.rs ShortcutId::SaveFile | PARTIAL | apps/zgx/ui/ds/file_viewer.luau:1146 `local function save()`, :1437 Save button, used by apps/zgx/ui/screens/files/init.luau:385; not in apps/zgx/ui/screens/shell/keys.luau LIST, so not rebindable in Settings | core? | - |
 | Bindings: Jump to session 1 to N | crates/ui/src/settings.rs ShortcutId::JumpSession | HAVE | apps/zgx/ui/screens/shell/keys.luau:54 `id = shell.session_{i}, key = cmd+{i}` built into LIST | - | - |
 | Bindings: New session, New project, Archive session, Open model picker, Toggle sidebar, right sidebar, files, terminal, Next and Previous session | crates/ui/src/settings.rs ShortcutId | HAVE | apps/zgx/ui/screens/shell/keys.luau:34-50 titles New chat, New project, Archive session, Choose model, Toggle sidebar, panel, files, terminal, Next and Previous session | - | - |
-| Note under Next and Previous, "Navigate within the focused pane" | crates/ui/src/settings/shortcuts.rs:442 | MISSING | searched `focused pane` in apps/zgx/ui/screens/settings/shortcuts.luau: empty | template? | - |
-| Notice text for bindings owned by Appshots or Voice | crates/ui/src/settings/shortcuts.rs:821 | MISSING | same file: no such notice | template? | - |
+| Note under Next and Previous, "Navigate within the focused pane" | crates/ui/src/settings/shortcuts.rs:442 | HAVE | U27b: the two rows' line; ui/tests/settings_in_place.test.luau "Shortcuts lists" | template? | - |
+| Notice text for bindings owned by Appshots or Voice | crates/ui/src/settings/shortcuts.rs:821 | HAVE | U27b: taking Appshots' hotkey for a shell shortcut is refused, "… is already assigned to Capture Appshot in Settings → Appshots."; test. Voice is U28's | template? | - |
 
 ### Appshots
 
@@ -3632,7 +3632,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | Row badge No account or account count | crates/ui/src/settings/harnesses.rs:1550 | PARTIAL | apps/zgx/ui/ds/provider_card.luau accounts listed on the card; no compact count badge in apps/zgx/ui/screens/settings/providers.luau | template? | O |
 | Update, Retry update, Cancel on a row | crates/ui/src/settings/harnesses.rs:1586-1596 | PARTIAL | apps/zgx/ui/screens/settings/providers.luau:307 `host.call("agents.update", id)`; toast on failure; no Retry or Cancel labelled | core? | O |
 | Install, Installing, Cancel install, install hint | crates/ui/src/settings/harnesses.rs:83-114,1709,1722 | HAVE | apps/zgx/ui/screens/settings/providers.luau:424 `ds.ProviderCard.InstallRow(... agents.install(a.id)`; host has `agents.cancel_install` | - | O |
-| Auto-resume after usage limits | crates/ui/src/settings/harnesses.rs:1259 | MISSING | searched `auto_resume`, `Auto-resume`: empty | core? | B |
+| Auto-resume after usage limits | crates/ui/src/settings/harnesses.rs:1259 | PARTIAL (Mac proof U27-M12) | U27b: Providers row, host `settings.auto_resume` (the first LimitResumes off WatchLimitResumes, then let go) and SetAutoResumeLimits in ENGINE_METHODS (Rust allowlist test); this computer's only (hidden for another device); ui/tests/settings_in_place.test.luau "Auto-resume"; the live engine read not run here | core? | B |
 | fx hint "Configure your model provider with fx login" | crates/ui/src/settings/harnesses.rs:1503 | MISSING | searched `fx login`: empty | template? | O |
 | Instances on a row: Uses default login, Sign in, Edit, Delete with confirm | crates/ui/src/settings/harnesses.rs:583-713 | MISSING | searched `ProviderInstance`, `provider_instance` in ui and src: empty | core? | O |
 | Provider instances error strip with Retry | crates/ui/src/settings/harnesses.rs:1839,1872 | MISSING | same search: empty | core? | O |
@@ -3711,19 +3711,19 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Roles table header: Role, Harness, Model, Reasoning, Quota | crates/ui/src/settings/routing.rs:498-511 | MISSING | searched `GetRoutingSettings`, `routing_settings` in ui and src: empty | core? | - |
-| Role row: harness select with Off, Same as parent | crates/ui/src/settings/routing.rs:710-711 | MISSING | same search: empty | core? | - |
-| Role row: model select | crates/ui/src/settings/routing.rs:758 | MISSING | same search: empty | core? | - |
-| Role row: reasoning select | crates/ui/src/settings/routing.rs:825-831 | MISSING | same search: empty | core? | - |
-| Role row: quota cell, no data note | crates/ui/src/settings/routing.rs:528,561 | MISSING | same search: empty | core? | B |
-| Off row: agent picks harness and model, Parent's model | crates/ui/src/settings/routing.rs:606-615 | MISSING | same search: empty | core? | - |
-| When out of quota select, Recommended badge | crates/ui/src/settings/routing.rs:876-927 | MISSING | same search: empty | core? | - |
-| Fallback list, Add, Remove | crates/ui/src/settings/routing.rs:937,1002,1068 | MISSING | same search: empty | core? | - |
-| Mid-run limit | crates/ui/src/settings/routing.rs:946 | MISSING | same search: empty | core? | - |
-| Claude Code native sub-agents policy | crates/ui/src/settings/routing.rs:1124-1172 | PARTIAL | apps/zgx/ui/screens/settings/providers.luau:639 only an on or off per agent, not this policy | core? | - |
-| What agents are told preview | crates/ui/src/settings/routing.rs:1182-1189 | MISSING | same search: empty | core? | - |
-| Delegation depth stepper | crates/ui/src/settings/mission_delegation.rs:146,167 | MISSING | searched `GetDelegationSettings`, `Delegation`: only a chat.rs and sessions.rs reading of delegated chats | core? | - |
-| Delegated tasks per chat stepper | crates/ui/src/settings/mission_delegation.rs:155,174 | MISSING | same search | core? | - |
+| Roles table header: Role, Harness, Model, Reasoning, Quota | crates/ui/src/settings/routing.rs:498-511 | PARTIAL (Mac proof U27-M11) | U27b: screens/settings/routing.luau, Get/SetRoutingSettings in ENGINE_METHODS (Rust test); each role a row with its picks under its name (Settings' measure), no table header; ui/tests/settings_routing.test.luau | core? | - |
+| Role row: harness select with Off, Same as parent | crates/ui/src/settings/routing.rs:710-711 | HAVE | U27b: Harness for <role>: Off (agent decides), Same as parent, each offered agent (host `routing.harnesses`, ACP left out as gpui); test | core? | - |
+| Role row: model select | crates/ui/src/settings/routing.rs:758 | HAVE | U27b: Model for <role>: Default and the agent's models (`review.models`); test | core? | - |
+| Role row: reasoning select | crates/ui/src/settings/routing.rs:825-831 | HAVE | U27b: Reasoning for <role>: Default and the model's levels, else the agent's; shown only where there are levels; test | core? | - |
+| Role row: quota cell, no data note | crates/ui/src/settings/routing.rs:528,561 | PARTIAL | U27b: bar and "Codex 42% · resets …" or "<agent>: no quota data" from PreviewRoutes (host `settings.routing_preview`, Rust test); gpui also falls back to the Usage page's local account snapshot, which zgx's page doesn't read | core? | B |
+| Off row: agent picks harness and model, Parent's model | crates/ui/src/settings/routing.rs:606-615 | HAVE | U27b: "Agent picks harness and model for this role", "Parent's model · Parent's reasoning"; test | core? | - |
+| When out of quota select, Recommended badge | crates/ui/src/settings/routing.rs:876-927 | HAVE | U27b: select with each policy's detail, Native's label "(Recommended)" as gpui's trigger says it; test | core? | - |
+| Fallback list, Add, Remove | crates/ui/src/settings/routing.rs:937,1002,1068 | HAVE | U27b: numbered list, Remove each, Add fallback with the agents' models not listed; test | core? | - |
+| Mid-run limit | crates/ui/src/settings/routing.rs:946 | HAVE | U27b: Segmented Ask, 10 s, 30 s; test | core? | - |
+| Claude Code native sub-agents policy | crates/ui/src/settings/routing.rs:1124-1172 | HAVE | U27b: Routing's Native sub-agents select (RoutingSettings.native); Providers' per-agent switch is another engine setting (SetNativeSubagents), kept; test | core? | - |
+| What agents are told preview | crates/ui/src/settings/routing.rs:1182-1189 | HAVE | U27b: PreviewRoutes' guidance in mono, "Nothing yet" while nothing is routed; test | core? | - |
+| Delegation depth stepper | crates/ui/src/settings/mission_delegation.rs:146,167 | HAVE | U27b: NumberStepper 1 to 5, Get/SetDelegationSettings in ENGINE_METHODS; test | core? | - |
+| Delegated tasks per chat stepper | crates/ui/src/settings/mission_delegation.rs:155,174 | HAVE | U27b: NumberStepper 1 to 32; test | core? | - |
 
 ### Code review
 
@@ -3738,12 +3738,12 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Commit message presets: Default, Conventional, Match repo style | crates/ui/src/settings/source_control.rs:21-32 | MISSING | searched `commit_instruction`, `Write with AI`, `commit_model` in ui/screens, src, plugins-builtin: empty | core? | C |
-| Instruction text | crates/ui/src/settings/source_control.rs:288 | MISSING | same search: empty | core? | C |
-| Default model, Reset | crates/ui/src/settings/source_control.rs:270,298 | MISSING | same search: empty | core? | C |
-| PR chat history: Keep per PR, Fresh every time | crates/ui/src/settings/source_control.rs:311-358 | MISSING | no PR chat setting in screens/settings or plugins-builtin/github by `Keep per`, `history` | core? | C |
-| New chat when idle | crates/ui/src/settings/source_control.rs:368 | MISSING | same search: empty | core? | C |
-| While an agent is running: Safe actions only, Read-only, Allow everything | crates/ui/src/settings/source_control.rs:40-53,380 | MISSING | searched `Safe actions`, `Read-only` in plugins-builtin/git and screens/settings: empty | core? | C |
+| Commit message presets: Default, Conventional, Match repo style | crates/ui/src/settings/source_control.rs:21-32 | MISSING | U27b left: nothing in zgx acts on it (no Write with AI in plugins-builtin/git); a setting nobody reads would be a dead door; PR/Git plugins part | core? | C |
+| Instruction text | crates/ui/src/settings/source_control.rs:288 | MISSING | U27b left: as the presets | core? | C |
+| Default model, Reset | crates/ui/src/settings/source_control.rs:270,298 | MISSING | U27b left: as the presets | core? | C |
+| PR chat history: Keep per PR, Fresh every time | crates/ui/src/settings/source_control.rs:311-358 | MISSING | U27b left: the PR chat is the PR plugin's (PR/Git part) | core? | C |
+| New chat when idle | crates/ui/src/settings/source_control.rs:368 | MISSING | U27b left: as PR chat history | core? | C |
+| While an agent is running: Safe actions only, Read-only, Allow everything | crates/ui/src/settings/source_control.rs:40-53,380 | MISSING | U27b left: the git plugin's actions would read it (PR/Git part) | core? | C |
 
 ### Compaction
 
@@ -3832,24 +3832,24 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 |---|---|---|---|---|---|
 | Version row with status | crates/ui/src/shell/settings_updates.rs:607,632-718 | HAVE | apps/zgx/ui/screens/settings/about.luau:34 `version`, :131 `host.call("about.check"` | - | O |
 | Check for Updates, Download, Retry, Restart to update, Open download page | crates/ui/src/shell/settings_updates.rs:251-278,686 | HAVE | apps/zgx/ui/screens/settings/about.luau:143 `host.call("about.apply"`, comment :7 Restart to update | - | O |
-| Automatic updates switch, ZERON_AUTO_UPDATE note | crates/ui/src/shell/settings_updates.rs:174-193 | MISSING | searched `automatic`, `auto_update` in apps/zgx/ui/screens/settings/about.luau: empty; beta channel at :367 is a different choice | core? | O |
-| Update everything header button | crates/ui/src/shell/settings_updates.rs:49-63 | MISSING | searched `Update all`, `update_all` in screens/settings: empty | core? | O |
-| Agent CLIs list, Update all | crates/ui/src/shell/settings_updates.rs:304-346 | MISSING | per card only, apps/zgx/ui/screens/settings/providers.luau:307; no list | core? | O |
+| Automatic updates switch, ZERON_AUTO_UPDATE note | crates/ui/src/shell/settings_updates.rs:174-193 | MISSING | U27b left: src/about.rs keeps `automatic: false` on purpose (the fork's feed carries the gpui app); a switch would be inert or install the wrong app; Reina's call, U27-M14 | core? | O |
+| Update everything header button | crates/ui/src/shell/settings_updates.rs:49-63 | MISSING | U27b left: agent CLI updates stay on Providers' cards (one door); app updates' flow is a later part | core? | O |
+| Agent CLIs list, Update all | crates/ui/src/shell/settings_updates.rs:304-346 | MISSING | U27b left: as Update everything (UpdateHarnesses not opened) | core? | O |
 | Agent row Update policy | crates/ui/src/shell/settings_updates.rs:369 | HAVE | apps/zgx/ui/screens/settings/providers.luau:678 `host.call("agents.set_update_policy"` notify, auto, off, same three (harnesses.rs:61-72) | - | O |
 | Agent update errors | crates/ui/src/shell/settings_updates.rs:474,508 | PARTIAL | apps/zgx/ui/screens/settings/providers.luau:308 toast on Update failure; policy failure toast at :679 | template? | O |
-| Devices list: Updated above, Update on that device, Up to date, Version unknown, No paired devices | crates/ui/src/shell/settings_updates.rs:535-561 | MISSING | searched in apps/zgx/ui/screens/settings/about.luau and apps/zgx/ui/screens/settings/devices.luau: no version per device | core? | O |
-| Updates are off in this build | crates/ui/src/shell/settings_updates.rs:111 | PARTIAL | apps/zgx/ui/screens/settings/about.luau:301 `app.not_packaged` says it cannot self update, different wording | template? | O |
+| Devices list: Updated above, Update on that device, Up to date, Version unknown, No paired devices | crates/ui/src/shell/settings_updates.rs:535-561 | MISSING | U27b left: no version per device in zgx's devices (devices.luau); a real update check, Mac list U27-M14 | core? | O |
+| Updates are off in this build | crates/ui/src/shell/settings_updates.rs:111 | PARTIAL | U27b left: zgx's dev build still updates its engine (about.luau `app.not_packaged`), so gpui's "off" would be wrong there | template? | O |
 
 ### Cloud
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Cloud row: turn on, Retry, Turning off, Sandbox state, needs sync note | crates/ui/src/settings/cloud.rs:590-591,742-810 | PARTIAL | apps/zgx/ui/screens/settings/cloud.luau:3 "there's no switch"; :490 Callout with retry on error; no turn off | core? | - |
+| Cloud row: turn on, Retry, Turning off, Sandbox state, needs sync note | crates/ui/src/settings/cloud.rs:590-591,742-810 | PARTIAL | U27b left: zgx's recorded design (cloud.luau: on for every account that has it, no switch); CloudEnable/CloudDelete go to the edge (turning off deletes every sandbox), so not in a mock-only cloud; U27-M13 | core? | - |
 | Usage with range select, bars, credits left, Out of credits | crates/ui/src/settings/cloud.rs:1183,1246,1297 | HAVE | apps/zgx/ui/screens/settings/cloud.luau:34-38 ranges, :154 `cloud.usage(from, to)`, :219 `usage.out` | - | B |
 | GitHub row: Connect, Reconnect, Disconnect, Try again, Cancel, needs reconnect | crates/ui/src/settings/cloud.rs:876-956 | HAVE | apps/zgx/ui/screens/settings/cloud.luau:325 `ds.GitHubBlock {` on account/github; same device flow | - | - |
 | GitHub code: copy, Open GitHub, approval wait | crates/ui/src/settings/cloud.rs:1133-1165 | HAVE | apps/zgx/ui/screens/settings/cloud.luau:308 `ui.clipboard.write(code)`, GitHubBlock `code` | - | - |
 | Repositories: count line, Choose on GitHub, refresh, Private badge | crates/ui/src/settings/cloud.rs:1008-1088 | HAVE | apps/zgx/ui/screens/settings/cloud.luau:386-431 `repos.title`, `repos.choose`, `repos.refresh`, `repos.private` | - | - |
-| Presence words: Online, Available, Asleep, Starting, Offline | crates/ui/src/cloud.rs:87-91 | PARTIAL | apps/zgx/ui/screens/settings/devices.luau:37 `M.describe` online or offline for computers only; searched `asleep` in screens, account, ds: empty | core? | - |
+| Presence words: Online, Available, Asleep, Starting, Offline | crates/ui/src/cloud.rs:87-91 | PARTIAL | U27b left: Cloud's words are its sandboxes' (CloudSessions), not a Settings row zgx draws; devices say online or offline (devices.luau); for the cloud chat surfaces | core? | - |
 
 ### Billing
 
@@ -3861,7 +3861,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | Manage subscription | crates/ui/src/settings/billing.rs:619-621 | HAVE | apps/zgx/ui/screens/settings/billing.luau:452 `plan.manage` | - | - |
 | Extra credits packs stepper, Buy | crates/ui/src/settings/billing.rs:656-756 | HAVE | apps/zgx/ui/screens/settings/billing.luau:490-505 `extra.packs`, `extra.buy` | - | - |
 | Change notices: Added N, You're on, won't renew | crates/ui/src/settings/billing.rs:269-284 | HAVE | apps/zgx/ui/screens/settings/billing.luau:78-87 `changed.plan`, `ended`, `will_renew`, `added` | - | - |
-| Finish in your browser notice, Dismiss | crates/ui/src/settings/billing.rs:787-794 | PARTIAL | apps/zgx/ui/screens/settings/billing.luau:125 `settings_billing_pending` follows the Stripe page and :78-87 reports the change; no notice or Dismiss found at :150-170 | template? | - |
+| Finish in your browser notice, Dismiss | crates/ui/src/settings/billing.rs:787-794 | HAVE | Stale row: apps/zgx/ui/screens/settings/billing.luau `settings.billing.pending` Callout with Dismiss; ui/tests/cloud_billing.test.luau ("Finish in your browser") | template? | - |
 | Billing isn't set up, load error | crates/ui/src/settings/billing.rs:869,884 | HAVE | apps/zgx/ui/screens/settings/billing.luau:536 `load_failed`, :547 `unavailable.title` | - | - |
 
 ### Archived
@@ -3872,22 +3872,22 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | Unarchive | crates/ui/src/settings/archived.rs:414-416 | HAVE | apps/zgx/ui/screens/settings/archived.luau:207 `settings.archived.restore` hover button and menu at :225 | - | - |
 | Delete all with confirm | crates/ui/src/settings/archived.rs:192-215,528 | HAVE | apps/zgx/ui/screens/settings/archived.luau:289 `delete_all`, :279 body; deletes only those confirmed | - | - |
 | Partial failure message | crates/ui/src/settings/archived.rs:607-608 | HAVE | apps/zgx/ui/screens/settings/archived.luau:313 `settings.archived.couldnt_delete", { n = failed }` | - | - |
-| Pages: Previous, Next | crates/ui/src/settings/archived.rs:475-509 | PARTIAL | apps/zgx/ui/screens/settings/archived.luau:447 `settings.archived.show_more` Show more instead; same job | template? | - |
+| Pages: Previous, Next | crates/ui/src/settings/archived.rs:475-509 | PARTIAL | U27b left: Show more does the job (one door); Previous/Next would be a second way to page | template? | - |
 | Empty state, Nothing archived | crates/ui/src/settings/archived.rs:443-451 | HAVE | apps/zgx/ui/screens/settings/archived.luau:393 `empty_title`, :394 `empty_body` | - | - |
 
 ### Playbooks
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| New playbook | crates/ui/src/shell/playbooks.rs:115-124 | MISSING | searched `playbook` case insensitive in ui/screens, ui/account, src, plugins-builtin: empty | plugin? | - |
-| Intro line, Reveal folder | crates/ui/src/shell/playbooks.rs:152-155 | MISSING | same search: empty | plugin? | - |
-| Playbook row: Start, Edit, Delete with confirm | crates/ui/src/shell/playbooks.rs:233-269 | MISSING | same search: empty | plugin? | - |
+| New playbook | crates/ui/src/shell/playbooks.rs:115-124 | MISSING | U27b left: playbooks are zeron_engine's (`playbooks::list/create`, triage), a crate apps/zgx doesn't link (its build and disk), with no engine RPC to list them; starting one seeds the composer (pages part) | plugin? | - |
+| Intro line, Reveal folder | crates/ui/src/shell/playbooks.rs:152-155 | MISSING | U27b left: same as New playbook | plugin? | - |
+| Playbook row: Start, Edit, Delete with confirm | crates/ui/src/shell/playbooks.rs:233-269 | MISSING | U27b left: same as New playbook | plugin? | - |
 
 ### Account
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Sync row: Enable sync, Setting up, Finish sync setup | crates/ui/src/shell/settings_account.rs:55-77 | PARTIAL | apps/zgx/ui/screens/settings/profile.luau:649 `signed_out.sign_in` opens onboarding; no setting up or finish states; sync noted at :836 as a line | core? | - |
+| Sync row: Enable sync, Setting up, Finish sync setup | crates/ui/src/shell/settings_account.rs:55-77 | PARTIAL | U27b left: zgx's sign-in is the sync (onboarding), with no separate setting-up or restart stage to show; the signed-out Sign in row stands for Enable sync | core? | - |
 | Sign out, Removes credentials | crates/ui/src/shell/settings_account.rs:86-88 | HAVE | apps/zgx/ui/screens/settings/profile.luau:58 `local function sign_out()`, `auth.sign_out` | - | - |
 
 ### Coverage notes

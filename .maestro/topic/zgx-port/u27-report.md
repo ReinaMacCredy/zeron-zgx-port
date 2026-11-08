@@ -136,3 +136,89 @@ No. None of the files touched has a copy under `ui/templates/zeron-v2/`.
 | `pauseAnimationsInBackground` | `ds/motion.luau :: motion_pause_background` | bool |
 
 Not carried: the Appshot hotkey (gpui's is a modifier chord on macOS, zgx's a combination), engine-held settings (Predictions, Lab, Tools: the engine keeps them for either app).
+
+## Part 1b: Settings, the rest
+
+Suite tag `u27b`. Base HEAD `96624b4` (part 1 committed). Scope: the `## Settings` rows part 1 left, Usage A first, then B, then the rest the Lead named. Part 1's rows and defaults untouched; U19, U20, U25, U28 rows left alone; palette, PR/Git, pages, dialogs and the app-level update flow not started. Mock only, nothing signed in, no network; the seven variables unset for every run. No `crates/**` change (zeron_theme's library, which already had link, reload, unlink and duplicate, is used from `src/themes.rs`), no zgx core change, no rustfmt.
+
+### What was built
+
+| Section | Rows (usage) | What changed | Proven by | Layer |
+|---|---|---|---|---|
+| Appearance | Color scheme cards with live miniature (A) | `ds/appearance_picker.luau` exports `Schemes { value, accent }`: setup's own three cards (System, Light, Dark), each a small window drawn in the theme its scheme wears now (`palettes.scheme.*`, so a chosen theme shows in its card), the accent's ring on the chosen one. Appearance's Mode row shows them stacked under its name in place of the Segmented (one door: the Segmented is gone). | Luau themes_in_place "three cards" (falsified) | Luau |
+| Themes (theme library) | Linked list, Link to source, Reload; Reveal, Review, Duplicate as editable, Unlink; last known good; Add a theme dialog; mapping review (A) | Host `src/themes.rs`: `themes.analyze` (a source compiled to list its variants and what didn't compile), `themes.add { path, variants, link }` (zeron_theme InstallMode Link or Snapshot, only the variants picked), `themes.reload` (saved even on failure, so the warning and the last known good family stay), `themes.unlink`, `themes.duplicate` (an editable `custom-themes/<id>.zeron-theme.json`), `themes.reveal` (`src/files.rs` `reveal_in_finder`, now `pub(crate)`), `themes.review` (each variant's ImportReport: mappings, fallbacks, dropped, adjustments, warnings, checks); the published entries carry `origin` and `path`. Page `screens/themes/page.luau`: Import theme opens gpui's Add a theme (Source with Browse…, Import a copy or Link to source, Analyze theme, Detected themes with a checkbox each and what didn't compile, Import selected: one button that analyzes, then imports); a linked row's byline "Linked file · path" (or package, or "Editable file · path"); a broken linked one "Using last known good · why"; its ⋯ menu Reload, Reveal, Review mapping, Duplicate as editable, Unlink, then Rename, Remove; the Review mapping dialog. A row's key includes its origin, so an unlinked row is built anew with its menu. | Rust `themes::tests::a_linked_theme_reloads_keeps_its_last_known_good_and_unlinks`, `analyze_lists_a_package_s_variants_and_add_takes_those_chosen`, `a_duplicate_is_an_editable_file_and_review_says_each_mapping` (real files, real library); Luau themes_in_place "Import theme…", "Add a theme: a package's variants…", "a linked theme reloads…" (fixture stubs) | Rust, Luau |
+| Providers | Auto-resume after usage limits (B) | The engine says it only on WatchLimitResumes, so host `settings.auto_resume` (`src/settings.rs`) opens that stream, takes its first LimitResumes and lets go; `SetAutoResumeLimits` added to `ENGINE_METHODS` (returns LimitResumes, so the switch shows what the engine saved). Row on Providers after the cards, this computer's only (hidden while another device's agents show, as the stream is this engine's); an old host without the action: no row (`pcall`). Searchable. | Luau settings_in_place "Providers: Auto-resume…" (falsified); Rust allowlist test | Luau, Rust |
+| Routing | All 13 rows (`-`, quota cell B) | New `screens/settings/routing.luau` under Devices after Tools (zh-Hans name key in `screens/shell/settings.luau`). `ENGINE_METHODS` + Get/SetRoutingSettings, Get/SetDelegationSettings. Host `routing.harnesses` (`src/chat/review.rs`: the agents the pickers offer, ACP left out as gpui, each with its levels and short name) and `settings.routing_preview` (PreviewRoutes read with zeron_proto's own `fallback_line`, `multiplier_text`, `short_name`: each role's fallback line and multiplier, each agent's quota, the base model, the guidance). Page: page line as gpui's; Roles (each role a row: name, its fell-back badge and line or its meaning, then Harness (Off (agent decides), Same as parent, each agent), Model (Default, the agent's models), multiplier, Reasoning (Default, the model's levels else the agent's), and the quota bar with "Codex 42% · resets …" or "Claude: no quota data"); When out of quota (policy select with each detail, Native "(Recommended)"; Fallback list numbered with Remove and Add fallback; Mid-run Ask / 10 s / 30 s); Claude Code native sub-agents (policy select; What agents are told in mono); Delegation (depth 1 to 5, tasks per chat 1 to 32, steppers). Each change goes to the engine at once; what it saves stands; a refusal puts the last back with its words. | Luau `settings_routing.test.luau` (2, round trip falsified); Rust `settings::tests::routing_s_methods_are_allowed_and_its_preview_reads_as_gpui_s` (allowlist both ways, preview reading, falsified) | Luau, Rust |
+| Shortcuts | Key rule hint, focused pane note, Appshots notice (`-`) | gpui's rule is the Appshot hotkey's: Appshots' recorder says "Use Control, Option or Command with a letter, number, function key or navigation key." in place of "Press a shortcut…" when a key without a modifier is pressed. Next and Previous session say "Navigate within the focused pane." Taking Appshots' hotkey for a shell shortcut is refused: "… is already assigned to Capture Appshot in Settings → Appshots." (Voice is U28's.) | Luau appshots "records a new shortcut" (the refusal; the test's last line is a Linux baseline red, cmd reads as ctrl here), settings_in_place "Shortcuts lists…" | Luau |
+| Billing | Finish in your browser notice, Dismiss (`-`) | Stale row: already there (`billing.luau` `settings.billing.pending`, cloud_billing test). | read | - |
+
+Test windows: the scheme cards make Appearance about 100 px taller, so the two tests that reach its New chat section at 1800 tall now use 2000 (`settings_in_place` "a new chat's picture…", `plugin_settings` two Appearance tests). Routing's nav line did not push any nav item a test reads under the clip (full run below). The Routing tests use a 2000-tall window so the whole page is in view.
+
+### Tests and falsification
+
+New: Luau `settings_routing.test.luau` (2); themes_in_place +3 (Add a theme package, linked theme, scheme cards), the import test rewritten for the dialog; settings_in_place +1 (auto-resume), "Shortcuts lists" extended; appshots "records a new shortcut" extended. Rust: `themes::tests` +3, `settings::tests` +1. Stubs: `ui/settings_stub.luau` answers Get/SetRoutingSettings, Get/SetDelegationSettings, SetAutoResumeLimits, `routing.harnesses`, `settings.routing_preview`, `settings.auto_resume`; `ui/themes_fixture.luau` answers analyze, add, reload (breaking on `break_source`), unlink, duplicate, review.
+
+Falsified, each restored and green again:
+- **Settings round trip (Routing).** `SetRoutingSettings` replaced by a call nothing answers: "Routing: each role…" failed `expected 0 to be 1` (no write reached the engine).
+- **Link to source (Rust).** `add` installing a snapshot when linked: `a_linked_theme_reloads…` failed `left: (Some("imported"), …) right: (Some("linked_file"), …)`.
+- **Routing preview (Rust).** The multiplier given whatever the row's source: `routing_s_methods…` failed (a fell-back row's multiplier must be null). This first passed broken, so the assertion was added, then seen red, then green.
+- **Last known good (Luau).** The "Using last known good" branch removed: "a linked theme reloads…" failed at line 258.
+- **Auto-resume.** The write to the engine dropped: "Providers: Auto-resume…" failed at line 268 (off again when the page opens again).
+- **Scheme cards.** A card picked setting "system": "three cards" failed `expected "system" to be "dark"`.
+
+### Suite comparison
+
+`/tmp/cloud/full.sh u27b` on the final tree (logs `/tmp/cloud/u27b-ui.log`, `u27b-host.log`, `u27b-compare.txt`):
+- **UI 1325 passed, 41 failed: no new red.** 31 are "script exceeded its time budget" flakes, each rerun alone by `compare.sh` and green; the other 10 are the Linux baseline. Six baseline reds passed this run (five appearance_frame, `a model's name rolls into place`).
+- **Host 636 passed, 12 failed: no new red** (the 12 are the baseline; 4 more passing than part 1's 632, the new Rust tests).
+
+An earlier full UI run on this tree (before the window fix above) had two real new reds, both from the taller Appearance page (`a new chat's picture…`, `a plugin's wallpaper…`): fixed in the tests, each green alone after. The Linux baseline red `Settings → Appshots records a new shortcut` stays red at its last line (cmd reads as ctrl here); the refusal check this part added before it passes.
+
+Disk: the host suite took the free space to 579 MB at its end; `apps/zgx/target/debug/incremental` was deleted at once (1.2 GB free after). No build was started below 800 MB.
+
+### Rows left, with reasons
+
+Usage A (part 1's reasons stand, not reopened): Smooth scrolling (zgx core scroll option), Thinking level shortcut, Compact model picker switch, Effort slider style, Needs you binding, Appshots modifier chord and Input Monitoring; Tab bar shade (U11 tabs).
+
+Usage B: Appshots permission walkthrough and its states (not in this part's list); Providers per-account usage states and Refresh usage (part 1: a second refresh door); Routing quota cell PARTIAL: gpui also reads the Usage page's local account snapshot for an agent PreviewRoutes has no quota for; zgx's page shows "no quota data" there.
+
+The rest:
+- Source control (C, 6 rows): nothing in zgx acts on them (no Write with AI in `plugins-builtin/git`, the PR chat is the PR plugin's); a setting nobody reads would be a dead door. For the PR/Git part.
+- Playbooks (3 rows): playbooks are zeron_engine's (`playbooks::list/create`, the triage one), a crate apps/zgx does not link (its build and disk cost), and there is no engine RPC to list them; Start seeds the composer. For the pages part, or an engine RPC.
+- Updates (O): Automatic updates (src/about.rs keeps `automatic: false` on purpose, the fork's feed carries the gpui app: a switch would be inert or install the wrong app, Reina's call); Update everything and Agent CLIs (agent updates stay on Providers' cards, one door; UpdateHarnesses not opened); Devices list (no version per device; a real check, Mac list); "Updates are off in this build" (zgx's dev build still updates its engine).
+- Cloud row turn on/off: zgx's recorded design (on for every account that has it, no switch); CloudEnable/CloudDelete go to the edge and turning off deletes every sandbox: not in a mock-only cloud. Presence words: Cloud sandboxes' (CloudSessions), not a Settings row zgx draws.
+- Account sync row: zgx's sign-in is the sync (onboarding), no separate setting-up or restart stage.
+- Archived Previous/Next: Show more does the job; Prev/Next would be a second way to page.
+
+### Defaults Reina should see at acceptance
+
+- Appearance's Mode is three cards (setup's), not a Segmented; each card's small window wears the theme chosen for its scheme.
+- Import theme opens Add a theme (gpui's); a file or folder dropped on Themes still imports a copy of all it holds at once (zgx's drop, kept as the quick way). Linked themes stay under Yours with a "Linked file · path" byline rather than a Linked heading of their own; Reload is manual (gpui's too: no file watch).
+- Routing sits under Devices after Tools. Each role is a row with its picks under its name, not gpui's five-column table. Its native sub-agents policy and Providers' per-agent native sub-agents switch are two engine settings; both kept.
+- Auto-resume shows on Providers for this computer only.
+- Wording drops gpui's em dashes where they appear.
+
+### Mac proof list
+
+- **U27-M9: scheme cards.** Dev 60, Settings > Appearance, both themes, 1200 x 900 and 760 x 900, against gpui Dev 72's Appearance: shot `shots/u27b-scheme-{zgx,gpui}-{dark,light}.png`. Choose Dracula for dark on Themes, back on Appearance: the Dark card's small window is Dracula's. Sample the card fill and the ring against gpui's.
+- **U27-M10: theme library.** Dev 60, Settings > Themes > Import theme: Browse… a copy of `apps/zgx/ui/tests/fixtures/themes/Harbor Night.json` in `~/Downloads`, Link to source, Import selected. Edit its `editor.background` on disk, ⋯ > Reload: the window changes. Break the file, Reload: "Using last known good · …", the colours stay. Reveal opens Finder at the file. Review mapping: shot the dialog against gpui's mapping review. Duplicate as editable: a file under the Dev's data `custom-themes/`. Shots of the dialog and the menu, both themes.
+- **U27-M11: Routing.** Dev 60 (mock engine), Settings > Routing against gpui Dev 72's Agents > Routing, both themes, 1200 x 900: shot both. Route worker to Codex, a model: the quota bar and line show what the Dev engine's PreviewRoutes says (no real run). Check the select menus' detail lines and the stepper.
+- **U27-M12: auto-resume, live.** Dev 60 against its engine: Settings > Providers shows the switch with the engine's value (`settings.auto_resume`'s stream read); flip it, quit, relaunch: kept. Pick another device: the row goes.
+- **U27-M13: Cloud on and off.** Only if Reina wants a switch: gpui's Cloud row turning Cloud off (deletes sandboxes) needs a real account; not to be run without Reina.
+- **U27-M14: updates.** On the Mac, gpui's Settings > Updates (Automatic updates, Update everything, Agent CLIs, Devices list) against zgx's About & updates and Providers' cards; Reina to say whether zgx should have the automatic switch (today off on purpose).
+
+### Files touched
+
+- `apps/zgx/src/themes.rs` (analyze, add, reload, unlink, duplicate, reveal, review, origins, tests), `apps/zgx/src/settings.rs` (ENGINE_METHODS +5, `settings.routing_preview`, `settings.auto_resume`, test), `apps/zgx/src/chat/review.rs` (`routing.harnesses`), `apps/zgx/src/files.rs` (`reveal_in_finder` `pub(crate)`).
+- `apps/zgx/ui/ds/appearance_picker.luau` (`Schemes`), `apps/zgx/ui/screens/settings/appearance.luau`, new `routing.luau`, `init.luau`, `providers.luau`, `shortcuts.luau`, `appshots.luau`, `apps/zgx/ui/screens/shell/settings.luau` (one name key), `apps/zgx/ui/screens/themes/page.luau`, `state.luau`.
+- `apps/zgx/ui/locales/en.json`, `zh-Hans.json` (about 120 keys each, merged with the `spend` line kept; no `ds.*` keys, so `ui/ds/locale_en.luau` unchanged).
+- `apps/zgx/ui/settings_stub.luau`, `apps/zgx/ui/themes_fixture.luau`; tests: new `settings_routing.test.luau`; changed `themes_in_place`, `settings_in_place`, `appshots`, `plugin_settings`.
+- `.maestro/topic/zgx-port/SURFACE-CHECKLIST.md` (42 verdict cells under `## Settings`), this report.
+
+### v2 copies changed
+
+No. None of the files touched has a copy under `ui/templates/zeron-v2/`.
+
+### Carried settings
+
+None new: every setting this part adds is the engine's (routing, delegation, auto-resume) or the theme library's file, which either app reads.
