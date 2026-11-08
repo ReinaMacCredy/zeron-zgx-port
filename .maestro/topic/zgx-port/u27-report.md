@@ -650,3 +650,149 @@ Yes: `ui/templates/zeron-v2/screens/chat/composer.luau` (the headline and the `w
 ### Left behind
 
 No Dev or engine started. `apps/zgx/target/debug/incremental` deleted (twice, the second after the disk filled); no `.rcgu.o` leftovers. Scratch files only in this session's scratchpad. The stale test binary named above is still in `target/debug/deps`.
+
+## Part 5: Dialogs, toasts, links, updates and intros
+
+Suite tag `u27g`. Base HEAD `f85f9dc`, tree clean at start. Scope: the SURFACE-CHECKLIST rows of `### Dialogs and confirm prompts`, `### Toasts and notices`, `### Popover mechanics`, `### Links`, `### App updates`, `### Sounds and haptics`, Settings `### Updates` (the rows part 1b left), and the intros (`### Onboarding`, `### What's New`); then the mount headroom task. Mock only: no Dev launched, nothing signed in, no network to Zeron's services or any update server (the update flow runs on `ui/settings_stub.luau`'s `about.check` / `about.apply`, nothing downloads or installs); the seven variables unset for every run. No `crates/**` change, no zgx core change, no rustfmt of `apps/zgx`, `CARGO_INCREMENTAL=0` never set.
+
+Of the Usage A rows in scope, 2 were built (the transcript error chip's Copy, a link outside the chat's folder opening read only), 9 were stale cells (built by U17, U19, U24, U27b, U27 part 4 or the sidebar's earlier units; read and set from the code and tests), and 4 are left with a reason (no hand-off, no length-limited input that takes references, no Claude Code panel on the composer, no Cmd+I tray: each a recorded default or another region's feature). Of the B rows: the skill dialog and toasts are part 4's (set), the computer-use click sound waits for the computer-use host. Then the `-` and O rows that were cheap: the update prompt and its menu command, About & updates' Devices list, a toast's countdown waiting while the window is behind, the deep link notices and hold, Ctrl+N and Ctrl+P in the design system's menus; and three stale What's New Help rows. Every intro row left is Usage D or `-` (below).
+
+### What was built
+
+| Section | Row (usage) | What changed | Proven by | Layer |
+|---|---|---|---|---|
+| Toasts and notices | Notice chip Copy message (A) | `ds/transcript_rows.luau` `Error`: a 20 pt copy glyph at the header's end (gpui's `notice-copy`, pinned top right), copying the error's words whole. Labelled "Copy error" (new `ds.transcript_rows.error.copy`) so it isn't a second "Copy message" beside the message strip's; its tooltip is gpui's "Copy message". The composer's failure card already had its Copy (stale cell). | Luau transcript_kinds "an error is its chip…" (extended, falsified); "focus coming into a reply…" now steps past the errors' Copy error | Luau |
+| Links | Agent markdown link outside the chat's folder opens read only (A) | gpui opens an absolute path no root owns read only through the linking chat (workspace_links.rs `Outside`, shell.rs `open_workspace_file_link`, `open_tool_file`). zgx now does the same: `screens/chat/session.luau` and `lane_tab.luau` (and its v2 copy) open an outside link in the chat's panel by its whole path; `row_props.file_link` counts it as a file link (so its glyph, a tool row's file name and a sole-file row follow, as gpui's); the link menu offers Open (read only) beside Copy path. The engine already reads an absolute path for a chat target as read only (`ReadWorkspaceFile`, `readOnlyReason: outsideWorkspace`, crates/engine workspace_files.rs): `screens/files/workspace.luau` keeps a whole path whole and marks the doc `outside`; `ds/file_viewer.luau` shows "Read-only: outside this chat's folder." (gpui's `outside_read_only_row`, new `ds.file_viewer.outside`) and its editor and task boxes take no edits for such a doc. An older engine that can't read it shows the viewer's error line. | Luau files_in_place "a file outside the chat's folder opens read only and says so; one inside doesn't" (new, falsified: editor not read only, typing marked Unsaved); transcript_kinds, chat_links, link_menus (U24's "outside isn't a link" cases turned to gpui's; falsified with the session's `not r.outside` back) | Luau |
+| App updates, Dialogs | Check for Updates… and the update prompt (`-`, O) | New `screens/shell/update_prompt.luau` (gpui shell.rs `render_update_prompt`): a dialog that checks at once and then says what About & updates says, from the same `about` state and `describe` (so the two never disagree), live while open. Buttons as gpui's: Cancel while it checks; Later and the way on (Update, Restart to update, Try again after a failed download) when there's one; Hide while it downloads; Close and Try again when the check failed; OK otherwise (up to date, held). Escape and a click outside put it away. The command `shell.check_updates` "Check for Updates…" is a File menu item (screens/shell/keys.luau, Settings → Shortcuts lists it and can bind it): zgx-desktop's app menu takes no script items. It is declared at load in `screens/settings/init.luau` (zgx keeps only the commands a load declares: one declared in a later module or a build is dropped); the dialog's module loads the first time it's asked for, from a timer, and mounts in `screens/engine/update.luau`'s `Watch` (mounted once at the root, not a v2 copy). | Luau update_prompt.test.luau (3 tests: lazy load, check at once, Cancel; Later/Update, Hide, Restart, a failed download, held; a failed check, Try again, OK, Escape). Falsified: Update asking `about.check` instead of `about.apply` | Luau |
+| Settings → Updates, App updates | Devices list (O, `-`) | About & updates gets gpui's Devices section (`render_update_devices`): this device first, "Updated above"; each other with its system, version, Online or Offline, and "Update on that device", "Up to date" or "Version unknown" against the newest release known (the feed's when one is available, else this Zeron's); Cloud's machines left out; "No paired devices." when none. `M.version_newer` ports crates/update `version_newer` (core numbers, then pre-release, a release above its pre-releases). Searchable ("devices"). | Luau settings_in_place "Updates lists each device's Zeron…" (new, falsified with the comparison turned round); `shell_fixture` gains `device_versions` | Luau |
+| Toasts and notices | Countdown pauses while the window is inactive (`-`) | `ds/toast.luau`: a toast's timer is held while the pointer is over the stack or `ui.window.active` is false (gpui toast.rs). | Luau toasts "a toast's countdown waits while the window isn't the one in front…" (new, falsified) | Luau |
+| Links, Toasts | Bad link, another workspace, unknown chat; held until known (`-`) | `src/links.rs`: a `zeron://` URL that isn't a Zeron link tells the scripts `notice = "bad"` with crates/notify's why ("missing workspace locator"); another workspace's link `notice = "other_workspace"`; a conversation link asks the engine for the open workspace again every 500 ms for up to 30 s instead of dropping it, and goes as `linked`. `screens/shell/route.luau` shows the notices as Info toasts (gpui's), and holds a linked chat until the chats are ready: there, it opens; not there, "The linked conversation was not found". A banner's chat opens as before. | Luau shell_relaunch "a chat's link opens its chat; one that isn't here, another workspace's, or not a Zeron link says so" (new, falsified); Rust `links::tests::banners_and_chat_links_open_where_zeron_s_do` (extended with `refused`) | Luau, Rust |
+| Popover mechanics | Menu keys Ctrl+N, Ctrl+P (`-`) | `ds/dropdown.luau` and `ds/context_menu.luau` step with Ctrl+N and Ctrl+P as with the arrows (the palette already did). zgx core's `ui.menu` (a section's menu) keeps its own arrows. | Luau sidebar_shelves "a session's menu walks with Ctrl+N and Ctrl+P…" (new, falsified) | Luau |
+
+Stale cells set from the code (no change): Dialogs: New section and Edit section (ds/sidebar's dialog), Agent profile editor and its Remove (U19), Add a theme and Review mapping (U27b), Model switch dialog (U18), Skill dialog (part 4), Waiting for you card (U17). Toasts: out of Cloud credits with Add credits, Engine not connected, pin errors and Pins are still syncing, the composer's failure card with its Copy, the transcript's error chip (U24), skill toasts (part 4, PARTIAL). Links: inline code naming a file (U24). What's New: the rail's Help menu, its Keyboard shortcuts and Star Zeron on GitHub rows.
+
+Strings: 18 keys in each of `ui/locales/en.json` and `zh-Hans.json` (`ds.file_viewer.outside`, `ds.transcript_rows.error.copy`, `shell.update_prompt.{later,hide,ok}`, `shell.keys.title.shell_check_updates`, `shell.boundary.screen.update_prompt`, `shell.links.{bad,other_workspace,not_found}`, `settings.about.devices_section` and `settings.about.devices.*`), merged with a script that keeps the files' format and the `spend` line; the two `ds.*` keys regenerated into `ui/ds/locale_en.luau` with `tools/i18n.py`'s own `write_fallback` (only those two lines changed). `tools/i18n.py check`: no new problem (its 33 are all in `ui/demos/files_snapshot.luau`).
+
+### Mount headroom
+
+Measured as part 2b did: copies of `apps/zgx/ui` in the scratchpad (`git archive f85f9dc apps/zgx/ui` for the base, the working tree for the others), tests swapped for a probe that mounts `shell_fixture.luau` ten times, `ui.now()` at the fixture's first line and after `shell()` returns ("load", what `Limits::load` times), the release CLI with Luau asserts; "CPU/mount" is the process's user+sys over a 10-mount run, per run. The VM's load swung during the session (the same tree's median moved 370 to 424 between rounds), so each comparison below is from rounds run back to back, interleaved.
+
+| Tree | Load, median (ms), per round | CPU/mount (ms) | Budget fails, isolated |
+|---|---|---|---|
+| `f85f9dc` (base) | 384, 370; later rounds 408, 397, 366 | 422 to 479 | 1/190 (a probe at 515 ms) |
+| this part's rows, eager index (`work`) | 371 (beside base's 370), 390 and 390 (beside the lazy copies) | 424 to 481 | 0/110 |
+| every component lazy (first try) | 352, 344, 360 | 417 to 432 | 0/70, but chat_parity red (below) |
+| **final** (small components lazy, warm-up) | 384, 358, 355 (beside base's 408, 397, 366) | 438 to 471 | 0/80 |
+
+So this part's rows add nothing measurable to the load (the update prompt, the Devices section and the link hold load later or are a few lines), and the lazy index takes about 25 ms (11 to 39 by round) off it: from about 82% of the 500 ms budget to about 77%. The many small modules, not the few big ones, were most of what part 2b's ~20 ms estimate stood for, so keeping the big ones eager costs little.
+
+What I took: `ui/ds/init.luau` hands out its components lazily, with three guards the measurements forced.
+- **Types.** The modules whose types the index exports (mark, surface, member_card, composer, model_picker, status, sidebar, card_wall, onboarding_frame) stay required at the top, so `export type` is unchanged; the return is cast to `typeof(all())`, where `all()` is the index exactly as it was written (its comments with it) and is never called. luau-lsp isn't on this machine (its download was refused here), so `zgx check ui` was not run: Mac list U27-M38.
+- **The call budget.** zgx gives a handler or computed 50 ms (release CLI; 500 ms in a debug app), against 500 ms for the load. A first version that made every component lazy saved about 30 ms of load but made `chat_parity`'s three tests red alone: its first build loads the panel inside a computed (composer `bg` → `terminal_open` → `boundary.load` panel), and with FilesPane (21 ms) and InlineBlock (16 ms) now compiling in that call it went past 50 ms. So any module that costs more than about 5 ms to load stays eager: FilesPane, the InlineBlock family, Wallpaper (13 ms), with composer, sidebar and member_card, which were already. What is lazy now are the many small ones (each under 4 ms, inclusive of what it pulls in).
+- **Warm-up.** Once the launch is drawn, a timer loads the lazy ones a few a turn (under 8 ms a turn), so a first use seldom compiles one inside its own call; loaded from a timer, a module's top-level states are the script's, not a build's. `material` stays eager (its top-level effects must be the script's, part 2b's finding); no lazy module has a top-level effect, computed or command (checked: `ui.layer_shader` is a plain handle, `LayerShaderUd(Arc<FillShader>)`).
+
+What every screen sees is the same table, field for field (`ds.X` is the module or the field it was; an unknown name is nil as before; nothing iterates `ds`). `CPU/mount` is about the same: the work moved, it didn't go.
+
+### Tests and falsification
+
+New: Luau `ui/tests/update_prompt.test.luau` (3); one test each in `files_in_place`, `settings_in_place`, `toasts`, `shell_relaunch`, `sidebar_shelves`; extended `transcript_kinds` (error chip copy; four U24 cases turned to gpui's outside behaviour), `chat_links`, `link_menus`. Rust: `links::tests::banners_and_chat_links_open_where_zeron_s_do` extended. Fixtures: `ui/files_stub.luau` reads a whole path as the engine does for a chat (read only) and `test_files_show_outside` shows one; `ui/shell_fixture.luau` gains `device_versions`.
+
+Falsified, each restored and green again:
+- **Error chip copy.** The copy writes "": transcript_kinds fails at line 366 (`expected "" to contain "Codex exited with status 101"`).
+- **Outside file read only.** The editor's `readonly` without `outside`: files_in_place fails at line 190 (typing marks Unsaved). The session's open with `not r.outside` back: transcript_kinds fails at line 42.
+- **Update prompt's way on.** Update runs `about.check`: update_prompt fails at line 85 (`expected 0 to be 1`, no `about.apply`).
+- **Devices against the newest.** `version_newer(version, newest)`: settings_in_place fails at line 551.
+- **Toast held behind.** `held()` without the window: toasts fails at line 95 (the toast gone after 4.5 s behind).
+- **Unknown linked chat.** The hold opening whatever came: shell_relaunch fails at line 164 (`/session/gone`).
+- **Ctrl+N in a context menu.** Arrow only: sidebar_shelves fails at line 405.
+- **Lazy index, call budget.** Every component lazy: chat_parity's three tests red alone (time budget in a computed); the final form green.
+
+### Suite comparison
+
+`/tmp/cloud/full.sh u27g` could not run as written: its host half (`cargo test --no-fail-fast --tests`) relinks the app binary, `target/debug/zeron-zgx`, which the integration tests need, and the volume has no room for it. I did the stepped build: step 2 (`cargo test --no-run --bin zeron-zgx`) took the free space to 426 MB at its peak (back to 1.1 GB after step 3); step 4 (`cargo test --no-run --tests`) filled the volume (0 MB) while linking the app binary and failed ("could not compile"); I deleted its 604 MB temporary link file, `target/debug/incremental` and the `.rcgu.o` leftovers (1.1 GB free again) and stopped building, as the brief says. The old app binary can't free its room: it is hard-linked from `/tmp/zgx-cli-helper-*` (forbidden to touch). So I ran its two halves apart, on the final tree, and `compare.sh` on them (`/tmp/cloud/u27g-ui.log`, `u27g-hostbin.log`, `u27g-compare.txt`):
+
+```
+UI: 1377 passed, 15 failed
+UI new reds:
+  flake (time budget, passed alone): the first press lands on the chat before, … (ui/tests/session_switcher.test.luau)
+  flake (time budget, passed alone): the panel's seam double-clicked goes back to the columns split equally (ui/tests/session_tabs.test.luau)
+  flake (time budget, passed alone): the sidebar's menu still takes a click with the tabs along the top bar (ui/tests/session_tabs.test.luau)
+  flake (time budget, passed alone): your name saves in place, the field and the page staying the same nodes (ui/tests/settings_in_place.test.luau)
+UI fixed: the five appearance_frame baseline reds (they pass on some runs, as in u27b to u27f)
+Host (the bin's unit tests only): 599 passed 7 failed
+Host new reds:
+  RED: plugins::official::tests::zeron_v2_is_in_step_with_the_default   (expected: the v2 copy changed, Lead blesses)
+```
+
+- **UI: no new red.** The 11 other reds are the Linux baseline's. Time-budget lines: 8 (4 mounts of `shell_fixture.luau`, all at its load, each test green alone), against u27f's 26 (the brief's count) and u27e's 0.
+- **Host: the bin's 606 unit tests ran** (599 passed; the 6 baseline reds and the expected v2 red), `links::tests` among them. **Not run: the 16 integration test files under `apps/zgx/tests/`** (they need the app binary relinked; none of their sources changed). Lead: on a volume with about 1.5 GB free, `cargo test --no-run --tests` then the full host run.
+- An earlier full UI run of this part (every component lazy) had 1378 passed, 14 failed, with chat_parity's three tests red alone: the call budget, fixed as above.
+
+### Rows left, with reasons
+
+Usage A:
+- Dialogs, Claude Code settings popover: the composer region's; zgx has no Claude Code settings panel on the composer (Composer > Claude cards); the agent's settings are a dialog on Settings > Providers.
+- Dialogs, Needs you and running tray card: U26's recorded default, no Cmd+I tray (the Inbox page).
+- Toasts, handoff failed: zgx has no hand-off (Chat header > Hand off, O): nothing to fail.
+- Toasts, "No room for that reference here": no zgx input that takes a reference has a length limit (the composer has none; task inputs take no `@ $ /`, U26's default).
+- Toasts, Notice chip action "Log in": PARTIAL as U24 left it (on the header, opens Settings > Providers; U24's default).
+- Links, outside-root link: PARTIAL for the rest of gpui's roots: a parent chat's checkout and the project roots aren't tried, so such a path opens read only where gpui opens it editable in its owner's checkout. Needs the chat's parent and this device's project roots in `FileLinks.resolve` and a panel that opens a file in another chat's context.
+
+Usage B:
+- Sounds, computer-use click "Tink": no computer-use host in zgx (U25: click sounds stored, inert until it lands).
+- Toasts, skill installed and playbook error: no install flow and no Playbooks (part 4).
+
+`-`, O, C, D:
+- App updates, the chrome button and its four glyphs: the beta build's own updater is off (src/about.rs `Desktop::start` returns none under `beta`, since the fork's feed carries the gpui app), so a chrome button for it would never show; the rail's Update entry stays the engine's. Advisory labels: the same.
+- App updates, Update dialog's blocker with Open download page, Managed and source build: a blocked or unmanaged install shows the engine's updater (About & updates' development-build words), not gpui's three lines.
+- Check for Updates… in the app menu: it's in File; the app menu takes no script items (ReinaMacCredy/zgx `crates/zgx-desktop` app_menu.rs: a command naming the application menu). Not made: optional, not needed for the row's function.
+- Settings → Updates, Automatic updates: `automatic: false` on purpose (U27b), Reina's call (U27-M14). Update everything, Agent CLIs list and Update all, the Update all dialog, Prepare Restart: they restart devices and the app (UpdateHarnesses, PrepareRestart), not opened in ENGINE_METHODS; agent updates stay on Providers' cards (one door); no mock can stand in for a real restart.
+- Toasts, the collapsed stack, the fan on hover, swipe to dismiss: a redesign of the stack's shape (zgx keeps a list with a hover ×), to judge beside gpui on the Mac.
+- Popover, `ui.menu`'s Ctrl+N and Ctrl+P (a section's menu), Cmd+Enter and Backspace in menus: zgx core's menu keys (ReinaMacCredy/zgx `crates/zgx-script`).
+- Links, `zeron-task:` links (C): no task mentions in replies yet.
+- Sounds, connectivity lost and its banner (`-`): not reached. Voice chimes: U28.
+- Intros: Onboarding's rows left are `-` (sync handover steps need a real account; step pills and "Step N of 3" are zgx's longer setup's dots) or D (How Tasks and plans work, in Docs: no Docs route). What's New: all D (gpui's release data, pictures and 38 live visuals are its own), save the three Help rows, which were stale.
+
+### Defaults Reina should see at acceptance
+
+- A link to a file outside the chat's folder (markdown, a tool row's name, a code span the host linked) now opens in the chat's panel by its whole path, read only, with "Read-only: outside this chat's folder."; it gets the trailing file glyph like any file link. This reverses U24's "outside isn't a link" (gpui's behaviour). A path in a parent chat's checkout also opens read only (gpui: editable in the parent's).
+- The transcript error chip's copy button is labelled "Copy error" for screen readers and keys (the message strip already has a "Copy message"); its tooltip is gpui's "Copy message".
+- Check for Updates… is in the File menu (with Settings), not the app menu; no default key; Settings → Shortcuts can give it one. Its dialog uses About & updates' words (gpui's dialog has its own, shorter ones) and calls Download "Update" as About does.
+- About & updates lists your devices' Zeron versions under Devices (gpui's Updates page does).
+- A toast's countdown waits while another window is in front (gpui's).
+- A `zeron://` link that can't be opened, or belongs to another workspace, or names a chat that isn't here, says so in a toast; a chat's link arriving before the engine says which workspace is open waits up to 30 s for it.
+- Ctrl+N and Ctrl+P walk the design system's menus (dropdowns, context menus) as the arrows do.
+- The design system's index hands out its small components as they're first taken, and warms the rest from a timer after the launch is drawn.
+
+### Mac proof list
+
+- **U27-M31: Check for Updates… in the menu.** Dev 60 (`zeron app launch --zgx --mock --n 60`): File > Check for Updates… is there (under Settings); choose it: the dialog opens in Checking for updates…, Cancel puts it away. Give it a key in Settings → Shortcuts and press it. Compare with gpui Dev 72's Zeron > Check for Updates… and name the menu difference.
+- **U27-M32: the update prompt, look and flow.** Dev 60 and gpui Dev 72, both themes, 1200 x 900: the prompt in each state (seed `about` with the Dev's stub or a dev feed only; never a real download in a Dev): Checking, Couldn't check (network off), up to date, available. Shot `shots/u27g-update-{state}-{zgx,gpui}-{dark,light}.png`; compare the card width, the title and body sizes, the buttons' order and tones. Then on a Beta build only if Reina wants it: the live flow (available → Update → Hide → ready → Restart to update) against a scratch release, never the shipping app.
+- **U27-M33: Devices under About & updates.** Dev 60 signed in on an account with two or more devices (Reina's own, read only), Settings > About & updates > Devices beside gpui's Settings > Updates > Devices: rows, the status words and their colours (Up to date in the success ink), Cloud's left out. Shot both, both themes.
+- **U27-M34: the error chip's copy.** Dev 60 with a mock chat whose turn fails (mock recipe's error), the chip beside gpui's: the 20 pt glyph at the header's end, its hover wash, the tooltip "Copy message"; press it and paste. Shot both, both themes.
+- **U27-M35: deep links.** Dev 60 just launched: `open "zeron://open/chat/<a real chat id>?workspace=<this workspace's locator>"` as the window comes up: the chat opens once the chats are there; the same id with another workspace: the toast; a made-up id: "The linked conversation was not found"; `open "zeron://open/chat/x"`: "That link can't be opened · missing workspace locator". Compare gpui's toasts (Info).
+- **U27-M36: a file outside the folder.** Dev 60, a mock chat whose reply links `/etc/hosts` (and a tool row naming it): click it: the panel shows it with "Read-only: outside this chat's folder.", typing does nothing, Cmd+S says nothing to save. Shot beside gpui's read-only row.
+- **U27-M37: toasts behind another window.** Dev 60: copy a session's link (a toast), switch to another app for 6 s, come back: the toast is still there and goes 4 s later; compare gpui.
+- **U27-M38: types and cold opens with the lazy index.** On the Mac with luau-lsp: `cd apps/zgx && zgx check ui`: no new error against `f85f9dc` (ds/init's `typeof(all())`). Then Dev 60 (a release build, 50 ms calls) cold: open the panel (⌘R), a diff with review comments, Settings > each page, a Skills dialog, the model picker, within the first seconds after launch: no "script exceeded its time budget" in the Dev's log; `zeron app frames` over 10 s idle after launch: 0 (the warm-up draws nothing).
+
+### Files touched
+
+- `apps/zgx/src/links.rs` (notices, the wait for the workspace, `linked`, test).
+- `apps/zgx/ui/ds/init.luau` (lazy index with warm-up), `ds/transcript_rows.luau` (Copy error), `ds/file_viewer.luau` (`outside`, its line, per-doc read only), `ds/toast.luau` (held behind), `ds/dropdown.luau`, `ds/context_menu.luau` (Ctrl+N, Ctrl+P), `ds/locale_en.luau` (two generated lines).
+- `apps/zgx/ui/screens/shell/update_prompt.luau` (new), `screens/engine/update.luau` (the prompt's mount), `screens/settings/init.luau` (the command), `screens/shell/keys.luau` (its line), `screens/settings/about.luau` (Devices, `version_newer`), `screens/shell/route.luau` (link notices and hold), `screens/chat/session.luau`, `lane_tab.luau`, `row_props.luau`, `link_menu.luau`, `screens/files/workspace.luau` (outside files).
+- `apps/zgx/ui/locales/en.json`, `zh-Hans.json` (18 keys each).
+- Fixtures and tests: `ui/files_stub.luau`, `ui/shell_fixture.luau`; `ui/tests/update_prompt.test.luau` (new), `files_in_place`, `settings_in_place`, `toasts`, `shell_relaunch`, `sidebar_shelves`, `transcript_kinds`, `chat_links`, `link_menus`.
+- v2: `ui/templates/zeron-v2/screens/chat/lane_tab.luau`.
+- `.maestro/topic/zgx-port/SURFACE-CHECKLIST.md` (58 cells: App updates, Sounds and haptics, Settings > Updates, Dialogs, Toasts, Popover mechanics, Links, What's New's Help rows, App menus' Check for Updates), this report.
+
+### v2 copies changed
+
+Yes: `ui/templates/zeron-v2/screens/chat/lane_tab.luau` (an outside link opens read only, as the default's). The Lead blesses; `plugins::official::tests::zeron_v2_is_in_step_with_the_default` is red until then (it was red in this run, as expected).
+
+### Carried settings table
+
+None new: the new state is the window's (a toast's timer, a link held) or the engine's (devices, versions); "Check for Updates…" has no default key, and a key given to it is Settings → Shortcuts' existing `shell_keymap`.
+
+### Left behind
+
+No Dev or engine started. `apps/zgx/target/debug/incremental` and `.rcgu.o` leftovers deleted. The test binary `target/debug/deps/zeron_zgx-c4b9496a010cc8e3` is current (built from this tree). The app binary `target/debug/zeron-zgx` is not (11:01, before `src/links.rs` changed): see the suite section. Scratch copies only in this session's scratchpad (`mount/`), deleted at the end.
