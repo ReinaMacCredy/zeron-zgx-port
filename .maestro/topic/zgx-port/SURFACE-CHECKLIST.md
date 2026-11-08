@@ -1727,12 +1727,12 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Pill row itself, stays put, slots left, side chat tab right | crates/ui/src/composer/background.rs:335 | HAVE | U17 ds/composer.luau `pill_row` out of flow; test `a pill coming or going moves neither`; `u17-split-narrow-dark` | template? | A |
+| Pill row itself, stays put, slots left, side chat tab right | crates/ui/src/composer/background.rs:335 | HAVE | U17 ds/composer.luau `pill_row` out of flow; test `a pill coming or going moves neither`; `u17-split-narrow-dark`. U27a: unchanged with the deck on; rises by the deck pill's height and gap (36) while the folded deck pill shows, so the two stack (mockup 1B); test `the composer holds still as the deck comes…` (falsified: row left at -34, fails :151); Mac U27a-M3 | template? | A |
 | Sub-agent pill, one run: title plus `· state` (title truncates to a floor) | crates/ui/src/composer/background.rs:521 | HAVE | U17 `Roster.label`, min 140; `u17-long-pill-dark` | core? | A |
 | Working pill, many runs: glyph plus `N Working`, plus `· N done` in green | crates/proto/src/background.rs:188 | HAVE | U17 `u17-fan-art-dark`, `u17-fan-leave-frames`, plus the locked `· K Asking` | core? | A |
 | Agents glyph: spinning dots while working, fades to settled state | crates/ui/src/composer/background.rs:2157 | HAVE | U17 `P.Dots`, `Glyph`; `u17-fan-leave-frames` | core? | A |
 | Reviewer run shown in the agents pill with its suffix | crates/ui/src/composer/background.rs:515 | MISSING | U17 left: no reviewer in zgx, rg `StartReview` empty; arrives with the review surface | core? | B |
-| Running pill: `>_` plus `N Running` for shells | crates/ui/src/composer/background.rs:920 | HAVE | U17 `#pills-shells-pill` replaces the chat composer's Running tray; `u17-cmp-shells-dark` | template? | C |
+| Running pill: `>_` plus `N Running` for shells | crates/ui/src/composer/background.rs:920 | HAVE | U17 `#pills-shells-pill` replaces the chat composer's Running tray; `u17-cmp-shells-dark`. U27a: the deck gets no running tasks in either composer (gate removed in screens/chat/composer and lane_tab, ds/composer passes none); test `its tabs are Queue and Plan alone…` (falsified with tasks passed: it and two chat_pills tests fail) | template? | C |
 | Sidebar and header running count `● N`, caps at `99+`, pulses | crates/ui/src/running_pill.rs:47 | PARTIAL | U17 count stays where a row has no fan; a row with one shows tiles (locked C). Header count not in U17 | template? | A |
 | Pills slide in, ghost slides out on leaving | crates/ui/src/composer/background.rs:308 | HAVE | U17 `pill_slot` presence enter and exit; agents pill also gives way in a narrow pane; `u17-split-narrow-dark` | template? | A |
 | Card floats above the pill row out of flow, open pill shows active | crates/ui/src/composer.rs:13805 | HAVE | U17 `ui.popover` real popup; `active`; `u17-cmp-waiting-dark` | template? | A |
@@ -1981,24 +1981,24 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Queue tray, overlapping under the pill | crates/ui/src/queue.rs:362 | HAVE | apps/zgx/ui/ds/composer_dock.luau:1070 `ds.composer_dock.queued_messages`; apps/zgx/ui/screens/chat/composer.luau:1022 `queue = queue` | - | A |
-| Primary action Steer | crates/ui/src/queue.rs:1289 | HAVE | apps/zgx/ui/ds/composer_dock.luau:400 `if steer() then "steer"`; apps/zgx/src/chat.rs:1761 `"SteerQueuedMessageNow"` | - | A |
+| Queue tray, overlapping under the pill | crates/ui/src/queue.rs:362 | PARTIAL (Mac proof U27a-M1, U27a-M2) | U27a: the deck's Queue tab (ds/composer_deck over ds/composer_dock `queue_list`): folded to one line over the composer ("≡ 2 queued · Plan 3/5"), open as tabs Queue N, Plan k/n; folded by default (1B, Reina's mockup), where gpui's rows always stand. Tests composer_deck_1b, chat_queue (on the deck), Linux Dev shots u27a-linux-* | - | A |
+| Primary action Steer | crates/ui/src/queue.rs:1289 | HAVE | U27a: the deck's rows are ds/composer_dock's `queue_row`; Linux Dev: two queued during a mock turn, Steer took row 1, the turn kept running; tests chat_queue, composer_deck_1b | - | A |
 | Primary action Send next | crates/ui/src/queue.rs:1290 | HAVE | U15: asks.can_steer from the catalog; test "a row's one action"; gpui rule | core? | A |
 | Primary action Send now | crates/ui/src/queue.rs:1291 | HAVE | U15: row with files; Dev 64 pair u15-pair-queued-file-dark; sent, chip in the transcript | core? | A |
 | Action tooltips with key | crates/ui/src/queue.rs:112 | HAVE | apps/zgx/ui/ds/composer_dock.luau:405 `_hint`, `hint_last` with cmd+enter | - | A |
 | Disabled "Waiting for provider capabilities" | crates/ui/src/queue.rs:1230 | HAVE | U15: steers nil with a new host; old host reads as today; test | core? | A |
-| Grip drag to reorder, lifted row, ghost | crates/ui/src/queue.rs:663 | HAVE | apps/zgx/ui/ds/composer_dock.luau:1101 `reorder = props.on_queue_reorder`; apps/zgx/ui/screens/chat/asks.luau:126 op move | - | A |
-| Keyboard reorder | crates/ui/src/queue.rs:1343 | HAVE | apps/zgx/ui/ds/composer_dock.luau:21 "Rows drag into a new order (or Alt+↑/↓)" with item_label at :1102 | - | A |
+| Grip drag to reorder, lifted row, ghost | crates/ui/src/queue.rs:663 | HAVE | U27a: `dock.queue_list` (ui.each reorder) inside the deck; test chat_queue `a row dragged takes its place at once…` on the deck | - | A |
+| Keyboard reorder | crates/ui/src/queue.rs:1343 | HAVE | U27a: the same ui.each `reorder` and `item_label` in the deck (Alt+↑/↓); no test of the keys | - | A |
 | Thumbnails on a row, image preview | crates/ui/src/queue.rs:1042 | HAVE | U15: queue[i].cargo; Dev 64; gpui draws an inline chip for a pasted text, difference | core? | A |
 | "+N" more attachments with tooltip | crates/ui/src/queue.rs:775 | HAVE | U15: same; tests chat_queue | core? | A |
-| Edit | crates/ui/src/queue.rs:556 | HAVE | apps/zgx/ui/ds/composer_dock.luau:487; apps/zgx/ui/screens/chat/composer.luau:1027 chat.queue_edit | - | A |
-| Remove, "Removing…" | crates/ui/src/queue.rs:571 | HAVE | U15: row dims at .55; shown at .72 at rest as gpui, was hover only | template? | A |
+| Edit | crates/ui/src/queue.rs:556 | HAVE | U27a: in the deck's rows, shown under the pointer (upstream's deck, the mockup draws Steer ✕ only; gpui shows it at .72); tests composer_deck_1b, chat_actions, side_chat_queue | - | A |
+| Remove, "Removing…" | crates/ui/src/queue.rs:571 | HAVE | U27a: ✕ after the primary action, .72 at rest as gpui (mockup "Steer ✕"); "Removing…" kept; tests chat_queue, composer_deck_1b | template? | A |
 | Save to queue, Cancel while editing | crates/ui/src/queue.rs:606 | HAVE | apps/zgx/ui/ds/composer_dock.luau:432, :443; apps/zgx/ui/screens/chat/composer.luau:1044 and :1047 | - | A |
 | "Editing in composer" and "Saving…" | crates/ui/src/queue.rs:816 | HAVE | U15: saving_row; tests | template? | A |
 | "Editing on {device}" lock | crates/ui/src/queue.rs:543 | HAVE | apps/zgx/src/chat.rs:3449 `"Being edited on another device"`, apps/zgx/ui/ds/composer_dock.luau:49 `locked` disables actions; generic words | - | A |
 | "Needs review" row | crates/ui/src/queue.rs:547 | HAVE | U15: queue[i].review; tests chat_queue | core? | A |
 | "Sends after compaction" row | crates/ui/src/queue.rs:652 | PARTIAL | U15: words yes, no "m:ss left": host has no median | core? | A |
-| Steer notice "This agent can't be steered mid-turn..." | crates/proto/src/agent.rs:695 | HAVE | U15: caption_line, with Steer set and words typed; gpui's condition | template? | A |
+| Steer notice "This agent can't be steered mid-turn..." | crates/proto/src/agent.rs:695 | HAVE | U15: caption_line, with Steer set and words typed; gpui's condition. U27a: the caption stays with the deck on (upstream dropped it with its deck) | template? | A |
 | Queued-message link notice "messages will send when you're back" | crates/ui/src/composer.rs:792 | HAVE | apps/zgx/ui/screens/chat/link_notice.luau, apps/zgx/ui/screens/chat/composer.luau:423 `LinkNotice.of { intent = ...#queue:get() > 0 }` | - | A |
 | Removal failures "already left the queue", no safe removal | crates/ui/src/queue.rs:1397 | PARTIAL | U15: "gone" worded; "no safe removal" has no host word | template? | A |
 
@@ -2006,19 +2006,19 @@ Reading key for this region: `apps/zgx/src/chat.rs` `message()` keeps a user ent
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Header Todo done/total | crates/ui/src/todo_panel.rs:454 | HAVE | apps/zgx/ui/ds/composer_dock.luau:947 `title = "ds.composer_dock.todo"`, ``count `{done}/{total}` ``; wired apps/zgx/ui/screens/chat/composer.luau:1052 | - | A |
+| Header Todo done/total | crates/ui/src/todo_panel.rs:454 | HAVE | U27a: the deck's Plan tab "Plan k/n", and "Plan k/n" in the folded pill; `dock.plan`; test chat_tasks `a plan waits folded…` | - | A |
 | Header current item or "All done" | crates/ui/src/todo_panel.rs:395 | HAVE | apps/zgx/ui/ds/composer_dock.luau:888 `ds.composer_dock.all_done` | - | A |
-| Expand and collapse | crates/ui/src/todo_panel.rs:390 | HAVE | apps/zgx/ui/ds/composer_dock.luau:277 fold or open label | - | A |
+| Expand and collapse | crates/ui/src/todo_panel.rs:390 | PARTIAL (Mac proof U27a-M2) | U27a: the deck's tab and chevron; nothing opens itself (1B), where gpui opens a plan with work left; test chat_tasks | - | A |
 | Dismiss when finished | crates/ui/src/todo_panel.rs:498 | HAVE | U15: on_dismiss_todos; offered whenever idle, as gpui; Dev 64 u15-todo-later-dark | template? | A |
 | Fold "N earlier" and "N later", hide and show | crates/ui/src/todo_panel.rs:530 | HAVE | apps/zgx/ui/ds/composer_dock.luau:642 `show_steps`, shows once `show_all`; no re-hide | - | A |
 | Row glyphs done, active spin, pending | crates/ui/src/todo_panel.rs:645 | HAVE | apps/zgx/ui/ds/composer_dock.luau:104 step_ring and working ring under `live` | - | A |
-| Tidies itself once done and settled | crates/ui/src/todo_panel.rs:198 | HAVE | apps/zgx/ui/ds/composer_dock.luau:12 "a tray whose work is done folds itself" | - | A |
+| Tidies itself once done and settled | crates/ui/src/todo_panel.rs:198 | HAVE | U27a: the deck folds the plan once as it settles, opened by hand after it stays (upstream's deck refolded it every time); test chat_tasks `a plan tidies itself…` (falsified: refold each time, fails :108) | - | A |
 
 ### Notices above the composer
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Failure chip Warning or Error, click to clear | crates/ui/src/composer.rs:13584 | HAVE | U15: #composer-failure card, role alert, copy; click clears on Dev 64; composer foot does not move; shots u15-notice-* | - | A |
+| Failure chip Warning or Error, click to clear | crates/ui/src/composer.rs:13584 | HAVE | U15: #composer-failure card, role alert, copy; click clears on Dev 64; composer foot does not move; shots u15-notice-*. U27a: the notice line stays above the composer with the deck on: upstream shows it as the deck's first alert, alerts stay off in 1B | - | A |
 | Link notice, spinner or dot: Offline, Reconnecting, Syncing, Can't reach | crates/ui/src/composer.rs:792 | HAVE | apps/zgx/ui/screens/chat/link_notice.luau; apps/zgx/ui/screens/chat/composer.luau:423 | - | A |
 | Compaction running chip with rolling words | crates/ui/src/composer.rs:13607 | HAVE | U20: ds/compaction `Chip` (RollText), above the composer; Luau `the composer's chip…`; Linux Dev /compact | core? | A |
 | Resume compaction card: Compact, Keep full history | crates/ui/src/composer.rs:13648 | HAVE | U20: as the resume row above; colours Mac U20-M4 | core? | A |
