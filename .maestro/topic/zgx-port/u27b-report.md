@@ -74,7 +74,7 @@ Why the plugin itself doesn't draw it (read `src/plugins/`, `plugins-builtin/{gi
 **Lasting:** the block is rebuilt from the engine's review record, not stored in the transcript.
 - **Interface reload or chat switch:** the host keeps `ChatReview` and re-inserts the row on every publish.
 - **App restart:** `review.watch` adopts the reviewer child (proto `adopt`), the chats' watch sees it finished, and `TaskStatus` is read again. The outcomes come back from its delegation.
-- **Limit:** one block per chat (the latest run, as gpui's chip keeps one). A new run replaces the old block when it ends.
+- **Limit:** one block per chat (the latest run, as gpui's chip keeps one). A new run replaces the old block when it ends. *(Corrected after review: as first shipped this was false, the old block went at the press; it is true since the review fixes, see `## After review`, finding 2.)*
 
 ### 3. The plugin's switch
 - **Off:** the button goes (`ui.show` on `M.on()`). An already shown block stays readable with its Fix and Fix all open hidden; the file links still open.
@@ -162,7 +162,7 @@ Rows left:
 ## Defaults Reina should see at acceptance
 
 1. **Review's button reads "Review"** with the checklist glyph, not "◎ Review", and shows no counts. The counts are in its secondary-click scope menu.
-2. **Pressing Review after findings landed runs a new review.** Its block replaces the old one when it ends: one block per chat, the latest.
+2. **Pressing Review after findings landed runs a new review.** Its block replaces the old one when it ends: one block per chat, the latest. Until then the old block stays, with its outcomes and its Fix buttons working (since the review fixes; first shipped, it vanished at the press).
 3. **While the reviewer works, only the button says so.** The block appears when it ends.
 4. **No Dismiss on a finding.** A finding handed by Fix reads "Open" with no Fix until the agent settles it, which shows Agent on it while the agent works.
 5. **With Review off after an app restart, the old block doesn't come back** until Review is on again.
@@ -234,3 +234,146 @@ Rows left:
 - **Assumption:** a built-in with a no-op entry costs one tiny script load. The engine lists it like the others.
 - **Incidental finding:** the engine on this machine offers Claude Code. A mock Dev chat with an Auto reviewer would start a real Claude Code reviewer. Set Settings → Code review to Mock before pressing Review on any cloud Dev.
 - **Folders left:** `/tmp/cloud/u27b` (Dev run dir, script, trees).
+
+## After review
+
+Fixes for `u27b-review.md`, working tree only (nothing committed). Files: `apps/zgx/src/chat/review.rs` (host and its tests), `ui/screens/chat/review.luau`, `ui/chat_fixture.luau` (review section: `review_again`, `review_outdated`), `ui/tests/review_plugin.test.luau`, `ui/locales/{en,zh-Hans}.json` (`chat.review.outdated`, `chat.review.outdated_count`). `src/chat.rs`, `title_bar.luau`, `transcript.luau` and `row_props.luau` were not changed. No v2 copy changed. No `crates/**` change. Mock only.
+
+Each fix below was falsified: broken in place, the named test seen failing, then restored and seen passing (`chat::review` 12/12; the 7 `review_plugin` Luau tests 7/7).
+
+### 1. HIGH: a mock chat's Review can start a real reviewer: fixed
+- **Change:** `start_choice(r, owner_harness, mock)` sends `Harness { harness: Mock }` whenever the owner chat's harness is Mock or `ZERON_ZGX_MOCK=1`. This wins even over a pick of the chat's own. Otherwise it sends the chat's pick, or none, so Settings → Code review's reviewer runs. The run records that choice (`begin_start`).
+- **Test:** Rust `a_mock_chat_or_a_mock_dev_reviews_with_the_mock_agent_whatever_settings_say`. It covers a mock chat, a mock Dev with a Claude chat, and a mock chat with Claude Code picked. Through `begin_start`, the StartReview params carry `reviewer: {kind: harness, harness: mock}`.
+  - Broken (`if false`): it failed, with left `None`.
+- **Linux Dev** (`/tmp/cloud/u27bf`, port 27903, Xvfb, behaviour only):
+  - Setup: Settings → Code review left at **Auto** (`GetReviewSettings` → `{kind: auto}`). The engine lists `claude-code` installed and enabled.
+  - Run: Review was pressed on a mock chat whose worktree had a change.
+  - Result: the reviewer was **"Mock · mock-1"**, and its three findings landed. The engine log mentions Claude only in model discovery, and no claude process ran.
+- **Left (engine, outside scope):** the engine's `resolve_reviewer` treats an unavailable pick as "X is unavailable, so <Auto's pick> reviews instead". So if an engine does not offer Mock, a Mock pick still falls back to a real agent. That is the case for an engine run without `ZERON_HARNESS=mock`; `registry.rs offered` lists Mock only under that variable.
+  - Engine change to make: in `crates/engine/src/rpc.rs` `start_review`, a Mock owner (or a Mock pick that is unavailable) should refuse, or resolve to Mock, and never fall back to a real family.
+  - Row left: PARTIAL, engine.
+  - The Mac Dev (`zeron app launch --zgx --mock`) is assumed to give its engine `ZERON_HARNESS=mock`. U27b-M8 checks this.
+
+### 2. MEDIUM: the old block went at the press: fixed
+- **Change:** the host keeps the last finished run (`LAST`) when a busy run replaces it. This covers both a press (`begin`) and an adopted agent-started review (`adopt`), through `keep_last`.
+  - While the new run is busy, the block, its findings, outcomes, `fix`, `fix_open`, `outdated` and `reviewer` come from that run (`shown`).
+  - Its delegation keeps syncing, so outcomes still move.
+  - Its findings are refreshed on new counts.
+  - Fix and Fix all open act on it (`with_shown` swaps it in for `take_fixable` and `hand_failed`), handing to its own reviewer task.
+  - The kept run is dropped, and the row id moves, only when the new run ends (done, clean, unreadable, stopped or failed). A failed start that restores the previous run keeps the same block.
+- **Tests:**
+  - Rust `a_new_review_keeps_the_last_block_its_outcomes_and_fix_until_it_ends` checks four things: the block id stays `review:t1` while busy; findings and Fix all open stay; Fix on the old block stages its finding; once the new run reads, the block is `review:t2` (clean).
+    - Broken (`shown` ignores `LAST`): it failed with left `None`, "the old block stays while the new run is busy".
+  - Luau `pressed again, the landed block stays with its outcomes and Fix while the new run works` (fixture `review_again`) checks the Luau side does not hide a block while busy.
+    - Broken (Block hidden when `busy`): it failed at :149.
+- **Linux Dev:**
+  - Review was pressed over a landed block. While busy, the state read `busy=true`, `block=done`, 3 findings, `fix_open=3`, and `#review-block` was present.
+  - Fix on F2 gave "1 comment" while busy.
+  - When the new run ended, its block took the place.
+- **Report corrected:** the "Limit" line and Defaults item 2 above. The claim "A new run replaces the old block when it ends" was false as first shipped; it is true now.
+
+### 3. MEDIUM: outdated findings read "Open" with no word: fixed, as gpui does
+- **gpui's word and rule** (`crates/ui/src/composer/review_chip.rs` `render_review_findings`, proto `Finding::meta`, `ReviewRun::pill_suffix`):
+  - A finding whose `placement` is `Outdated` gets "· outdated" after its `id · path:line`, and its row is at 0.5 opacity.
+  - Its badge still reads its state ("Open").
+  - The pill adds "· N outdated", where N is `outdated()`: outdated findings with no outcome.
+- **Change:**
+  - The host publishes `outdated` per finding (placement Outdated) and the run's `outdated` count.
+  - The block shows "· outdated" after the place (mono, `$text.tertiary`), the row at 0.5, and the head "N findings · <reviewer> · N outdated".
+  - Locales: `chat.review.outdated` ("outdated" / "已过时") and `chat.review.outdated_count` ("{n} outdated" / "{n} 个已过时").
+- **Tests:**
+  - Rust `a_finding_whose_lines_went_away_says_it_is_outdated_as_gpui_s_meta_does`. A finding is placed on a real patch; then `apply_stats` gets an empty diff, as after a commit. The finding is open, not fixable, `outdated=true`, and the run's count is 1.
+    - Broken (`outdated` always false): it failed.
+  - Luau `a finding whose lines went away says outdated, as gpui's meta, and the head counts it` (fixture `review_outdated`).
+    - Broken: dropping the word failed at :161; dropping the count failed at :165.
+- **Linux Dev:** the agent's worktree was committed and the next turn ended. The head read "3 findings · Mock · mock-1 · 2 outdated", and F1 and F2 showed "· outdated" with no Fix. F3 (README, unanchored) kept its Fix.
+- **Not changed:** the header button still reads "Review" with the start label as its tip. gpui's chip would read "Review again" with "Some findings are outdated". U27b chose a fixed label (Defaults item 1); Reina to say.
+
+### 4. LOW: tests that could not fail
+- **Fixed:** Rust `the_button_s_reviewable_rule_follows_the_counts_and_the_run` checks the button's rule host-side:
+  - counts not loaded: false;
+  - no changes: false;
+  - changes: true;
+  - busy with no changes: true.
+  - Broken (`let reviewable = true;`): it failed, "counts not loaded yet".
+- **Named, not rebuilt:** Luau test 2's placement check rests on the fixture. Its comment now says so and names the Rust `place_at` test that covers placement. Luau test 5's "reload" is a Luau-side remount against the same fixture state; the host's re-insertion on publish is covered by the Rust placement test and the Linux Dev's reload step.
+
+### 5. LOW: no host guard against a second start: fixed
+- **Change:** `begin_start` returns nothing while the chat's run is busy, so `start` returns at once, with no `begin` and no StartReview.
+- **Test:** Rust `a_second_press_while_a_review_is_busy_starts_nothing`.
+  - Broken (guard `if false`): it failed.
+- **Linux Dev:** two presses about a second apart gave one reviewer.
+
+### 6. LOW: only the header's chat got its block back after a restart: fixed (host side)
+- **Unwatched chats:** `place` (called from `publish_messages` for every View's chat) adopts a reviewer child once per chat, through `adopt_unwatched`.
+  - It runs only once the chats' list has been heard, and only for a chat with a review child, so no entry is made for other chats and no counts are loaded.
+  - It then defers `chats_changed` to a task, so `publish_messages` never re-enters itself.
+  - So a split's other pane, or a lane, gets its block back after a restart, including with the built-in off: the block stays readable and its actions are hidden.
+  - Test: Rust `a_chat_shown_before_it_is_watched_gets_its_review_back`.
+    - Broken (no adopt): it failed.
+- **Race:** `watch` no longer fixes the scope at Uncommitted before the chats' list holds the chat. It waits (`UNSEEDED`), and `chats_changed` chooses the scope (Branch for a worktree chat) and loads the counts once the chat is known.
+  - Test: Rust `a_watch_before_the_chats_list_waits_for_it_and_counts_from_the_turn_it_saw`.
+    - Broken (scope fixed early): it failed with left `Some(Uncommitted)`.
+    - Broken (no seeding once known): it failed with left `None`.
+- **Not proven on a Dev:** a split pane after a restart. That is U27b-M9.
+
+### 7. LOW: "· Auto" as the reviewer's name: fixed
+- **Change:** `reviewer_name` uses, in order:
+  1. the reviewer child's harness and model;
+  2. else whom StartReview named (its `reviewer` field, the engine's `Reviewer::name()`, gpui's fallback: Auto's resolved agent or profile, or "the chat's agent"), kept per task (`NAMED`);
+  3. else the picked agent or profile's label.
+  
+  Auto alone names no one, so the head shows just "N findings".
+- **Test:** Rust `the_head_names_who_reviewed_never_auto`.
+  - Broken (Auto's label allowed): it failed with left `Some("Auto")`.
+- **Limit:** after an app restart, `NAMED` is empty. A child with no config then shows no name.
+
+### 8. LOW: the first turn change after `watch` could be missed: fixed
+- **Change:** `watch_now` seeds `TURNS` with the chat's turn as it stands, so the next change reloads the counts.
+- **Test:** the same Rust test as 6's race, at its `turn_moved` assertion.
+  - Broken (seed removed): it failed at that line.
+
+### Seen on the Linux Dev, not fixed
+A worktree chat's scope read `uncommitted`, not `branch`. That works for the counts, since the worktree's uncommitted diff counts. Whether the chat lacked `workTree` when watched, or the list came first, was not checked. Recorded only.
+
+### Tests run
+- **By name:**
+  - `cargo test --bin zeron-zgx -- chat::review`: 12 passed (8 new).
+  - The 7 `review_plugin` Luau tests by name: 7 passed (2 new).
+  - `zgx test ui "Review"`: 10 passed.
+- **Full suites:** see the numbers below. Another thread was editing the tree during the run, with U27a/U27d files modified (`chat.rs`, `chat_pending_tests.rs`, composer, session stats, `transcript.luau` and others). Any new red outside the review files is checked against those edits below. A second Dev (`/tmp/cloud/u27d`) was also up on Xvfb :99, so no layout shot was taken: root shots showed that Dev's window.
+
+**Full suites:** run once each, through `cloud/full.sh u27bf` and `/tmp/cloud/compare.sh`. Output is in `/tmp/cloud/u27bf-compare.txt`, with logs `/tmp/cloud/u27bf-{ui,host}.log`. No Dev of mine was running during the run.
+
+| Suite | Passed | Failed | New reds | Fixed |
+|---|---|---|---|---|
+| UI (`zgx test ui`) | 1426 | 9 | none: the 9 are the baseline's | none |
+| Host (`cargo test --no-fail-fast --tests`) | 673 | 14 | 1 | none |
+
+- **The one new host red:** `plugins::official::tests::zeron_v2_is_in_step_with_the_default`, 13 of the 14 being the baseline's.
+  - It names `screens/chat/composer.luau` and `screens/chat/lane_tab.luau`.
+  - Those files are the other thread's: they and their v2 copies are modified in the tree.
+  - It is not this fix's: no v2 copy and neither file was touched here. The Lead's `ZERON_V2_BLESS=1` settles it once that thread lands.
+- **The 12 `chat::review` tests** were green in the full host run.
+
+### Mac proof additions
+- **U27b-M8 Auto still reviews with Mock.**
+  1. Launch zgx Dev 60 (`zeron app launch --zgx --mock --n 60`). Leave Settings → Code review at **Auto**. Do not set it to Mock: this step proves the fix. Claude Code installed and enabled on the Mac is the case under test.
+  2. Make a mock chat with a change in its worktree, and send one prompt.
+  3. Press Review. The block's head must read "… · Mock · mock-1" (or "Mock"). No `claude` process may start: `pgrep -fl claude` before and after, compared.
+  4. If the engine's note says "Mock is unavailable", stop. Report that the Dev engine lacks `ZERON_HARNESS=mock`; that is the engine row above.
+  5. For every other U27b step, still set Code review to Mock first, as a second guard.
+- **U27b-M9 Block in a split's other pane after a restart.**
+  1. On Dev 60, land a review in chat A.
+  2. Split, with chat A in the second pane and chat B in the header.
+  3. Quit Dev 60 with the engine kept, then launch it again.
+  4. Chat A's pane shows its block with outcomes, without focusing it. Shot: `shots/u27b-m9-split.png`.
+- **U27b-M10 Old block during a new run.**
+  1. With a landed block, set `ZERON_MOCK_DELAY_MS=20000` on the Dev's engine (or use the 4 s mock script) and press Review again.
+  2. The block stays in place: the transcript does not jump, and Fix works.
+  3. Shot it while the button reads Reviewing: `shots/u27b-m10-again.png`.
+  4. When the run ends, the new block takes the old one's place.
+- **U27b-M11 Outdated.**
+  1. Commit the chat's worktree after a review with open findings, then end a turn.
+  2. Shot the block in dark and light: `shots/u27b-m11-outdated-{dark,light}.png`.
+  3. Check the "· outdated" meta, the 0.5 row and "· N outdated" in the head, against gpui Dev 72's findings card (`ZERON_OPEN_DIALOG=review-findings`, its meta at `text_faint`).

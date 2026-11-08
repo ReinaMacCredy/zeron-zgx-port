@@ -492,3 +492,51 @@ Dev 64 (`zeron app launch --zgx --mock --n 64`, isolated per AGENTS.md), mock ch
 - **U27a-M9: notice line under the deck pill.**
 - **U27a-M10: side chat and split pairing.**
 - **U27a-M11: Edit at rest and the side tab clamp.**
+
+## U27b Review as a built-in plugin (from u27b-report.md)
+
+- **U27b-M1 Header button.**
+  1. Launch zgx Dev 60 (`zeron app launch --zgx --mock --n 60`). First set Settings → Code review to Mock.
+  2. Open a mock chat in a git project and leave an uncommitted change. Send one prompt; the button shows after the turn.
+  3. Shot `#titlebar-actions` in dark and light: `shots/u27b-m1-header-{dark,light}.png`. Compare with mockup section 2 ("◎ Review" beside the header icons) and with Git's `+N −M` toggle beside it.
+  4. Sample the label (`$text.secondary`, `$text.primary` on hover) and the hover wash against the panel toggle's.
+  5. Check the tooltip reads "Review uncommitted".
+  6. Press: "Reviewing" and dimmed. Secondary click: the scope menu, a real popup, captured with popcap. Pick Latest turn and see the menu's check move.
+- **U27b-M2 Findings block.** Same Dev:
+  1. Run Review with a mock reviewer replying three findings (the fence in `/tmp/cloud/u27b/mock-script.json`, set as the engine's `ZERON_MOCK_SCRIPT`).
+  2. Resolve F1 fixed and F3 skipped (`ResolveReviewFindings`, as in the Dev steps above).
+  3. Shot the block in both themes: `shots/u27b-m2-block-{dark,light}.png`.
+  4. Sample the Bug pill (gpui: danger at 0.14 wash) and the Risk pill (danger at 0.6, never yellow). Sample ✓ Fixed (`$success`) and Skipped (`$warning`) against gpui's `badge_look` from Dev 72's findings card (`ZERON_OPEN_DIALOG=review-findings`).
+  5. Check the block's fill (`$surface.raised`) is not milky against the transcript.
+  6. Check the window at three heights.
+- **U27b-M3 Frames.** `zeron app frames` over 10 s idle with the button and the block shown: must be 0. Then a press through to the block landing, against the previous commit's idle on the same chat.
+- **U27b-M4 Built-in switch.**
+  1. Settings → Plugins: Review is listed as built-in (U27c draws the group).
+  2. Turn it off: the button goes, and the block stays without Fix and Fix all open. On: both come back without a reload.
+  3. Reload Zeron: the switch is kept.
+- **U27b-M5 Fix to composer.** Fix on one finding gives one comment chip ("1 comment"). Open its list: the finding's `path:line` and "Risk: title". Send, and the agent's turn shows the finding Agent on it while it runs. Fix all open stages only the open ones.
+- **U27b-M6 Reload, switch, restart.**
+  1. Reload interface (⌘⇧R or the palette): the block stays in place.
+  2. Switch to another chat and back: the same.
+  3. Quit Dev 60 with the engine kept, then launch again: the block is rebuilt with its outcomes.
+- **U27b-M7 v2.** Under the zeron-v2 template, a side chat lane with a review shows its block (RowProps). No v2 file changed.
+- **U27b-M8 Auto still reviews with Mock.**
+  1. Launch zgx Dev 60 (`zeron app launch --zgx --mock --n 60`). Leave Settings → Code review at **Auto**. Do not set it to Mock: this step proves the fix. Claude Code installed and enabled on the Mac is the case under test.
+  2. Make a mock chat with a change in its worktree, and send one prompt.
+  3. Press Review. The block's head must read "… · Mock · mock-1" (or "Mock"). No `claude` process may start: `pgrep -fl claude` before and after, compared.
+  4. If the engine's note says "Mock is unavailable", stop. Report that the Dev engine lacks `ZERON_HARNESS=mock`; that is the engine row above.
+  5. For every other U27b step, still set Code review to Mock first, as a second guard.
+- **U27b-M9 Block in a split's other pane after a restart.**
+  1. On Dev 60, land a review in chat A.
+  2. Split, with chat A in the second pane and chat B in the header.
+  3. Quit Dev 60 with the engine kept, then launch it again.
+  4. Chat A's pane shows its block with outcomes, without focusing it. Shot: `shots/u27b-m9-split.png`.
+- **U27b-M10 Old block during a new run.**
+  1. With a landed block, set `ZERON_MOCK_DELAY_MS=20000` on the Dev's engine (or use the 4 s mock script) and press Review again.
+  2. The block stays in place: the transcript does not jump, and Fix works.
+  3. Shot it while the button reads Reviewing: `shots/u27b-m10-again.png`.
+  4. When the run ends, the new block takes the old one's place.
+- **U27b-M11 Outdated.**
+  1. Commit the chat's worktree after a review with open findings, then end a turn.
+  2. Shot the block in dark and light: `shots/u27b-m11-outdated-{dark,light}.png`.
+  3. Check the "· outdated" meta, the 0.5 row and "· N outdated" in the head, against gpui Dev 72's findings card (`ZERON_OPEN_DIALOG=review-findings`, its meta at `text_faint`).
