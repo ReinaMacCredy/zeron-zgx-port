@@ -232,3 +232,86 @@ Against gpui `Zeron Dev 72` (`scripts/run-macos-dev.sh`, isolated, on a dead edg
 - **U24-M15 zgx core: a secure field's value in the inspect and accessibility trees.** A change to make on the zgx fork (`ReinaMacCredy/zgx`, `zeron-fork`), not made here: `crates/zgx-script/src/driver.rs` `tree_lines` prints a secure editor's value (`textbox "Secret" ="…"`) and its text child; mask both (dots, or no value), and give the accessibility value of a secure editor the same mask (`crates/zgx/src/` accessibility node building for editors). Then on the Mac: type `tskey-test` in the secret card, run `zeron app tree --target "Beta Dev 60"` and Accessibility Inspector on the field: neither shows `tskey-test`.
 - **U24-M16 split pane rows.** zgx Dev 60, two chats side by side (split), the second the M2 mock chat: in the right pane, Save securely on the secret card sends (the turn goes on), Log in on the signed-out error opens Settings > Providers, a `/model` chip changes that chat's model, and `parse.rs` has its glyph and opens. Then the same in a side-chat lane.
 - **U24-M13 reading place feel.** In a long mock chat, scroll up to the middle. Have the agent answer a question above the view (the script's ask) and an image load above (a slow `files.chat_image`). Nothing in view moves. Then steer mid-turn: no jump.
+
+## U25 Phase 3 tools: right panel, terminal, review, computer use (from u25-report.md)
+
+- **U25-M1 v2 bless.** `ZERON_V2_BLESS=1 cargo test --bin zeron-zgx zeron_v2_is_in_step` after reading the three v2 diffs. They are below; each copy got the same change as its main file.
+- **U25-M2 tab dot and badge.**
+  1. zgx Dev 60 (`zeron app launch --zgx --mock --n 60`) and gpui Dev 72, each with a mock chat that has a running subagent and a working side chat (the mock script's spawn).
+  2. Open both lanes as panel tabs. Shot the strip in both themes: `shots/u25-m2-tabs-{dark,light}-{gpui,zgx}.png`.
+  3. Sample the dot (gpui #2b7fff) and the tile's wash (gpui `wash(0.08)` on child tabs only).
+  4. Check the mark size, 12 against 14, and say whether zgx's tile on every tab reads right.
+  5. Let the subagent finish: the dot goes.
+- **U25-M3 chat background under a side chat.** Set a picture as the chat background (Appearance). Open a side chat tab in the panel, then shot the window: does the artwork run on under the side chat as gpui's `right_chat_layer` does? Compare with gpui Dev 72 at 1400×900 and at 1100×800.
+- **U25-M4 panel motion and terminal feel.**
+  - In a long mock chat scrolled to the middle, open and close the panel (⌘E). The line read stays put through the tween; record `zeron app frames` during it.
+  - Open a terminal tab: type at once, no click. Run `vim`, then Esc: vim leaves insert mode and the terminal keeps the keyboard. ⌘K and ⌘J go to the app.
+  - Switch to another chat and back: the shell's history is there.
+  - Idle `zeron app frames` over 10 s with the panel open, a terminal idle and a file open: must be 0, or the caret's blink only (compare with HEAD's build).
+- **U25-M5 review, live, mock only.**
+  1. Set the Code review default reviewer to the mock harness (`harness-prefs.json` `review`), so nothing real runs. Do not use Auto, which picks Claude Code or Codex.
+  2. Use zgx Dev 60 on a mock chat whose project is a git repository with uncommitted changes.
+  3. Expect: the chip "Review +N −M"; a click gives Reviewing; the pill shows the reviewer.
+  4. Have the mock reviewer end with a ```` ```zeron-review ```` block of two findings (a `ZERON_MOCK_SCRIPT` turn).
+  5. Expect: the chip "2 findings"; a click opens the card, with Bug and Nit, Open, the places.
+  6. Fix 2 remaining: two comment chips on the composer. Send: the agent's `resolve_findings` marks one Fixed with a commit and one Skipped with a note, and the card says so.
+  7. Dismiss one: it goes.
+  8. Scope menu: Latest turn's counts, and the pick follows.
+  9. Shot the chip and the card beside gpui's, sample the Bug and Risk inks (Risk "muted red, never yellow", Reina's pick), and compare the card's fill with gpui's card A.
+- **U25-M6 html_preview and the agent browser, plan.**
+  - On the zgx fork (`ReinaMacCredy/zgx`, `zeron-fork`): a windowless `ui.webview` that loads HTML at a width and gives back a PNG, the content height and the console (`crates/zgx-desktop`, WKWebView on macOS, WebKitGTK on Linux).
+  - Then in zgx: `src/previews.rs` (or a new `src/html_preview.rs`) watches `WatchHtmlPreviewHost`. It answers each request with `RespondHtmlPreview`, after gpui's `preview_host.rs` (`CONSOLE_SCRIPT`, `MEASURE_SCRIPT`, `MAX_CAPTURE_HEIGHT`, `MAX_PNG_WIDTH` 1600, the `preview.zeron.invalid` origin).
+  - The agent browser host (`browser/automation.rs`, `control_host.rs`, `control_admission.rs`) rides the computer host's registration (M7), with the panel's browser tabs as its targets.
+- **U25-M7 computer use, the move plan.** Move these files from `crates/ui` into a new `crates/computer-host` (a root workspace member, a path dependency of apps/zgx under `cfg(target_os = "macos")`):
+  - `crates/ui/src/computer/host.rs` and `host/{client,process,seams,support,tests}.rs`;
+  - `runtime_ownership.rs`, `desktop_lifecycle.rs`, `cursor_preference.rs`;
+  - `browser/control_admission.rs`.
+
+  Fix the paths: `crate::computer::runtime_ownership` becomes `crate::runtime_ownership`, and `crate::browser::control_admission` becomes `crate::control_admission`. The dependencies are `async-trait`, `futures`, `serde_json`, `tokio`, `libc`, `zeron-proto` and `zeron-rpc`. Test with `cargo test -p zeron-computer-host` on Linux (`host/tests.rs` spawns stand-in drivers).
+
+  Then, in this order:
+  1. In `crates/ui/src/computer.rs`, replace the `host`, `runtime_ownership`, `desktop_lifecycle` and `cursor_preference` modules with `pub use zeron_computer_host::…`. Make `pub` what `native/*.rs`, `registration.rs` and `lib.rs:236` (`sweep_orphaned_cua_drivers`) use. Run `cargo check -p zeron-ui` on the Mac.
+  2. Split the gpui-free half of `registration.rs` (`run_host_registration`, `serve`) into the crate.
+  3. In zgx: install and register the desktop host on macOS (`DesktopHost` without `gpui::Global`), then the consent and foreground cards in ds/transcript_rows from zeron_proto `computer::presentation`, then Settings > Computer use.
+- **U25-M8 upstream PRs.** None was named in the brief.
+
+Part 2:
+
+- **U25-M20 computer cards, looks.** The engine asks consent only when an agent's computer tool reaches a registered desktop host, which zgx doesn't have yet (M22). Two ways:
+  - **Live:**
+    1. gpui Dev 72 hosts computer use. In Settings → Computer use, turn Computer control off, so each app asks.
+    2. A mock script turn calls `zeron.computer_click` on Ghostty, then on Safari with `foreground`.
+    3. Have zgx Dev 60 (`zeron app launch --zgx --mock --n 60`) watch the same engine, if a Dev can be pointed at it.
+  - **Fallback:** take the zgx side from the fixture, `zgx test ui "computer: a consent card"`, with a snapshot hook added for the shot.
+  
+  Then:
+  1. Shot both apps' consent and foreground cards, the settled rows and the notes, in both themes: `shots/u25-m20-{consent,foreground,notes}-{dark,light}-{gpui,zgx}.png`.
+  2. Sample the card fill (gpui `ink(0.045)` against zgx's `$surface.raised`), the risk border (gpui warning at 0.4, zgx's `$zeron.tone.warning.edge` at 0.28: fix it if it reads weaker), the risk wash (0.12 both), the primary button and the 32 tile.
+  3. Check the 28-high buttons, Allow last and filled.
+  4. Click Allow: the card becomes "Allowed Ghostty for this task" at once.
+- **U25-M21 settings pages, looks and feel.** In zgx Dev 60 on the Mac:
+  1. Open Settings → Computer use and Code review beside gpui Dev 72's pages, in both themes, at 1400×900 and 1100×800: `shots/u25-m21-{computer,review}-{dark,light}-{gpui,zgx}.png`.
+  2. Check the status line's dot colours, the chips where zgx uses a segmented control, and Fill/Rim with their swatches.
+  3. Flip Computer control, then reopen the page and quit and relaunch: it stays as set (the engine's).
+  4. Pick Claude Code, then a model and High: StartReview from the review chip uses them. Check the review task's harness and model in the engine's TaskStatus, with a mock reviewer only (as U25-M5).
+  5. Run `zeron app frames` over 10 s idle on each page: it must be 0.
+- **U25-M22 the zgx desktop host, the plan (step 4).** In this order:
+  1. **Move the registration loop.** `crates/ui/src/computer/registration.rs` `run_host_registration`, `run_host_registration_with_reset` and `serve` move into `zeron-computer-host`. They take `&zeron_rpc::Client` (what `EngineHandle::client()` returns) instead of `EngineHandle`, and `crates/ui` passes `engine.client()`. Run `cargo check -p zeron-ui` and `cargo test -p zeron-computer-host`.
+  2. **A zgx host module.** New `apps/zgx/src/computer.rs` under `cfg(target_os = "macos")`:
+     - build `CuaDriverHost` (`CuaDriverHostOptions::new(bundled cua-driver, bundle id, warm)`), with the driver path as gpui's `computer/driver.rs` `bundled_binary`;
+     - run the moved loop on the engine's client. zgx's `engine::get()` would need its `zeron_rpc::Client`, or the loop takes a small trait for `subscribe` and `call`;
+     - on startup, call `sweep_orphaned_cua_drivers` (gpui `lib.rs:236`);
+     - feed `SetComputerSettings`' cursor colours to the host (gpui `apply_cursor_colors`).
+  3. **Native pieces.** Shield, frame tap, Escape monitor, desktop events and status item stay gpui's `native/*` (AppKit and objc2). They are ported or shared only after the host runs: each takes a `seams` trait from the crate.
+  4. **Then:** the preview card over `WatchComputerEvents`, and the presence glyphs.
+- **U25-M23 macOS-only pieces for the cards and Settings.** A zgx host action reports Accessibility, Screen Recording and Input Monitoring (gpui `appshots::capabilities`, `missing_computer_permissions`). With it:
+  - the Setup card names the missing ones, with Set up opening Settings → Computer use's permission rows (gpui's `permission_guide.rs`), else "Computer control is ready";
+  - the attention row gets its Set up;
+  - Left open's Show gets an `app.activate_named` action (gpui `appshots::activate_app_named`);
+  - the cards and the allowed apps get the running app's icon (gpui `running_app_icon`, `presentation_icon`), as PNG data the card's tile shows.
+- **U25-M24 `crates/ui` and build checks on the Mac.**
+  1. `cargo check -p zeron-ui`: the re-exports, `pub` visibility through `native/*`, and the constant assert in `computer.rs`.
+  2. `cargo test -p zeron-ui --lib -- --test-threads=1`, where `computer::host::tests` no longer exists, and `cargo test -p zeron-computer-host` twice in full parallel. If `crates/ui`'s copy was flaky before the move, it was the same tracing cause.
+  3. `cargo build` in `apps/zgx` on the Mac: the new macOS dependency compiles zeron-rpc and zeron-sync there. Decide whether to align the 12 lock versions that differ from the root's (`rand 0.8.8`, `generator 0.8.12`, `twox-hash 2.1.5`, `windows-* 0.100.0` and others) with `cargo update -p … --precise`.
+  4. Consider moving `CUA_HOST_CALL_TIMEOUT_MS` and `COMPUTER_USER_INTERACTION_QUIET_MS` into `zeron_proto::computer`, so the mirror and its assert can go. That touches `crates/engine` and `crates/proto`, outside this brief.
+- **U25-M25 v2 bless.** Nothing to bless for part 2.
