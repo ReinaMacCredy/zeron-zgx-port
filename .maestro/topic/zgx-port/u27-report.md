@@ -222,3 +222,99 @@ No. None of the files touched has a copy under `ui/templates/zeron-v2/`.
 ### Carried settings
 
 None new: every setting this part adds is the engine's (routing, delegation, auto-resume) or the theme library's file, which either app reads.
+
+## Part 2: Palette, shortcuts and menus
+
+Suite tag `u27c`. Base HEAD `66f7b3b` (parts 1 and 1b committed). Scope: in `## Command palette, shortcuts, menus, dialogs, toasts, popovers, links`, the four palette sections, `### Keyboard shortcuts` and `### App menus`; dialogs, toasts, popovers and links (part 5), PR/Git, pages and updates not started. Usage A rows first, then B, then cheap `-` rows. Mock only, nothing signed in, no network; the seven variables unset for every run. No `crates/**` change, no zgx core change, no rustfmt. Known limit kept: in these tests a shortcut reaches no command, so commands are run directly and the real keys are on the Mac list (U27-M15).
+
+### What was built
+
+| Section | Rows (usage) | What changed | Proven by | Layer |
+|---|---|---|---|---|
+| Palette habit | Open, type, arrows, Enter, Esc, focus returns, results never jump (brief); Escape closes at once and restores focus (-) | Escape at the palette's root closes it at once, typed text and all, as gpui's (root page `escape_closes`, set by `screens/shell/palette.luau`; the footer's Esc says Close there). A page opened over it (New chat in…, New project's steps inside ⌘K) still goes back first; the New project palette (⌘⇧N) keeps its step-by-step Escape. Focus goes back to whatever had it (the composer, a sidebar row): `ui.modal`'s own return. | Luau `palette_habits`: "opens over the composer…", "Escape gives the keys back…", "arrows move the highlight round the ends…", "typing on, a row that stays a hit keeps its place and the card its top" | Luau |
+| Palette drag | Lift a thread row; drop on composer, split; unaccepted drop returns, Escape cancels (A, 3 rows) | `ds/command_palette.luau` Item `drag { payload, ended }`; `palette.luau` gives every unarchived session row the sidebar's payload (`{ session = id }`) and sets `split.dragging` while it is carried, so the composer's drop zone (a mention chip) and the split take it as they take a sidebar row. The palette closes once the drag holds the row (`ui.after(0)`: closed inside `on_drag`, the row went before the drag held it and its end went unheard); an accepted drop leaves it closed and forgets the search; one nothing takes (or Escape, zgx's own drag cancel) brings it back with its search, scope and the field's focus. | Luau "a lifted row let go where nothing takes it…" (falsified). The hide and the drop need frames while the pointer moves, which a test's `app:drag` does not give (the modal's scope still holds the composer): U27-M16 | Luau, Mac |
+| Palette tabs | Cmd+1 to Cmd+4 outrank session jumps (-) | The menu's `shell.session_N` (which has ⌘1–9 before any field) first asks `CommandPalette.scope_key(n)`, the pattern of ⌘L's `type_path`: open at its root, the palette takes its Nth scope; closed, the jump. ⌘5 is Settings when Files shows. Also in the v2 copy of `screens/shell/init.luau`. | Luau "with the palette open, the menu's ⌘1–⌘4…" (falsified) | Luau |
+| Palette sections | Recent Threads, the focused one aside (A) | With nothing typed the chat open is left out (Item `search_only`) and found again by typing, as gpui's `recent_threads`. Sessions already list by last activity under All (six, then Show all). | Luau "the chat open is left out…" (falsified) | Luau |
+| Palette results | Child threads found by search (A); thread row branch setting-gated (A) | Side chats (`sessions.now.children`) are session rows found only by search, opened in their parent (`lanes.open_thread`). A row's branch and agent mark follow the sidebar's Show, read from its `ui.shared("sidebar.view")` (the palette loads nothing of the sidebar's: requiring it blew the templates fixture's time budget). | Luau "…side chats come by search alone", "a row's keys follow…" (both falsified) | Luau |
+| Palette actions | New chat cap follows the keymap (A); Cmd+K cap at the field's end (-) | Each command row's cap (New chat, New project, Toggle sidebar, Archive session, Settings) is `keys.combo` of its command, so a rebind in Settings → Shortcuts shows at once; the field's end shows ⌘K's own cap (root `shortcut`, rebound too). | Luau "a row's keys follow Settings → Shortcuts…" (falsified) | Luau |
+| Palette and Settings | The Lead's ask: entries reach part 1/1b's pages | Every Settings page was a "Settings: <page>" row already (Chat, Tools, Routing, Experimental checked). New: each setting's row in Settings search's index (`screens/settings/search.luau` `rows()`) is a palette row under "In Settings" (title, "Page · Section" hint, its search words), listed only once something is typed, five under All and the rest in the Settings scope; Enter opens Settings at the row, lit, as Settings search does. Shortcuts' rows are left out (their titles are the commands' own). Made once per index revision and locale. zgx's addition: gpui's palette has no setting rows. | Luau "a setting found by its name opens Settings at its row…" (falsified twice: rows dropped; listed with nothing typed) | Luau |
+| Shortcuts | Cmd+, toggles (-) | A second ⌘, leaves Settings, back where the chats were (gpui's `toggle_settings`). Also in the v2 copy. `settings_compaction`'s "back on the page" step no longer presses ⌘, inside Settings (it now would leave). | Luau "⌘, opens Settings and a second leaves it…" (falsified) | Luau |
+| Shortcuts | Cmd+U, Cmd+;, Ctrl+Tab held switcher, Cmd+W cascade (stale MISSING/PARTIAL) | No change: in `keys.luau`/`init.luau` since U10 to U26, each with its test (appearance_frame, panel_home, session_switcher, session_tabs). Verdicts corrected. | read | - |
+| App menus | Edit menu: Undo, Redo, Cut, Copy, Paste, Select All (-, 6 rows) | `src/menu_bar.rs`: an Edit menu after File with zgx-desktop's standard items (Undo, Redo / Cut, Copy, Paste / Select All, then the scripts' Find), in Zeron's bar and its fallback. Their keys are held from the start, so a plugin asking ⌘C goes without it (its Plugins row says it's Zeron's Copy) rather than the platform refusing the whole bar. On macOS zgx-desktop's `edit_keys` gives those keys to zgx's view first; on Linux the standard items bind no key (ctrl+c in a terminal unchanged). | Rust `menu_bar_tests::the_edit_menu_has_the_platform_s_items_and_keeps_their_keys` (falsified) | Rust |
+
+Strings: one new key in each locale (`shell.palette.in_settings`: "In Settings", "在设置中"), written with the `spend` line kept as it was; no `ds.*` key, so `ui/ds/locale_en.luau` is unchanged.
+
+### Tests and falsification
+
+New: Luau `apps/zgx/ui/tests/palette_habits.test.luau` (10 tests); Rust `menu_bar_tests::the_edit_menu_has_the_platform_s_items_and_keeps_their_keys`. Changed: `settings_compaction.test.luau` (one step, above). All green alone.
+
+Falsified, each restored and green again:
+- **Focus return (the brief's).** A composer refocus added as the palette closes (`refocus()` when `view.palette` goes false): "Escape gives the keys back to whatever had them, not to the composer" failed at line 81 (`expected false to be true`: the sidebar row lost the keys). Unmounting the palette instead of closing its modal did not break the return (zgx restores focus on a removed scope too), so that is not a risk here.
+- **Escape at once.** `escape_closes = false`: "opens over the composer…" failed at line 59.
+- **Results never jump.** The card centred instead of top-held: "typing on…" failed `expected 373 to be 318`.
+- **Chat open aside.** `search_only` dropped from the open chat: failed ("Write the docs" listed). **Side chats.** `now.children` not read: failed.
+- **Setting rows.** Not listed: "a setting found…" failed at line 174; listed with nothing typed (`search_only` ignored): failed at line 175 (the Settings scope's count).
+- **Keymap caps.** New chat's cap the literal `cmd+n`: "a row's keys follow…" failed at line 199. **Branch gate.** The branch always given: failed at line 216.
+- **⌘1–4.** `scope_key` skipped: failed `expected "/session/a2" to be "/"`. **⌘, toggle.** The leave branch off: failed `expected "/settings/general" to be "/session/a2"`.
+- **Drag let go.** The field's refocus removed: "a lifted row let go…" failed.
+- **Edit menu (Rust).** The standard keys not held: failed `left: Some("menu accelerators must be unique") right: None`.
+
+### Suite comparison
+
+`/tmp/cloud/full.sh u27c` on the final tree (logs `/tmp/cloud/u27c-ui.log`, `u27c-host.log`, `u27c-compare.txt`):
+- **UI 1269 passed, 107 failed: no new red of mine.** 192 "script exceeded its time budget" lines this run (u27b's had 64): a burst of the machine's, not the tree's. Per-test times against u27b's run have a median ratio of 1.015 over 1176 tests, and the palette tests' are unchanged. `compare.sh` reran every new red that hit the budget alone: green, except eleven whose rerun hit the budget again at mount (`mount: shell_fixture.luau: … time budget`); I reran those eleven alone and each passed (`a first launch, nothing saved…`, `a new chat's page stays a card…`, `a pointer at rest under the cards…`, `a press outside the page closes the card too…`, `a rail button opens its section's card…`, `a rename opens what folds its row away`, `a run gone quiet and back…`, `a session's row shows its running subagents…`, `fingers across the page pull the pill in…`, `reordering inside a full Pinned…`, `with both levels on, pinning a session…`). The same budget red at mount happens on HEAD's ui copied aside (`the palette's In Files lists lines…`, once in 12). Five baseline appearance_frame reds passed this run, as in u27b. An earlier full UI run on this tree had one real new red, `settings_compaction` (⌘, now leaves Settings): fixed in the test.
+- **Host: not run in full.** The test binaries' link failed (`ld terminated with signal 7 [Bus error]`) with the disk at 519 MB free; I deleted `apps/zgx/target/debug/incremental` (1.3 GB) at once and did not build again (the 800 MB rule). Before that, `cargo test --bin zeron-zgx menu_bar`: 10 passed, 1 failed, the failure the Linux baseline's `menu_bar_tests::two_plugins_with_one_key_the_first_keeps_it`; the new Edit menu test green, and red when falsified. **The Lead needs to run the full host suite**, then `ZERON_V2_BLESS=1` (below). Disk at hand-off: 1.4 GB free, no incremental folder.
+
+### Rows left, with reasons
+
+Usage A:
+- Row drag, drop and the return (3 rows): built, PARTIAL until U27-M16 (the hide under the drag and the drop need frames mid-drag; no pointer tool under Xvfb here, no xdotool).
+- Capture Appshot chord, Cmd+I tray, Reasoning step keys: part 1's reasons stand (a modifier-chord listener and Input Monitoring; no tray, U26's default; no thinking-level step keys, and Cmd+= and Cmd+- are zoom here).
+- Open model menu takes Cmd+digit: PARTIAL. The picker's own ⌘1–9 works when it hears the key, but in the app the menu's session jump has it first. The fix is the palette's deferral on the picker's side: a `scope_key`-like register from `ds/model_picker.luau`'s key handler, which only gets its panel (`choose`) per key press and keeps its open state inside the picker; not done in this part.
+
+Usage B:
+- Open usage: "Settings: Usage" opens zgx's Usage page; a separate "Open usage" command would be a second door. PARTIAL, for the pages part.
+
+Usage C (not built): New terminal, New Claude Code CLI, New Codex CLI (⌘J is the terminal's door; the panel has no new-tab or CLI launch call), Open inbox, Open Supervisor, Tasks rows (no Supervisor by design; Inbox and Tasks as palette rows not reached), PR badge and PR search (`sessions.now` chats carry no pull request), Quick Capture as a global key (PARTIAL: app-level ⌘⌥N; a global hotkey is host work like Appshots').
+
+Usage `-`: sink out on close (motion, not reached); key cap on each tab (zgx shows each scope's count there); Searching…/Indexing… words, the search failure texts, Looking for recent files…, No recent files (the file search's state would have to reach the root's `status`/`note`, and a failure has no section to stand beside: not reached); file-type icons, folder rows, mono content lines with ranges, Import and Add action rows, Playbook rows (not reached; Playbooks have no RPC, part 1b); Cmd+S at shell level; Unhandled Tab focus walk and keyboard layouts (UNSURE, Mac); rebinding rows for shortcuts zgx lacks. App menus: About Zeron, Check for Updates…, Settings in the app menu stay PARTIAL: the application menu is zgx-desktop's, so an item there is a zgx core change (`crates/zgx-desktop/src/app_menu.rs`, where the menu with Services and Hide is made, ReinaMacCredy/zgx); What's New (D); Quit blocked by unsaved files (a host quit gate, not reached); Close Window in the Window menu (zgx's is File's Close, ⌘W's cascade).
+
+### Defaults Reina should see at acceptance
+
+- Escape closes ⌘K at once, typed text and all (gpui's); inside one of its pages it goes back a page first; New project's own palette (⌘⇧N) keeps stepping back.
+- With nothing typed, the chat open is not listed among Sessions (gpui's recent threads).
+- Setting rows in the palette under "In Settings" (zgx's addition; gpui's palette has none): only once something is typed, five under All, the rest in the Settings scope; Shortcuts' rows left out.
+- A palette row dragged out hides the palette; a drop nothing takes brings it back as it was.
+- A second ⌘, leaves Settings (gpui's toggle).
+- An Edit menu after File: Undo, Redo, Cut, Copy, Paste, Select All, then Find; a plugin cannot take those keys.
+- With the palette open, ⌘1–⌘5 pick its scopes rather than jumping to a session.
+
+### Mac proof list
+
+- **U27-M15: the real keys.** Dev 60 (`zeron app launch --zgx --mock --n 60`), a mock chat open, its composer focused. ⌘K: the palette opens, its field focused; type "tidy", Esc once: closed, and a letter typed lands in the composer. Again with a sidebar row clicked first: Esc gives that row the keys. ⌘K then ⌘2: the Sessions scope, the window stays on its chat; palette closed, ⌘2 jumps to the second session. ⌘, twice: Settings, then back to the chat. Also ⌘U (a wallpaper), ⌘; (side chat on a browser tab), ⌃Tab held (the switcher), ⌘W (the tab cascade), each against gpui Dev 72. Rebind New chat to ⌘⇧Y in Settings → Shortcuts: ⌘K's New chat row shows ⌘⇧Y; rebind Search: the field's cap follows.
+- **U27-M16: palette drag.** Dev 60 with two mock chats A and B, A open. ⌘K, type B's title, drag its row: the palette goes, the row's preview under the pointer. Drop on A's composer: a chip for B, the palette stays closed. Again onto the split's edge: B opens beside A. Again, let go over the sidebar's empty foot, then again pressing Escape mid-drag: each time the palette is back with B's title typed and its field focused. Compare gpui Dev 72's palette drag (memory `zeron-palette-drag`); shot the preview against the sidebar row's, both themes.
+- **U27-M17: Edit menu.** Dev 60's menu bar: Edit after File with Undo, Redo, Cut, Copy, Paste, Select All, then Find. In the composer: type, ⌘A, ⌘X, ⌘V, ⌘Z, ⇧⌘Z work, and each menu item does the same; in a focused terminal ⌘C copies (no interrupt); in the code editor its own undo. Against gpui Dev 72's Edit menu. A test plugin asking `cmd+c`: its Plugins row says the key is Zeron's (Copy).
+- **U27-M18: palette looks.** Dev 60 and gpui Dev 72, both themes, 1200 x 900: ⌘K's field cap against gpui's; type "follow": the "In Settings" section with "Follow-up behavior" and its "Chat · Composer" hint; Enter lands on the row, lit. Shots `shots/u27c-palette-{zgx,gpui}-{dark,light}.png`; sample the cap's fill and the hint's ink against the Files rows'.
+
+### Files touched
+
+- `apps/zgx/ui/ds/command_palette.luau` (Item `search_only` and `drag`, root `escape_closes`, `scope_key`, the search held across a drag, Settings rows capped under All).
+- `apps/zgx/ui/screens/shell/palette.luau` (the open chat aside, side chats, the sidebar's Show, the session drag payload, caps from the keymap, the field's cap, setting rows, `escape_closes`).
+- `apps/zgx/ui/screens/settings/search.luau` (`rows()`, `Hit.terms`).
+- `apps/zgx/ui/screens/shell/init.luau` and its v2 copy `apps/zgx/ui/templates/zeron-v2/screens/shell/init.luau` (⌘, toggle, ⌘1–9 asking the palette first).
+- `apps/zgx/src/menu_bar.rs` (Edit menu), `apps/zgx/src/menu_bar_tests.rs` (test).
+- `apps/zgx/ui/locales/en.json`, `zh-Hans.json` (one key each).
+- Tests: new `apps/zgx/ui/tests/palette_habits.test.luau`; changed `apps/zgx/ui/tests/settings_compaction.test.luau`.
+- `.maestro/topic/zgx-port/SURFACE-CHECKLIST.md` (24 verdict cells in the palette, shortcut and menu sections), this report.
+
+### v2 copies changed
+
+Yes: `apps/zgx/ui/templates/zeron-v2/screens/shell/init.luau` (the same two changes as `screens/shell/init.luau`). `zeron_v2_is_in_step_with_the_default` is the expected red until the Lead runs `ZERON_V2_BLESS=1 cargo test --bin zeron-zgx zeron_v2_is_in_step`.
+
+### Carried settings
+
+None: nothing here is a setting (the palette reads the sidebar's Show and the shortcut keymap, both kept already).
+
+### Incident
+
+`/opt/engmini/quit.sh`, after my one live Dev (pid 21548, launched for a drag check and abandoned: no chats and no pointer tool), also matched another Dev's engine by its command line (`pkill -f`): an app started at 04:36 (pid 31061, data under this session's scratchpad `dev/` folder, not launched by me) restarted its engine at once (pid 21832). Both left alone afterwards; Lead, check that Dev if it is yours.
