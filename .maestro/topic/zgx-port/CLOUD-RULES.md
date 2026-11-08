@@ -23,7 +23,7 @@ Every shot, colour sample, live frame count, keystroke timing, feel and hand che
 
 ## Still in force
 
-Mock only, never a real model; if mock truly cannot produce a row, say so, do not run Haiku or Luna here either (no credentials). Never sign in. Do not rustfmt `apps/zgx`. No comments except a one-line why. Strings in both locales (`ui/locales/en.json`, `zh-Hans.json`; `tools/i18n.py merge` regenerates `ui/ds/locale_en.luau`; undo its `spend` reformat). Do not touch `crates/**` unless the brief says. Do not split `shell.rs`, `transcript.rs`, `composer.rs`, `pickers.rs`. v2 copies (`ui/templates/zeron-v2/`) get the same change where it applies; the Lead runs `ZERON_V2_BLESS=1` last, tell the Lead which v2 files changed.
+Mock only, never a real model (this machine has a `claude` CLI on PATH, `/opt/node22/bin/claude`: an engine set to Auto can find it, so on any cloud Dev set Settings > Code review's reviewer to Mock before pressing Review, and never send on a non-mock chat; U27b found this); if mock truly cannot produce a row, say so, do not run Haiku or Luna here either (no credentials). Never sign in. Do not rustfmt `apps/zgx`. No comments except a one-line why. Strings in both locales (`ui/locales/en.json`, `zh-Hans.json`; `tools/i18n.py merge` regenerates `ui/ds/locale_en.luau`; undo its `spend` reformat). Do not touch `crates/**` unless the brief says. Do not split `shell.rs`, `transcript.rs`, `composer.rs`, `pickers.rs`. v2 copies (`ui/templates/zeron-v2/`) get the same change where it applies; the Lead runs `ZERON_V2_BLESS=1` last, tell the Lead which v2 files changed.
 
 ## zgx fork
 

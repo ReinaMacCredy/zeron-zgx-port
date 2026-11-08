@@ -464,3 +464,31 @@ Dev 64 (`zeron app launch --zgx --mock --n 64`, isolated per AGENTS.md), mock ch
 - **M138-S1: the session hover card after the settle's fix.** Dev N, the many-sessions mock seed. Rest the pointer on a sidebar row until the card shows, then move straight to the next row: the old card fades where it stood, the new one stands beside its own row, not offset. Then split two chats (drag a row to the page's right edge) and hover the sidebar's edge at its top, middle and bottom: the column-resize cursor each time. Save `shots/up138s-hover-card.png`.
 - **M138-S2: a working side chat's tab.** Dev N, a mock chat with a side chat whose turn runs (mock "long" script). The panel tab shows gpui's 7-point Working dot on the badge's corner and upstream's state mark at the tab's end; Reina decides whether both stay. Save `shots/up138s-lane-tab.png`, sample the dot against `$zeron.status.working`.
 - **M138-S3: the mention popover habits.** In a mock chat type `/re`, click the transcript: the popover should close (U27e fixes it; confirm). Type `/re`, click `/review` with the mouse, press ←: the caret moves in the draft (U27e; confirm).
+
+## U27a deck 1B (from u27a-report.md)
+
+- **U27a-M1: folded line, both themes, beside gpui.**
+  - zgx: Dev 60 (`zeron app launch --zgx --mock --n 60`), with its engine started with `ZERON_MOCK_TODO=1 ZERON_MOCK_DELAY_MS=700`. In a mock chat, send "hello mock", then queue "Then update the changelog" and "Run the tests again" during the turn. Shoot the composer, `shots/u27a-folded-{dark,light}.png`.
+  - gpui: Zeron Dev 72 with two queued messages and the todo panel; gpui has no deck. Save `shots/u27a-gpui-queue-{dark,light}.png`.
+  - Sample the deck pill's glass against the Scroll to end pill's (they should match: both use `glass.style(…, "menu")`), and the text ink of "2 queued" against the tertiary "·".
+- **U27a-M2: open Queue and Plan tabs against gpui's rows and todo panel.**
+  - Dev 60, same chat. Open Queue, then Plan. Save `shots/u27a-open-queue-{dark,light}.png` and `u27a-open-plan-{dark,light}.png`.
+  - Compare against gpui's queue rows (queue.rs: 32 rows, 12.5 text, 72-wide primary action) and todo panel. Sample the row hover fill and the tab thumb (`$zeron.composer.deck.thumb`).
+  - Hover a row: Edit appears. ✕ is at .72 at rest.
+  - Name the differences: the "1." number column, Edit under the pointer only, ✕ glyph in place of the trash.
+- **U27a-M3: pill row and deck pill stacked.**
+  - Dev 60, a chat with a running background shell and subagents (a mock seed with `ZERON_MOCK_BACKGROUND`, or the U17 recipe) plus two queued messages, at 1200 × 900 and at 760 × 900. Save `shots/u27a-stack-{wide,narrow}-dark.png`.
+  - Check: no overlap; the Agents tiles, ? Waiting and Shells are unchanged; the Waiting card opens above the raised row.
+  - Feel: the row's 36 pt rise eases (180 ms) as the first message queues and as the deck opens or folds; the composer's input does not move.
+- **U27a-M4: frames.** Dev 60, deck folded at rest, then the Plan tab open at rest, after the turn ends. `zeron app frames --target "Beta Dev 60"` over 10 s must read 0 each time. Also record the frames during an open or fold. Baseline is the previous commit (no deck: 0 idle). Linux read 0 and 0.
+- **U27a-M5: side chat and split.** Dev 60, open a side chat (⌘;) and a split, and queue two messages in each while it works. Check:
+  - the folded line fits a narrow composer
+  - open rows go to glyph actions (`narrow`)
+  - Steer from the side chat's deck
+  - Save `shots/u27a-side-{dark,light}.png`.
+- **U27a-M6: Steer and ⌘↵ feel.** Dev 60, during a mock turn with two queued messages: Steer row 2 (the turn keeps running), then ⌘↵ with an empty draft (the newest row steers). Steer all with two plain rows and one with a file: the file row stays.
+- **U27a-M7: upstream PR #1150 (Steer all), to read on the Mac.** `gh pr view 1150 --repo zeronsh/zeron`. Check whether upstream's Steer all also skips rows with files and needs two or more rows, as ours does (`dock.queue_list` `can_steer_all`), and whether it sits in the header or over the rows.
+- **U27a-M8: the pill row rises only where it must, and the conversation makes room.**
+- **U27a-M9: notice line under the deck pill.**
+- **U27a-M10: side chat and split pairing.**
+- **U27a-M11: Edit at rest and the side tab clamp.**

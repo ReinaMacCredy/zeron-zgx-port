@@ -174,3 +174,132 @@ Both get the same gate change. The Lead runs `ZERON_V2_BLESS=1`; `zeron_v2_is_in
 - Run dir `/tmp/cloud/u27a` (Dev quit)
 - Scratch logs and the paced launch script in the scratchpad named above
 - No folders in the repo
+
+## After review
+
+Fixes for `u27a-review.md`, in the working tree (nothing committed). Each fix has a Luau test that I falsified: break the fix, see the test fail, restore, see it pass. Another thread (U27b, the Review plugin) had uncommitted edits in the tree throughout. I did not touch its files: `src/chat.rs`, `src/chat/review.rs`, `chat_fixture.luau`, `ds/transcript.luau`, the locales, `review.luau`, `row_props.luau`, `title_bar.luau`, `plugins-builtin/review/`. `SURFACE-CHECKLIST.md` also showed edits that are not mine, so I left its cells alone. The rows below need no verdict change beyond what the report already says.
+
+### 1. Medium: the lifted pill row covered the Working row
+
+- **What changed:**
+  - **The lift is now conditional.** The pill row rises over the folded deck pill only when its pills would meet that pill. In `ds/composer.luau`, `lift` compares how far the pills reach with the pill's left edge plus the 8 pt pair gap.
+    - The reach comes from `pills_reach`.
+    - The pill's left edge comes from a new fourth return of `deck.parts`, taken at rest: the centring, the aside for Scroll to end, and the side tab's clamp from finding 4.
+  - **Where the reach comes from.** `screens/chat/pills.luau` now holds its pills in an inner row as wide as they stand. That row reports its width through a new optional `on_extent`. The cards stay absolute against the outer row, which is `relative`, so their widths, the document order and the Tab order are unchanged.
+    - pills.luau was not on my list of files. This is the smallest change that let the composer know the pills' width.
+  - **The transcript keeps the room.** `ds.Composer` reports the lift through a new `on_lift`. `screens/chat/dock.luau` gets `Dock.lift(key)` and an optional second argument on `Dock.room(height, lift)`, and adds the lift to the transcript's `foot`.
+    - Without that argument, `Dock.room` reads the chat page's lift, so `session.luau` needed no edit.
+    - The chat page composer writes `Dock.lift("page")`, and each lane writes its own slot.
+    - A focused split pane reads the page's lift, as it already reads the page's `dock_h`.
+  - **Reload stays still.** The reach (`chat_pills_reach`, and per lane slot) and the deck pill's width (`kept("deck_pill_w")`) are kept states. A reload therefore decides the lift from its first frame, and `a_reload_moves_nothing` still passes.
+- **Tests** (`composer_deck_1b`):
+  - New: `the pill row rises over the deck's pill only where its pills would meet it, and the conversation keeps clear of it`.
+    - At 900 wide with only Shells running, queueing leaves the row and the Working row exactly where they were.
+    - At 600 wide with Agents and Shells running, the row rises clear above the deck pill, and the Working row ends above the row.
+  - Changed: `the composer holds still… the pill row stands clear of it`. It now checks that the Shells pill and the deck pill don't intersect, where it used to check "row above pill".
+- **Falsified:**
+  - Lift made unconditional again: fails at :216 (row at 541, expected 577).
+  - `Dock.room` without the lift: fails at :238 (the Working row under the row).
+
+### 2. Medium: the folded deck pill covered the notice line and the failed-send card
+
+- **What changed:** in `ds/composer.luau`, the pill row and the folded deck pill moved out of `body` into the composer's outer column, which is now `relative`.
+  - The pill row is that column's first child and takes no room.
+  - The folded pill is absolute at `-(PILL_H + PILL_GAP)` from the column's top.
+  - Both now stand above everything the column stacks over the pill: the notice line, the compaction chip and the resume card. They keep the disabled dimming, through a shared `dimmed()`.
+  - This also clears the older overlap the review noted (the U17 row over the notice card's lower part).
+- **Test:** `the folded pill and the pill row stand over the notice line, never on it` (new, `composer_deck_1b`). It covers the offline line, and a failed Steer with the deck folded ("Couldn't send that message").
+- **Falsified:**
+  - Folded pill back in `body`: fails at :251.
+  - Pill row back in `body`: fails at :252.
+
+### 3. Medium: in a side chat, Jump to latest and the deck pill sat on the same spot
+
+- **What changed:** in `screens/chat/lane_tab.luau` and its v2 copy, a new `pair(slot)` keeps each lane's own Jump width, deck pill width and pills reach, as `ui.state` keyed by slot.
+  - The lane composer now passes `aside`, `on_pill_width`, `pills_reach` and `on_lift`.
+  - The lane transcript now passes `beside` and `on_jump_width`.
+  - `lanes_fixture.luau` gets a `side_long` command: 60 messages in tab1's view.
+- **Test:** `scrolled up with a message queued, a side chat's Jump to latest and its deck's pill stand side by side` (new, `side_chat_queue`). In the run, Jump sits at x 777..926 and the pill at 934..1042.
+- **Falsified:** without the lane's `aside` and `beside`, it fails at :180.
+- **Not done:** a focused split pane pairs its transcript's Jump with the lane's own unseen composer, which has the same chat and queue, not with the window composer that stands over it. That is one more case to look at on the Mac (M10).
+
+### 4. Low: in a narrow page, the folded pill overlapped the side chat tab
+
+- **What changed:** in `ds/composer_deck.luau`, the deck takes two new props, `width` and `clear_right`, and keeps its pill width in `pill_w`.
+  - While the side tab shows, the folded pill stops 8 pt short of it. `clear_right` is the tab's measured width plus its 16 inset and 8, measured with `on_resize` on the tab button.
+  - When stopping short takes room from the Scroll to end pairing, the deck reports itself wider by twice what it gave up, so "Jump to latest" moves left by as much and the two still clear each other.
+- **Test:** `beside the side chat's tab the folded pill stops short of it, and Scroll to end still clears it` (new, `composer_deck_1b`). It runs at 520 and 700 wide, with and without Jump.
+- **Falsified:**
+  - No `clear_right`: fails at :281 (pill on the tab).
+  - Pill width reported without the compensation: fails at :287 (pill on Jump).
+
+### 5. Low: a moved plan test could not fail on its claim
+
+- **What changed:** `chat_tasks` `a plan waits folded in the deck's pill…` now asserts that "Step 2" is hidden while folded and not hidden once opened. It used to check `has('~"Step 2"')`.
+- **Falsified:** with the visibility check placed before the open, the old `has` still passes at :95 and the new check fails at :96, with "Step 2" … hidden.
+
+### 6. Low: Edit was invisible at rest but still focusable; stale comments
+
+- **What changed:** I took gpui's way. Edit now stands at rest at .72, with Remove, and at 1 under the pointer: the wrapper's opacity is `quiet_when`, where it used to be 0 or 1. The reasons:
+  - gpui is the app Reina uses daily, and its queue row keeps Edit visible.
+  - A control that is visible is never focused unseen, and Edit stays reachable by keyboard. The other option, hover-only out of the Tab order, would have left the keyboard no way to Edit a row.
+  - `quiet_when` governs both again, so the comment at `:604` ("Remove and Edit stand there at all times…") is true again.
+  - Reina's mockup draws only "Steer ✕", so the look goes to the Mac list (M11).
+- **Comment fixed:** the module header now reads "Edit, one primary action and Remove".
+- **Test:** `a row's Edit stands at rest, faint as Remove (gpui's .72), not only under the pointer` (new, `composer_deck_1b`).
+- **Falsified:** before the change, it failed at :196 (Edit "hidden" at rest).
+- **Out of date in the report above:** the "Edit shows only under the pointer" item under Rows left, and the hover step in M2. The deck no longer differs from gpui there.
+
+### Suite results
+
+- **Touched tests, run by name:** every test in `composer_deck_1b` (11), `chat_tasks`, `side_chat_queue` and `chat_pills` passes.
+- **Full `zgx test ui`:** 1428 passed, 9 failed. `compare.sh` finds no new UI reds; the 9 are exactly `cloud/base-ui.reds`. This run was in the shared tree, with U27b's edits present.
+- **`cargo test --bin zeron-zgx`:** 627 passed, 8 failed. These are the same 8 as before review:
+  - the 6 baseline reds
+  - `zeron_v2_is_in_step_with_the_default`, until the Lead blesses
+  - `split_tests::a_dragged_sidebar_edge_builds_no_list`, left for U27e
+- `a_reload_moves_nothing` passes. `compare.sh` lists `--tests`-only baseline names as "fixed" only because this run was `--bin`.
+- **Logs:** `/tmp/claude-0/-home-user-zeron-zgx-port/52b2bb43-ee85-52bc-95e5-a4970009aa49/scratchpad/u27a2/ui.log` and `/tmp/claude-0/-home-user-zeron-zgx-port/52b2bb43-ee85-52bc-95e5-a4970009aa49/scratchpad/u27a2/host.log`.
+
+### Files changed after review
+
+- `ui/ds/composer.luau`
+- `ui/ds/composer_deck.luau`
+- `ui/ds/composer_dock.luau`
+- `ui/screens/chat/dock.luau`
+- `ui/screens/chat/composer.luau`
+- `ui/screens/chat/lane_tab.luau`
+- `ui/screens/chat/pills.luau`: `on_extent` only
+- `ui/lanes_fixture.luau`: `side_long`
+- Tests:
+  - `ui/tests/composer_deck_1b.test.luau`
+  - `ui/tests/chat_tasks.test.luau`
+  - `ui/tests/side_chat_queue.test.luau`
+
+v2 copies changed:
+- `ui/templates/zeron-v2/screens/chat/composer.luau`: pills reach and lift
+- `ui/templates/zeron-v2/screens/chat/lane_tab.luau`: the lane pair, reach, lift and room
+
+The Lead runs `ZERON_V2_BLESS=1`.
+
+### Mac proof additions
+
+- **U27a-M8: the pill row rises only where it must, and the conversation makes room.**
+  - Dev 60, a mock chat with a background shell and subagents running, then one message queued. Do it at 1200 × 900 and at 760 × 900.
+  - At 1200, the row stays on its line and the Working row doesn't move. At 760, the row eases up 36 pt and the conversation's end and Working row step up with it.
+  - Judge the step against the row's 180 ms ease: name it if it reads as a jump.
+  - Save `shots/u27a-lift-{wide,narrow}-dark.png`.
+- **U27a-M9: notice line under the deck pill.**
+  - Dev 60, a chat with one queued message, the deck folded. Stop the mock engine to get the offline line.
+  - Then restart and make a Steer fail (mock `send_fails` recipe, or cut the engine mid-Steer) to get the failure card.
+  - The deck pill and the pill row stand above the line and the card, never on them.
+  - Save `shots/u27a-notice-{dark,light}.png`.
+- **U27a-M10: side chat and split pairing.**
+  - Dev 60, a side chat (⌘;) with a long conversation and one queued message, scrolled up. Jump to latest and the deck pill sit side by side, centred as a pair, as on the chat page.
+  - Repeat in a focused split pane, where the window composer stands over the pane's own. Check the pair there too: that pairing is not covered by a test.
+  - Save `shots/u27a-lane-pair-dark.png`.
+- **U27a-M11: Edit at rest and the side tab clamp.**
+  - Dev 60, a window 520 wide with a queued message and a plan, the side chat tab showing. The folded pill ends at least 8 pt left of the tab, and still does with Jump to latest up.
+  - Open Queue with the pointer off the rows. Sample Edit's and Remove's ink against gpui's queue row (Zeron Dev 72) at rest: both should be at .72.
+  - Tab into a row: the focus ring lands on a visible Edit.
+  - Save `shots/u27a-edit-rest-{dark,light}.png`.
