@@ -15,11 +15,11 @@ Verdicts: HAVE (same function, wired into the real app), PARTIAL (the row says w
 | Model picker | 36 | 40 | 103 | 4 | 183 |
 | Right side | 98 | 45 | 73 | 5 | 221 |
 | PR and Git | 102 | 66 | 93 | 3 | 264 |
-| Tasks, Supervisor, Inbox | 44 | 28 | 190 | 0 | 262 |
+| Tasks, Supervisor, Inbox | 43 | 29 | 190 | 0 | 262 |
 | Settings | 102 | 65 | 175 | 1 | 343 |
 | Palette | 108 | 47 | 69 | 12 | 236 |
 | Native hosts | 25 | 29 | 119 | 2 | 175 |
-| **Total** | **1024** | **595** | **1436** | **58** | **3113** |
+| **Total** | **1023** | **596** | **1436** | **58** | **3113** |
 
 Counts are rows, not features, and the grain is one thing a person can see or do. 148 rows cite the same gpui line as a row in another region, where two regions meet (composer pills, footer pickers, shortcuts); same-line verdict conflicts were reconciled, see Verification. 13 rows have no gpui location: zgx-only behaviour noted beside its gpui neighbour.
 
@@ -3088,7 +3088,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | Plan label Planning | crates/proto/src/mission.rs:71 via crates/ui/src/tasks.rs:1038 | MISSING | trimmed in the U26 mockup: Mission Control | core? | C |
 | "N/M steps" | crates/ui/src/tasks.rs:1045 | MISSING | trimmed in the U26 mockup: Mission Control | core? | C |
 | "N running" and "N need you" step counts | crates/ui/src/tasks.rs:1010 | MISSING | trimmed in the U26 mockup: Mission Control | core? | C |
-| Linked thread line: brand, title, status word (Working, Asked you a question, Failed, Ready for you) | crates/ui/src/tasks.rs:1074 | HAVE | thread title and `linked_word` (zeron_doc `linked_label` words); Luau tests/tasks_page.test.luau `each row says its one state` | core? | C |
+| Linked thread line: brand, title, status word (Working, Asked you a question, Failed, Ready for you) | crates/ui/src/tasks.rs:1074 | HAVE | thread title and `linked_word` (zeron_doc `linked_label` words); the line follows its thread (each line carries its state) and finds archived and side chats (store `chats`); Luau tests/tasks_page.test.luau `each row says its one state`, `a row's word and column follow its thread`, `a task linked to an archived chat`; no brand mark | core? | C |
 | "Not sent" on a row | crates/ui/src/tasks.rs:1028 | HAVE | Luau tests/tasks_page.test.luau `each row says its one state` (falsified: dropping the send_error check shows Ready for you) | core? | C |
 | "Chat deleted" on a row | crates/ui/src/tasks.rs:1111 | HAVE | Luau tests/tasks_page.test.luau `each row says its one state` | core? | C |
 | "Blocked by" (open) or "Depends on" (all done), each dep title, done deps ticked and struck | crates/ui/src/tasks.rs:1119 | HAVE | `#task-row-blocked-<id>`; Luau tests/tasks_page.test.luau | core? (WatchTasks) | C |
@@ -3122,7 +3122,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 |---|---|---|---|---|---|
 | Add row, dashed circle, placeholder "Add a task, or press Tab to add notes and start it" | crates/ui/src/tasks.rs:1762 | PARTIAL | `M.AddRow` dotted ring (zgx has dotted, not dashed); Luau tests/tasks_page.test.luau `the add row` | core? (Mutate createTask) | C |
 | Enter saves, title clipped to the max chars | crates/ui/src/tasks/logic.rs:57 | HAVE | store.create trims; host `create_params`; Luau tests/tasks_page.test.luau, Rust tasks::tests::a_new_task_goes_above_every_open_one | core? | C |
-| Tab saves and opens the card on notes | crates/ui/src/tasks.rs:1783 | HAVE | Luau tests/tasks_page.test.luau `the add row` (focus on `#task-card-notes`) | core? | C |
+| Tab saves and opens the card on notes | crates/ui/src/tasks.rs:1783 | HAVE | the card's body is built again when the task arrives after the engine's answer; Luau tests/tasks_page.test.luau `the add row` (the fixture answers before its watch publishes; title, close and focus on `#task-card-notes`) | core? | C |
 | Esc clears the add row | crates/ui/src/tasks.rs:1791 | HAVE | Luau tests/tasks_page.test.luau `the add row` | core? | C |
 | @ $ / menus on the add row (TaskCompletions) | crates/ui/src/tasks.rs:1809 | MISSING | trimmed in the U26 mockup: menus only in the chat composer; the add row is plain text | core? | C |
 | Add image button with tooltip | crates/ui/src/tasks.rs:1816 | MISSING | trimmed in the U26 mockup: images are added on the card | core? | C |
@@ -3145,7 +3145,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Four columns To do, Working, Needs you, Done | crates/ui/src/tasks.rs:2322 | HAVE | `#tasks-column-<col>` over store `state` (proto `task_status`); Luau tests/tasks_page.test.luau `the board: four columns` | core? | C |
+| Four columns To do, Working, Needs you, Done | crates/ui/src/tasks.rs:2322 | HAVE | `#tasks-column-<col>` over store `state` (proto `task_status` and `needs_you`, missions' plans and steps too: `WatchTaskSteps` through the host), split in one pass; Luau tests/tasks_page.test.luau `the board: four columns`, `a mission's state follows its plan` | core? | C |
 | Column head: tone dot, title, count | crates/ui/src/tasks.rs:2298 | PARTIAL | Luau tests/tasks_page.test.luau; colours Mac proof U26-M2 | core? | C |
 | Board card: title clamped to 3 lines, "New" tag, thumbs | crates/ui/src/tasks.rs:2187 | PARTIAL | `BoardCard` `lines = 3`; Luau tests/tasks_page.test.luau; looks Mac proof U26-M1 | core? | C |
 | Board card: step bar by step status | crates/ui/src/tasks.rs:2273 | MISSING | trimmed in the U26 mockup: steps are Mission Control's | core? | C |
@@ -3158,17 +3158,17 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Card panel slide, frost backdrop, click out | crates/ui/src/tasks/card.rs:224 | PARTIAL | slides from the right, popup glass, a press outside closes (`#task-card-backdrop`); Luau tests/tasks_page.test.luau `a click outside closes the card`; motion and glass Mac proof U26-M5 | core? | C |
+| Card panel slide, frost backdrop, click out | crates/ui/src/tasks/card.rs:224 | PARTIAL (Mac proof U26-M5, U26-M10) | slides from the right, popup glass; a press on the page's backdrop or anywhere outside the card in the window closes it (card `press_outside` from the shell's `on_press`), a pick in its own menus does not; Luau tests/tasks_page.test.luau `a click outside closes the card`, `a press outside the page closes the card too`; motion and glass Mac proof U26-M5 | core? | C |
 | Close button | crates/ui/src/tasks/card.rs:2210 | HAVE | `#task-card-close` | core? | C |
 | More options menu: Mark as done or not done, Delete | crates/ui/src/tasks/card.rs:2112 | HAVE | `#task-card-menu`; Luau tests/tasks_page.test.luau `the card saves its title … deletes from its menu` | core? (Mutate deleteTask) | C |
-| Title field "Task title" | crates/ui/src/tasks/card.rs:313 | HAVE | saves 500 ms after the last key (card.luau `saved`); Luau tests/tasks_page.test.luau `the card saves its title a pause after typing` | core? (Mutate updateTask) | C |
-| Notes field "Add a note", Shift+Enter newline | crates/ui/src/tasks/card.rs:321 | HAVE | `#task-card-notes` textarea, same autosave | core? | C |
+| Title field "Task title" | crates/ui/src/tasks/card.rs:313 | HAVE | saves 500 ms after the last key (card.luau `saved`); a space or arrow stays in the field (the page takes no bare key while a field is editing); Luau tests/tasks_page.test.luau `the card saves its title a pause after typing`, `typing after a row click types` | core? (Mutate updateTask) | C |
+| Notes field "Add a note", Shift+Enter newline | crates/ui/src/tasks/card.rs:321 | HAVE | `#task-card-notes` textarea, same autosave; arrows stay in it; Luau tests/tasks_page.test.luau `typing after a row click types` | core? | C |
 | @ $ / menus on title and notes | crates/ui/src/tasks/card.rs:2199 | MISSING | trimmed in the U26 mockup: menus only in the chat composer | core? | C |
-| Autosave with debounce, save-failure toast and restore | crates/ui/src/tasks/card.rs:549 | PARTIAL | debounce and flush on close as gpui; a refused save says nothing yet (store `failed` kept, not shown) | core? | C |
+| Autosave with debounce, save-failure toast and restore | crates/ui/src/tasks/card.rs:549 | PARTIAL | debounce and flush on close as gpui; a refused save toasts the engine's words (store `settle`); the field keeps what was typed rather than restoring the saved text; Luau tests/tasks_page.test.luau `a refused start says the engine's words` | core? | C |
 | Due select: No date, Today, Tomorrow | crates/ui/src/tasks/card.rs:1152 | HAVE | `#task-card-due` (ds.Select); host patch tested in Rust tasks::tests::an_update_is_the_engines_patch_and_empty_clears | core? | C |
 | Project select with "No project" | crates/ui/src/tasks/card.rs:1217 | HAVE | `#task-card-project` | core? | C |
 | Add image chip | crates/ui/src/tasks/card.rs:1246 | PARTIAL | the ＋ Add image tile (`#task-card-add-image`), ui.open_files and `tasks.upload_image`; Mac proof U26-M6 | core? | C |
-| Image strip with hover remove, "＋ Add image" tile | crates/ui/src/tasks/images.rs:326 | PARTIAL | 56 pt thumbs, hover ×; Mac proof U26-M6 | core? | C |
+| Image strip with hover remove, "＋ Add image" tile | crates/ui/src/tasks/images.rs:326 | PARTIAL | 56 pt thumbs, hover ×; past 12 the rest are left off with gpui's "A task or step holds up to 12 images." (Luau tests/tasks_page.test.luau `images past twelve`); Mac proof U26-M6 | core? | C |
 | Thumb missing: gallery glyph, tooltip "could not be loaded" | crates/ui/src/tasks/images.rs:285 | PARTIAL | gallery glyph and tooltip "This image could not be loaded"; Mac proof U26-M6 | core? | C |
 | Image gallery lightbox with prev and next | crates/ui/src/tasks/images.rs:398 | PARTIAL | ds/lightbox Thumb over the task's images; Mac proof U26-M6 | core? | C |
 | "Hand it to" block with New chat or Thread switch | crates/ui/src/tasks/card.rs:1438 | HAVE | `#task-card-hand-off`; Luau tests/tasks_page.test.luau `assigning to a thread` | core? | C |
@@ -3176,7 +3176,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | "Run in" select, "{space} on {device}" options | crates/ui/src/tasks/card.rs:1265 | MISSING | trimmed in the U26 mockup: runs in the task's project on this device | core? | C |
 | "Folder…" button, "Run here" prompt | crates/ui/src/tasks/card.rs:1359 | MISSING | trimmed in the U26 mockup: runs in the task's project | core? | C |
 | "Runs on {device}" hint | crates/ui/src/tasks/card.rs:1463 | MISSING | trimmed in the U26 mockup: this device only | core? | C |
-| Start button, "Starting…", ⌘↩ hint and shortcut | crates/ui/src/tasks/card.rs:1473 | PARTIAL | `#task-card-start` → `tasks.start` (engine `startTask` with the composer's picks); not run on a live engine here; Mac proof U26-M7 | core? (Mutate startTask) | C |
+| Start button, "Starting…", ⌘↩ hint and shortcut | crates/ui/src/tasks/card.rs:1473 | PARTIAL (Mac proof U26-M7) | `#task-card-start` → `tasks.start` (engine `startTask` with the composer's picks); ⌘↩ starts the open card's own task only (unlinked, not done, New chat hand-off), from its title too; a refusal toasts and gives Start back; Luau tests/tasks_page.test.luau `⌘↩ starts the open card's own task alone`, `a refused start says the engine's words`; not run on a live engine here | core? (Mutate startTask) | C |
 | Plan first switch and hint | crates/ui/src/tasks/card.rs:1687 | MISSING | trimmed in the U26 mockup: Mission Control | core? | C |
 | Step agents: Lead picks or Same as lead | crates/ui/src/tasks/card.rs:1745 | MISSING | trimmed in the U26 mockup: Mission Control | core? | C |
 | Plan mode: plan.md or Steps only | crates/ui/src/tasks/card.rs:1766 | MISSING | trimmed in the U26 mockup: Mission Control | core? | C |
@@ -3193,7 +3193,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | "Link only" | crates/ui/src/tasks/card.rs:1653 | HAVE | Luau tests/tasks_page.test.luau `assigning to a thread links it, sends only when asked, and opens nothing` | core? | C |
 | Linked block: brand, title, status, elapsed | crates/ui/src/tasks/card.rs:2345 | PARTIAL | title and the thread's word; no brand or elapsed (`#task-card-linked`) | core? | C |
 | Warning "Not sent: {error}" with Retry | crates/ui/src/tasks/card.rs:2394 | HAVE | `#task-card-retry-send` → assign send=true | core? (Mutate assignTask) | C |
-| "Unassign" and "Open thread" | crates/ui/src/tasks/card.rs:2416 | HAVE | Luau tests/tasks_page.test.luau `assigning to a thread` (Unassign) | core? | C |
+| "Unassign" and "Open thread" | crates/ui/src/tasks/card.rs:2416 | HAVE | Unassign patches the link alone, as gpui's (a send error stays); Luau tests/tasks_page.test.luau `assigning to a thread` (Unassign); Rust tasks::tests::a_task_reads_as_the_page_reads_it_and_a_deleted_one_not_at_all (`unassign_params`) | core? | C |
 | Done card: "Open chat", "Mark as not done" | crates/ui/src/tasks/card.rs:2459 | HAVE | `#task-card-open-chat`, `#task-card-reopen` | core? | C |
 
 ### Task Center: page, header, views
@@ -3359,9 +3359,9 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 |---|---|---|---|---|---|
 | Inbox route | crates/ui/src/shell.rs:8822 | HAVE | `#rail-inbox` → `/plugin/zeron/inbox`; Luau tests/inbox_page.test.luau `the rail opens Inbox` | core? | C |
 | Title "Inbox", History line with tray combo | crates/ui/src/inbox.rs:898 | PARTIAL | the line names the sidebar's Inbox, not a ⌘I tray (zgx has none; U26 default); Luau tests/inbox_page.test.luau | core? | C |
-| Banner "N things need you right now." | crates/ui/src/inbox.rs:348 | HAVE | counts chats asking or failed, the sidebar Inbox's own marks; Luau tests/inbox_page.test.luau | core? | C |
+| Banner "N things need you right now." | crates/ui/src/inbox.rs:348 | PARTIAL | counts as gpui's tray past its waits: chats asking with no question waiting in `chat.waiting`, chats failed, then open tasks Not sent or Ready to review; Open goes to the first (a task opens its card); Luau tests/inbox_page.test.luau `the banner counts as the tray does`. Left: no Supervisor decisions (not ported), and a question just answered while its chat still reads asking counts until the chat moves on (zgx's host does not say `ask_answered`) | core? | C |
 | "Open tray" button with kbd hint | crates/ui/src/inbox.rs:396 | PARTIAL | `#inbox-open` "Open" opens the newest chat that needs you (no tray in zgx); Luau tests/inbox_page.test.luau | core? | C |
-| History tile "Today", rows Failed, Finished, Stopped, You answered | crates/ui/src/inbox.rs:404 | HAVE | `tasks.today` over `GetTodayRuns`; Luau tests/inbox_page.test.luau `today's history` | core? (GetTodayRuns) | C |
+| History tile "Today", rows Failed, Finished, Stopped, You answered | crates/ui/src/inbox.rs:404 | HAVE | `tasks.today` over `GetTodayRuns` since the work day began in local time; Failed from the session's last turn outcome (host `errored`, seen or not, as gpui's `last_turn_outcome`); Luau tests/inbox_page.test.luau `today's history`, `a run whose last turn errored reads Failed after its chat was seen`; Rust sessions::tests::a_chat_s_row_is_built_again_only_as_it_changes | core? (GetTodayRuns) | C |
 | History empty and loading lines | crates/ui/src/inbox.rs:512 | HAVE | both lines and "Today’s runs did not load."; seen on the Linux Dev (empty) | core? | C |
 | "Today's tasks" tile with count | crates/ui/src/inbox.rs:692 | HAVE | store `today_tasks` (proto `today_tasks`); Luau tests/inbox_page.test.luau `today's tasks` | core? (WatchTasks) | C |
 | Task row: check, title, meta In {chat}, Overdue, Today | crates/ui/src/inbox.rs:546 | HAVE | Luau tests/inbox_page.test.luau `today's tasks` | core? (Mutate updateTask) | C |

@@ -281,3 +281,218 @@ v2's own rail has no change, because v2 keeps no copy of `rail.luau`. Lead bless
 
 - `/tmp/cloud/dev`, the Linux Dev's data dir with 1,000 seeded mock tasks.
 - `apps/zgx/target/debug/incremental` was deleted at the end.
+
+## After review
+
+A fresh delegate worked through `u26-review.md` on top of `1fa2333`. The work stays in the working tree: nothing was committed, pushed or stashed. No `crates/**` file and no zgx core file changed. Mock only, the seven variables unset for every run, no rustfmt of `apps/zgx`, and `CARGO_INCREMENTAL` was left alone.
+
+"Red on the old code" below means this: the new test was copied with the new fixture into the reviewer's copy of the U26 tree (`scratchpad/exp/ui`, which is `02d6520`'s `apps/zgx/ui`) and run there. The log is `scratchpad/logs/old-code.log`. Every new test below failed there and passes here.
+
+### Must fix
+
+1. **Fixed.** A space or an arrow typed in a field on the Tasks page no longer ticks or walks the list.
+   - The page's `on_key` hands every key back while `e.editing` is set or while a card is open. Escape still closes the card.
+   - `M.keys` ignores ⌘, Ctrl, Alt and Meta.
+   - The lit row (`tasks_lit`) is now a task id, not a line index.
+   - Test: `typing after a row click types: a space and the arrows stay in the field`. It types " a b" into the card title after a row click, then ↓ ↑ in the notes, then Esc and a title with a space in the add row. Red on the old code (`expected 5 to be "t4"`).
+2. **Fixed.** ⌘↩ starts only the task whose card is open.
+   - `M.start_now` is gone. The card's ⌘↩ starts its own task, and only when that task is open, unlinked, not done and on the New chat hand-off.
+   - Which task is starting is kept by id (`tasks_card_starting`), so a stale card cannot start it.
+   - The title's Enter leaves ⌘↩ to the card, so Start's key works from the title too.
+   - Test: `⌘↩ starts the open card's own task alone, and works from its title`. It covers t4 then t1 (linked), the done t9, and t3 from its title. Red on the old code (`"start:t4:opus" not to contain "start:"`).
+3. **Fixed.** Rows, board cards, the card's Linked block and the Inbox's task rows follow their threads.
+   - Each list line carries its task's state: column, reason, and a slim `{ id, title, status }` of the chat. It also carries the project and blocker words (`M.line`), so a row is built again when any of these change.
+   - The board's columns are made from the same lines.
+   - The card's Linked title and word are functions, and its presence key also says whether the chat is gone.
+   - The Inbox's task rows are lines that carry their meta.
+   - Tests:
+     - `a row's word and column follow its thread as it finishes, and so does the open card`: a row, the open card and a board card after `finish`.
+     - `today's tasks follow their chats: a renamed chat's row says its new name`.
+     - Both are red on the old code.
+4. **Fixed.** Day boundaries are right in every zone.
+   - The local offset is worked out in Luau from `os.date("*t")`, read back through `os.time` (which takes the table as UTC). The work day starts at 04:00 local (`day_start`).
+   - `day_of` and the dates read back from it stay in UTC on both sides (`os.date("!…")`).
+   - Local time goes through `store.date`, which a test swaps for a fixed zone.
+   - Tests:
+     - `the day turns at 4 in the morning where you are, east or west of UTC`: +7 h, −8 h and +13 h, plus 01:53 local, where the calendar day and the work day differ.
+     - `the day sums in the machine's own zone agree with its clock`: the real zone.
+   - Both pass under `TZ=Asia/Ho_Chi_Minh`, `America/Los_Angeles`, `Pacific/Auckland` and `UTC`.
+   - Falsified: with the old `day_start` put back, the first test is red under UTC (`11:0|…`, the reviewer's 11:00) and both are red under `TZ=Asia/Ho_Chi_Minh`. Restored, green.
+5. **Fixed.** Tab on the add row now opens a full card even when the engine answers first.
+   - The card body's presence is keyed by whether the task is there yet (`id` or `id?`), so the body is built again when the task arrives.
+   - The fixture now answers `create` first and publishes the task 50 ms later, the real order.
+   - Test: `the add row: …` now also asserts the card's title and close button, with focus in the notes. Red on the old code.
+6. **Fixed.** Refusals and failures are said.
+   - `settle` toasts the engine's own words (danger tone) and passes the failure on.
+   - A host with no tasks actions says "This Zeron can't save tasks yet." once, in both locales.
+   - A refused Start gives the button back.
+   - A refused quick capture reopens with the typed text in it.
+   - The false comment "said once" is gone.
+   - Tests:
+     - `a refused start says the engine's words and gives Start back`
+     - `a capture the engine refuses comes back with its words and what was typed`
+     - `a host without tasks: … a write says it can't be saved`
+     - All three are red on the old code.
+7. **Fixed.** A task linked to an archived chat or a side chat keeps that chat.
+   - `store.chats` is one id→chat map over `chats`, `children` and `archived`, built once per sessions publish.
+   - `chat_of`, `state`, the Inbox's titles and the card all read it. An archived chat keeps its word.
+   - Test: `a task linked to an archived chat keeps its chat and its word`. Red on the old code.
+8. **Fixed: gpui's rules apply.**
+   - **Host.** `src/tasks.rs` watches `WatchTaskSteps`. Each task now carries its live steps (`{ chat, outcome, ended }`) and `plan_pending`.
+   - **Luau.** `store.state` is proto `needs_you` and `task_status`, and `step_status` is ported, delegation included. So:
+     - a mission still being planned is Working
+     - a step that is working makes the task Working
+     - a step that asks, a step that failed, or a plan waiting with its steps (`plan_pending`) makes it Needs you
+   - **Words.** A row still shows the thread's word (zeron_doc `linked_label`), as gpui's rows do. The plan labels (Plan ready, Step N asks you) stay trimmed, under the existing `NeedsYou labels` row.
+   - **Tests:**
+     - Luau `a mission's state follows its plan: …`: planning, a step working, the plan waiting. Red on the old code.
+     - Rust `tasks::tests::a_task_reads_as_the_page_reads_it_and_a_deleted_one_not_at_all`: steps shaped, deleted steps left out.
+9. **History fixed, banner PARTIAL.**
+   - **History.**
+     - The host now gives each chat (and side chat) `errored`, from the session's `lastTurnOutcome` (`src/sessions.rs` `Live`, `RowWith`). It holds whether the chat was seen or not, as gpui's `last_turn_outcome`.
+     - The Inbox's last run reads Failed from it.
+     - Tests: Luau `a run whose last turn errored reads Failed after its chat was seen` (red on the old code), and an extension of Rust `sessions::tests::a_chat_s_row_is_built_again_only_as_it_changes`. Falsified: with `errored` forced false, the Rust test fails at the new assertion. Restored, green.
+   - **Banner.**
+     - It counts gpui's tray set less its waits: chats asking with no question waiting in `chat.waiting` (gpui's `Asking(None)`), chats failed, then open tasks Not sent or Ready to review.
+     - Open goes to the first of them, and for a task that opens its card.
+     - Test: `the banner counts as the tray does past its waits: …`, with 3, then 2 once b1's question waits. Red on the old code.
+     - It is PARTIAL because two things cannot be done from what zgx's host has. A question answered while its chat still reads asking counts until the chat moves on, because zgx's host does not say `ask_answered`. And Supervisor decisions are not ported. Declared below.
+10. **Fixed.** The work on each sessions change is now proportional to what changed.
+    - One id→chat and id→project map per publish.
+    - `M.line` is kept by task and made again only when its task table, its chat's presence, status or title, or its project changes. Tasks with blockers or steps are always made again.
+    - `has_meta` is a field test, not a node build. The board's columns are split in one pass over the same lines, and the Inbox's needs read them too.
+    - **Measured** with a probe (`scratchpad/probe/zz_probe*.luau`), run on the old tree and on this one. It used 1,000 tasks, half linked across 405 chats, with one chat's status flipped per publish, averaged over 20 publishes. Linux, Luau asserts on.
+
+      | Work per publish | Before | After |
+      |---|---|---|
+      | List (`heights` → `M.meta` for every task) | 9.9 ms | 1.4 ms |
+      | Board (4 columns × `store.state` for every task) | 8.1 ms | 1.3 ms |
+
+      The "after" figure includes building the chat map.
+
+### Lows
+
+11. **Fixed.** Tasks and the card use the calendar day (`store.today`), as gpui's do. The Inbox uses the work day (`store.work_day`, `day_start`) for its runs, its due tasks, Overdue and its add row. This is covered by the 01:53 case in the day test.
+12. **Fixed.** The old-host test now goes through the real guard.
+    - The store calls through `store.raw_call`, which is `ui.call`. `ui` is read-only, so a test cannot stub it.
+    - The fixture's old host puts back the real host functions and makes `raw_call` raise "no host action named …" for `tasks.*`, so the `pcall` is what is tested.
+    - The test asserts the visible "This Zeron can't save tasks yet." Red on the old code.
+13. **Fixed.**
+    - Finding 1 has a new test of its own, `typing after a row click types`.
+    - Finding 3 has the transition test.
+    - Finding 5 has the fixture order change and the stronger `the add row` test.
+    - All three are red on the old code.
+14. **Fixed, as gpui's.** Unassign patches `chatId` alone, so a send error stays (`unassign_params`). Rust test: `tasks::tests::a_task_reads_as_the_page_reads_it_and_a_deleted_one_not_at_all` checks that the patch reads as `TaskPatch { chat_id: Some(None), send_error: None }`.
+15. **Fixed.** Images past 12 are left off with gpui's "A task or step holds up to 12 images.", in both locales. Test: `images past twelve are left off with a word`, with two picked onto eleven. Red on the old code.
+16. **Fixed.** `META_H` is 46, the measured height of a row with meta. The look is checked by U26-M1.
+17. **Fixed, without a test.** The Inbox's 60 s refresh no longer sets the runs when they are equal (a deep compare). A test would need 3,600 frames for one tick and could only count rebuilds indirectly, so I checked it by reading the code.
+18. **Fixed.**
+    - `src/tasks.rs`: the 24-line header is now one line, and the seed comment says "every fifth overdue".
+    - `store.luau`: the "said once" comment is replaced by a true one.
+    - `tests/quick_capture.test.luau`: the two-line comment is one line, without the unit id.
+19. **Updated** checklist verdicts in the U26 region.
+    - The rows the review doubted stay HAVE now that each is fixed, and their evidence names the new tests: Linked thread line, Tab opens the card, Title field, Notes field, History tile. Unassign and Four columns name their new evidence too.
+    - These are now PARTIAL with the reason: Banner (as in 9), and Autosave, which now toasts but does not restore the saved text.
+    - Start and the card's click out carry their Mac ids.
+    - The image strip names the cap.
+    - Region totals: HAVE 43, PARTIAL 29, MISSING 190. The summary table and the Total row are updated.
+20. **Fixed.** Task titles show mentions as their words.
+    - `store.plain` turns each `[label](zeron-…:…)` into its label, with escaped brackets unescaped (composer.rs `plain_references`).
+    - `store.title_of` uses it for rows, board cards, the card, blockers, the Inbox and the `@` menu, whose link is built from the plain words and whose search reads them.
+    - Tests:
+      - `a title that holds mentions shows their words, not their links`
+      - `@ tasks: a title holding a mention lists and links by its words alone`
+      - Both are red on the old code.
+21. **Fixed.** A press anywhere in the window outside the card closes it.
+    - `card.press_outside` is called from the shell root's `on_press`, as the composer's floating cards are (`screens/shell/init.luau`, one four-line block). The card's own `on_press` marks a press inside it.
+    - A pick in the card's own Select does not close it.
+    - The press still acts where it lands; a press on a sidebar row also opens that chat.
+    - Test: `a press outside the page closes the card too, and a pick in its own menus does not`. It picks Due → Tomorrow, then presses the sidebar's empty area, and the route stays on Tasks. Red on the old code.
+    - The title bar's drag region takes the press itself, so it does not reach `on_press` in the tests. That case and real popup windows go to U26-M10.
+
+### Suite
+
+This is `/tmp/cloud/full.sh u26fix`, run from `apps/zgx` with the seven variables unset.
+
+How it ran:
+1. The first run finished the UI suite.
+2. Its host build then died. lld hit a Bus error writing the test binary, with the disk full: 728 MB free at the 2 s sample, and lower in between.
+3. I deleted the bin's incremental dir and ran the host half again: `cargo test --no-fail-fast --tests`, then `compare.sh` on the same UI log.
+4. That run had finished the link and was running tests when my disk watcher stopped cargo at 616 MB.
+5. With nothing left to build, I deleted `target/debug/incremental` and ran the host half once more. It ran without compiling anything, with at least 749 MB free throughout.
+
+Output:
+
+```
+UI: 1334 passed, 11 failed
+UI new reds:
+  flake (time budget, passed alone): the panel open or a narrow column makes it a rail; Expand shuts the panel (ui/tests/sidecar.test.luau)
+UI fixed:
+  A chat shows the art only with Chat background on, by its placement (ui/tests/appearance_frame.test.luau)
+  Advanced look: shut at first, and a search landing past it opens it (ui/tests/appearance_frame.test.luau)
+  Appearance: Chat background's tuning shows with it on, its preview among it (ui/tests/appearance_frame.test.luau)
+  Appearance: the frame's rows come and go as Zeron's (ui/tests/appearance_frame.test.luau)
+  The art's hero is the window's 72%, 760 at most, from the window's top; a plugin's stays in its place (ui/tests/appearance_frame.test.luau)
+  a model's name rolls into place: the chip eases once, and nothing moves as the roll lets go (ui/tests/chat_actions.test.luau)
+Host: 629 passed 13 failed
+Host new reds:
+  RED: plugins::official::tests::zeron_v2_is_in_step_with_the_default
+Host fixed:
+```
+
+- **UI.** No new red. The one new entry is a time-budget flake that passes alone. The six "fixed" are the baseline's Linux flakes that passed this time. All 40 tests of the four U26 files pass alone and in the suite.
+- **Host.** The one new red is `zeron_v2_is_in_step_with_the_default`. It is the same expected red U26 had, and no v2 file changed in this pass. The other 12 reds are the baseline's.
+- **Flakes.** Earlier single runs had three mount-time "script exceeded its time budget" flakes in `tasks_page`. Each passed when run again.
+
+**Linux mock Dev**, under Xvfb, behaviour only. The reviewer's data dir was used, with the new host build.
+- **Finding 1.** I clicked "Race probe 4" and typed " a b" into its title. The title became "Race probe 4x a b", and "12 to do" stayed 12. The reviewer saw two tasks ticked and no spaces.
+- **Finding 5.** I typed "Tab probe N" + Tab six times. All six cards were full: title, close button, focus in the notes. The reviewer saw five of six empty.
+- **Finding 21.** A press on the sidebar's empty area closed the card. A press on the title bar's drag region did not, as in the tests, so that goes to U26-M10.
+- **Idle.** 0 frames over 10 s on Tasks at rest.
+
+The Dev was quit afterwards.
+
+**Disk.** `apps/zgx/target/debug/incremental` is deleted. 747 MB is free at the end. A rebuild of the bin left a new 600 MB file, because the `/tmp/zgx-cli-helper-*` hard links keep the old one (left alone, as told).
+
+### Defaults Reina should see (updated)
+
+- **Inbox banner.** It counts as gpui's tray does past its waits: chats asking with no question to answer here, chats failed, newest first, then tasks Not sent or Ready to review. Open goes to the first, and a task opens its card.
+  - It therefore no longer equals the sidebar's Organize Inbox marks. The brief asked the Inbox page to agree with the Organize Inbox, but the Lead's decision was gpui's rules.
+  - A question just answered still counts while its chat reads asking, and there are no Supervisor decisions.
+- **Refusals.** An engine refusal is toasted in the engine's own words. A host without the tasks actions says "This Zeron can't save tasks yet." once.
+- **Days.** Tasks and the card use the calendar day. The Inbox uses the work day, which starts at 4 am local, as gpui's.
+- **Missions.** A mission's column follows its plan and steps as gpui's does. The row keeps the thread's word, and the plan labels stay trimmed.
+- **Unassign** keeps a send error, as gpui's. This replaces U26's version, which cleared it.
+- **Card.** A press anywhere outside it closes it, and the press still acts there. In v2, which has no root `on_press`, the page's backdrop still closes it.
+
+### Mac proof list (added)
+
+- **U26-M10: a press outside the card, real popups.**
+  1. On Dev 60, open a task's card.
+  2. Press the title bar's empty area. The card should close. The tests could not press there, because the drag region takes the press.
+  3. Open the card again, open Due and Project (real popup windows) and the ⋯ menu, and pick from each. The card should stay open.
+  4. Press a sidebar row. The card closes and the chat opens.
+- **U26-M11: the new toasts, both themes.**
+  1. On Dev 60 with `ZERON_ZGX_MOCK=1`, start a task on a project of another device to get the engine's refusal.
+  2. Add 13 images to a task.
+  3. Shoot both toasts in Dark and Light.
+
+### v2
+
+No further v2 change. `ui/templates/zeron-v2/` is as U26 left it (`screens/shell/init.luau`, `screens/shell/page.luau`). v2's shell has no root `on_press`, so the press-outside line does not apply there. The `zeron_v2_is_in_step_with_the_default` red is the same one U26 had, for the Lead's bless.
+
+### Files touched (this pass)
+
+- `apps/zgx/src/tasks.rs`: one-line header, `WatchTaskSteps`, `steps` and `plan_pending` on each task, `unassign_params`, the seed comment, tests.
+- `apps/zgx/src/sessions.rs`: `errored` on `Live`, `RowWith` and each chat and side chat value, and the test extension.
+- `apps/zgx/ui/screens/tasks/store.luau`, `init.luau`, `card.luau`, `capture.luau`
+- `apps/zgx/ui/screens/inbox/init.luau`
+- `apps/zgx/ui/screens/chat/completions.luau`
+- `apps/zgx/ui/screens/shell/init.luau`: the root `on_press` calls `card.press_outside`.
+- `apps/zgx/ui/locales/en.json`, `zh-Hans.json`: `tasks.no_host`, `tasks.card.images_max`.
+- `apps/zgx/ui/tasks_fixture.luau`: the answer comes before the watch, refusals, the real old-host guard, chat fields, missions, mention titles, eleven images, day sums.
+- `apps/zgx/ui/tests/tasks_page.test.luau`, `inbox_page.test.luau`, `quick_capture.test.luau`, `chat_task_mentions.test.luau`
+- `.maestro/topic/zgx-port/SURFACE-CHECKLIST.md`: U26 region verdicts and totals.
+- This section.
+
+Probe and scratch files, not in the repo: `scratchpad/probe/` (the CPU probe), `scratchpad/exp/` (the reviewer's copy of the old tree, with the new tests copied in), `scratchpad/logs/old-code.log`.
