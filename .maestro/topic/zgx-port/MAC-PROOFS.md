@@ -568,3 +568,40 @@ U27d-M6, mockup copy:
 - Reina's mockup writes "1.1k"; the house formatter (`format_tokens`, as gpui's card used) writes "1.1K". I kept "K".
 - The mockup's label "Lượt vừa xong" is "Last turn" in en and "上一轮" in zh-Hans.
 - Confirm both.
+
+## U27e model chip fit, boundary warning, mention popover habits (from u27e-report.md)
+
+Run each on an isolated Dev bundle (`zeron app launch --zgx --mock --n 60`, or the Dev in BRIEF-COMMON), mock chats only, both themes unless stated. Save each shot under `.maestro/topic/zgx-port/shots/u27e-M<n>-<theme>.png`.
+
+- **U27e-M1, the chip wide and narrow.**
+  1. Make a new mock chat.
+  2. Pick a long-named model with an effort if the catalog has one (else Mock 1 · Medium).
+  3. With the window at about 1400, shoot the composer footer.
+  4. Narrow the window step by step until the access chip is an icon, then to the composer's least (a 288 split pane, or the side chat at its least).
+  5. Shoot at each step.
+
+  Expect:
+  - wide: the chip fits its text, with no clip and no fade;
+  - narrowing: the name ends in "…" before "Full access" folds;
+  - every width: the effort (for example "Medium") whole, and the ring at its right.
+
+  Sample the effort's ink against the name's: the effort is a step quieter, `$text.tertiary`.
+- **U27e-M2, the side chat and a split.**
+  1. Open a side chat from a mock chat with the window at about 1000.
+  2. Open a split of two mock chats.
+  3. Shoot each composer footer.
+
+  Expect "Mock 1 Medium" whole where it fits, never "Mock 1 Mediu", and the access chip folded to its icon rather than clipped. Repeat with the panel opened beside the chat, which narrows the composer at once.
+- **U27e-M3, the roll and the footer.** Pick another model from the chip's panel. Watch the name roll, and record frames during the roll with `zeron app frames --since`. Expect the chip to ease once, nothing in the footer to jump, and the frames to stop when the roll ends, back to 0 idle over 10 s. Compare the frame count with the base commit on the same steps.
+- **U27e-M4, the log.**
+  1. Launch the Dev.
+  2. Read its launch log for `boundary.luau:155` and for `page.luau` `#shell-files … zero width`.
+  3. Then press ⌘R (Panel) four times, fold and unfold the Sidecar, open a side chat, and open a split.
+  4. Read the log again.
+
+  Expect neither line; at the base commit, both are present. Look at the panel's close and open closely: nothing should step at their ends.
+- **U27e-M5, mention habits, by hand.**
+  1. In a mock chat type `@` and click a file row. Expect the keys to stay in the draft: ← moves the caret.
+  2. Type `/` and click a sidebar row or a transcript button. Expect the menu to close, and the click to act.
+
+  Both themes are not needed.
