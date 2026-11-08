@@ -412,3 +412,127 @@ None.
 ### Left behind
 
 Nothing: scratch copies deleted, `apps/zgx/target/debug/incremental` deleted, no Dev or engine started.
+
+## Part 3: PR and Git
+
+Suite tag `u27e`. Base HEAD `ba8fff5`, tree clean at start. Scope: `## PR page, Git page, Changes pane, history` (all sections) and the six Settings > Source control rows part 1 left. Every row of the PR/Git sections is Usage C except one A row (Changes pane, "Comment card in diff with Edit and Remove"): the A row first, then the C rows that were cheap inside the plugins. Built by extending `plugins-builtin/git` and `plugins-builtin/github`, the SDK every plugin carries, and one host action; no zgx core change, no `crates/**` change, no rustfmt. Mock only: no Dev launched, nothing signed in, no network (GitHub and the device's Git service played by the Rust fixtures).
+
+### What was built
+
+| Section | Row (usage) | What changed | Proven by | Layer |
+|---|---|---|---|---|
+| Right pane Changes | Comment card in diff with Edit and Remove (A) | Git's Changes (`plugins-builtin/git/changes.luau`): each of this chat's comments still on its draft stands as a card under its last line, in the diff's own band (`ds/inline_block` InlineBlock): the location chip ("src/graph.rs:1–2", "(old)" for an old line), its note, and Edit and Remove on `ds/comment`'s actions group, shown while the pointer or the keys are on the card (gpui's group hover). Edit puts its words back in the writer under the same lines (the card makes way), Save sends it again under its own key; Remove takes it off the draft. A new comment's key now carries a number of its own, so two comments on the same lines are two chips. Plumbing: `zeron.composed()` carries each comment's `note` (`screens/plugins/init.luau`, `ChatShared.plugin_comments` returns `body`); `ChatShared.attach_comment` updates a plugin's chip in place when asked again under its key; new SDK `zeron.uncompose_comment(key)` (pcall: an older host has no such action) over a new host action `plugin.<id>.uncompose_comment` (`src/plugins/mod.rs`, "compose" required, `grants::OWN_ACTIONS`), handled as `ChatShared.remove_plugin_comment`. | Rust `git_s_diff_comments_go_to_the_chat_s_draft_and_mark_their_lines` (extended: cards under the right lines, actions quiet until hovered, Remove heard with its key, Edit reopens under the line and Save resends the same key with the new note); Luau `chat_comments` "a plugin's comments on a diff…" (extended: note told back, asked again updates the chip, the plugin's Remove takes it off) | Rust, Luau |
+| PR board | Title with the open count beside it (C) | `github/board.luau`: the total beside "Pull requests" (gpui's `pull_request_count`: GitHub's count or the rows loaded, whichever is more) once the list is GitHub's. | Rust `github_s_board_lists_a_project_s_pull_requests_by_filter_and_opens_one` (extended) | Rust |
+| PR board | Refresh spinner (C); freshness tooltip (C) | The refresh button gives way to a ring while a refresh or a quiet re-ask is out. Its name is "Refresh pull requests"; its tooltip says "Loaded just now · Refresh pull requests" or "Loaded Nm ago · …" from the page's `fetchedAt`, worked out as the pointer comes onto it. | tooltip: Rust board test; ring: Mac U27-M21 | Rust, Mac |
+| PR board | Kept results on a refused refresh, with gpui's toast (C) | A quiet refresh GitHub refuses keeps the rows and toasts "Couldn't refresh pull requests. Showing the last loaded results." | Mac U27-M21 (the fixture can't refuse it: a refresh within 15 s answers from `pulls.luau`'s cache) | Mac |
+| PR board | "N of M pull requests" while searching (C) | The foot says matched of loaded while a search is typed, GitHub's shown of total otherwise. | Rust board test ("1 of 3 pull requests"), falsified | Rust |
+| PR board | Load more: remaining count, Loading more…, Try again (C) | "Load N more" (what's left, a page of 30 at most), "Loading more…" while asked (disabled), "Try again" when GitHub refuses the next page, the list kept (before, a refused page took the whole board to its failed state). | Rust board test (a refused page: rows stay, Try again; then the page) | Rust |
+| PR board | Empty per filter and no results: Show all pull requests (C, 2 rows) | The empty state's action "Show all pull requests": search cleared, filter All. | Rust board test (no-match path; the filter path is the same action) | Rust |
+| PR detail | Copy link with "Link copied" (C) | `github/viewer.luau` header actions: Copy link writes the pull request's URL, then reads "Link copied" with a check for 1.5 s. | Rust `github_s_viewer_merges_closes_and_reviews_a_pull_request` (clipboard, label) | Rust |
+| PR detail | Checkout block with Copy checkout command (C) | Summary's last section "Checkout": `gh pr checkout N --repo owner/name` (proto's `checkout_command`) and Copy checkout command (clipboard, toast "Checkout command copied"). | Rust viewer merge test | Rust |
+| PR detail | Merge confirm dialog with Cancel and Escape (C) | The merge button asks first: ds Dialog "Merge pull request?", "This merges #1264 into main using squash." (proto's `merge_confirm`), its confirm the method's own label; Escape and Cancel leave it, nothing merged. | Rust viewer merge test (falsified: merging on the button's click fails it) | Rust |
+| PR detail | Action toasts (C) | Toasts "Pull request merged", "Pull request approved", "Changes requested", "Review submitted" (gpui's words) on success. A refusal stays in the viewer's banner where it was asked (one door, not also a toast). | Rust viewer merge test (approved, merged) | Rust |
+| PR detail Code tab | Copy path per file, Copy diff (C, 2 rows) | A file row's menu (secondary click), at both widths: Copy path, Copy diff (GitHub's whole diff, as gpui's `pr-copy-patch`; zgx's Code tab has no toolbar of its own, so it's the file's menu). | Rust `github_s_viewer_shows_each_file_s_diff_in_code` (extended: both items, clipboard) | Rust |
+| Git page | Toasts: Committed, Checked out, Created branch (C) | `git/changes.luau` "Committed abcdef1 to feature/graph" (the service's sha); `git/view.luau` "Checked out main.", "Created x and checked it out.". | Rust `git_commits_and_pushes_and_a_refused_push_pulls_first` (commit, checkout from the branch menu) | Rust |
+| Git commit composer | Commit message box, Cmd+Enter (C) | ⌘↵ in the message commits as the button would, refused while the button is disabled. | Rust commit test (falsified) | Rust |
+| Git commit composer | Discard: Delete for untracked (C) | One untracked file asks "Delete history.md?", "It is untracked, so this can't be undone.", Delete (gpui's words). | Rust `git_stages_and_discards_after_asking` (extended: the question, Escape leaves it, nothing discarded) | Rust |
+
+Strings: git plugin 10 keys, GitHub plugin 33 keys, each in `locales/en.json` and `zh-Hans.json` of its plugin (written with the files' own two-space format; no app locale and no `ds.*` key changed).
+
+Harness changes in `src/plugins/examples_tests.rs`: the git tab hears `plugin.git.uncompose_comment`; the board's fixture is `board_in()` (the world, to refuse a page mid-test; `board()` wraps it) and hears toasts; the viewer's runs `TestApp::with_desktop` (a clipboard) and hears toasts.
+
+### Tests and falsification
+
+Extended (no new fixture): Rust `git_s_diff_comments_go_to_the_chat_s_draft_and_mark_their_lines`, `github_s_board_lists_a_project_s_pull_requests_by_filter_and_opens_one`, `github_s_viewer_merges_closes_and_reviews_a_pull_request`, `github_s_viewer_shows_each_file_s_diff_in_code`, `git_stages_and_discards_after_asking`, `git_commits_and_pushes_and_a_refused_push_pulls_first`; Luau `chat_comments` "a plugin's comments on a diff…". `cargo test --bin zeron-zgx -- plugins::` 219 passed, 0 failed.
+
+Falsified, each restored and green again:
+- **Card's Remove.** `zeron.uncompose_comment` not called: the diff comments test fails at the Remove step (`left: [] right: [key]`).
+- **Card's Edit.** Save sending a fresh key instead of the card's own: the same test fails (`key` differs: a second chip, not the first changed).
+- **The chip updated in place (Luau).** `attach_comment`'s same-key branch skipped: `chat_comments` fails at line 53 (three comments, not two).
+- **Merge asks first.** The merge button merging on its click: the viewer merge test fails at the dialog step (line 1420).
+- **Search count.** The matched count dropped: the board test fails at line 1894.
+- **⌘↵.** The TextArea's `on_submit` not committing: the commit test fails waiting for the second commit (line 3074).
+
+### Suite comparison
+
+`/tmp/cloud/full.sh u27e` on the final tree (logs `/tmp/cloud/u27e-ui.log`, `u27e-host.log`):
+
+```
+UI: 1366 passed, 11 failed
+UI new reds:
+UI fixed:
+  A chat shows the art only with Chat background on, by its placement (ui/tests/appearance_frame.test.luau)
+  Advanced look: shut at first, and a search landing past it opens it (ui/tests/appearance_frame.test.luau)
+  Appearance: Chat background's tuning shows with it on, its preview among it (ui/tests/appearance_frame.test.luau)
+  Appearance: the frame's rows come and go as Zeron's (ui/tests/appearance_frame.test.luau)
+  The art's hero is the window's 72%, 760 at most, from the window's top; a plugin's stays in its place (ui/tests/appearance_frame.test.luau)
+Host: 637 passed 12 failed
+Host new reds:
+Host fixed:
+```
+
+**No new red in either suite.** The 11 UI reds and the 12 host reds are the Linux baseline's; the five "fixed" appearance_frame tests are the baseline reds that pass on some runs (as in u27b, u27d). Time-budget lines: 0 (u27d had 6). Host: one more passing than u27d's 636 (u27d's one red, `zeron_v2_is_in_step_with_the_default`, is green since the Lead's bless, and no test was added). Disk at its lowest during the host suite: 1010 MB free; no build started under 800 MB.
+
+### Rows left, with reasons
+
+Usage A: none left. The A row is built and proven by tests; its looks wait for U27-M20, so its verdict is PARTIAL (Mac proof U27-M20).
+
+Settings > Source control (C, 6 rows) and what reads them, left:
+- Commit message presets, Instruction text, Default model and Reset, and the commit composer's Generate commit message rows (Write with AI, Rewrite, "Writing… Esc to stop"; "Written by model", "Could not write a message"; Instruction and default model to Settings): the engine has GenerateCommitMessage, but a plugin reaching it needs a host action gated on a permission. The engine's vocabulary (`crates/engine/src/plugins/manifest.rs` `KNOWN_PERMISSIONS`) has none for "run a model on a checkout", and that file is off limits; gating a paid model run on an unrelated permission ("service", "compose") would grant it silently. Without Write with AI, a setting nothing reads is a dead door (part 1's reason stands). The change to make: a permission (say `"source_control.ai"`) in `KNOWN_PERMISSIONS` and the consent copy, then host `plugin.<id>.commit_message { session, instruction?, model? }` calling `GenerateCommitMessage` with `chatId`, then the Settings page.
+- While an agent is running (and the Git page's Agent busy banner and "An agent is running…" reason rows): the plugin can read its session's status and a `choice` setting from its manifest, but zgx's plugin settings page draws a manifest's labels and options in English only (`ui/screens/plugins/settings.luau` `label_of`, `description_of`), so the policy would not read in zh-Hans; an app Settings page writing a plugin's settings would be a second door to Settings > Plugins > Git. Not built. The fix: plugin settings labels looked up in the plugin's own locales (`settings.<id>.label`), then the setting in `git/zeron-plugin.json`.
+- PR chat history, New chat when idle: zgx has no PR chat dock (its 14 rows MISSING, a whole surface).
+
+PR and Git C rows not reached (cost over cheap), by section:
+- PR board: repository menu (Recent repositories, owner/name entry, per-row finding), device switcher (gh runs on this computer), sort menu, Needs you and Starred pills, stars, groups and their headers, row glyph tones, title tooltip, CI text with short SHA and its tooltip, row date, row layouts by width, the split list (slide, compact rows, arrows, Esc), a virtualized board list, Choose repository action, Ready when you are, errors by kind, detection timeout, the page dock (Pull requests or Git).
+- PR detail frame: full page or split per setting, the "Open pull requests in" setting and links from chat (`plugin_links`, an earlier unit's), title line, Deleted account, repository item, "Loaded Xm ago", the floating pill dock with Back and Hide, digit keys 1 to 3, Esc, skeletons, the device-aware load.
+- Summary: labels and reviewers rows and pickers (GraphQL mutations not in `pulls.luau`), the assessment card's Next and commit chip, media placeholders and lightbox retry, Hand off to an agent and its states, Verification.
+- Merge, review, comment: a Review menu with Comment as review and its own-PR note, the 60,000-byte check, a docked Activity composer, @-mentions, a draft kept per PR, "Posting comment".
+- Code tab: tree keys, Previous/Next file, Expand or Collapse all, skeletons. Activity: the unavailable banner, Resolved/Unresolved words.
+- PR chat dock (14 rows): a whole surface.
+- PR badges: badge tooltip card, the sidebar setting, title bar tab and composer branch chip badges, the old-device state.
+- Git page frame: a Git page of its own per project (project, repository, device and checkout menus, Pick a project), sync menu progress and push confirm, the commit orb and `c` key, Esc order, Cherry-picked toast (zgx's Git has no cherry-pick).
+- Commit composer: Staged and Changes sections, Commit all, "Stage files first" tooltip, Stash (button, menu, pop note), Abort cherry-pick.
+- Commit panel: resize handle, close button, Open or Fold diff, cherry-pick and its note, checkout of a commit or ref (detached), the Create branch form's checkbox, a11y focus order, the 1000-file feel (UNSURE stays).
+- History and graph: the path morph, branch tips view, row motion, expanding search, fuzzy search, columns (header, resize, reorder, menu, right click), author display, ref overflow in place, the Uncommitted row, Load more row states, empties, scroll anchor (UNSURE), persisted widths.
+- Changes pane: Expand or Collapse all, Refresh button, stream banners, New file notice, Open in file browser (no plugin route into the files pane), locate_file, "last turn is always known" (engine turn state, core).
+
+### Defaults Reina should see at acceptance
+
+- A comment left on Git's diff shows twice, as gpui's does: a chip on the composer and a card under its lines; Edit and Remove on the card. Two comments on the same lines are two chips (each comment's key is its own).
+- Merging a pull request asks first (gpui's dialog); Escape or Cancel leaves it.
+- Success toasts for merged, approved, changes requested, review submitted, committed, checked out, created branch. A refusal stays in the banner where it was asked, never also a toast (one door).
+- Copy link sits in the viewer's header actions (zgx has no titlebar string); Copy path and Copy diff are a file row's menu in the Code tab (gpui has a Copy path button per header and Copy diff in the Code toolbar).
+- Checkout sits as the Summary's last section, with Copy checkout command; gpui's Verification platform tabs beside it are not built.
+- One untracked file is asked about as "Delete …?" in zgx's dialog (gpui asks inline under the row).
+- The board's refresh says how fresh the list is in its tooltip, its name staying "Refresh pull requests"; a refused next page keeps the list and says Try again on the button.
+- Source control settings stay out until something reads them (Write with AI needs an engine permission, the agent-busy policy needs plugin settings in zh-Hans).
+
+### Mac proof list
+
+- **U27-M20: the comment card.** Dev 60 (`zeron app launch --zgx --mock --n 60`), a mock chat in a scratch git folder with one modified file, its panel's Changes tab; gpui `Zeron Dev 72` on the same folder's Changes pane. Leave a comment on a line and one on a range (drag the +): a chip each on the composer, a card each under its last line. Shot `shots/u27e-card-{zgx,gpui}-{dark,light}.png` at 1200 x 900 and in a side pane. Compare: the card's band against gpui's (gpui: ink 0.05 wash and a 35% accent bar; zgx: hairlines, no wash), the location chip, the note's ink, Edit and Remove fading in under the pointer on both (gpui: a bare pen and close-circle at 12 px; zgx: the comment actions group's 24-point buttons on a chip fill): name the size difference. Edit: the writer opens with the words, Save changes the chip's words; Remove: chip and card go. Point at a chip: its lines light, as before.
+- **U27-M21: the board's head and refusals.** On the Mac with gh signed in as Reina (read-only calls only), Dev 60's Pull requests page on a project with open pull requests, beside gpui Dev 72's. Shot both heads: the count beside the title (size and ink against gpui's 13 px muted). Hover Refresh: "Loaded just now · Refresh pull requests"; wait two minutes: "Loaded 2m ago …". Press Refresh: the ring stands in the button while it asks. Wait 20 s, turn Wi-Fi off, press Refresh: the rows stay and the toast says "Couldn't refresh pull requests. Showing the last loaded results."; with Wi-Fi still off press Load N more (on a repository with more than 30): the rows stay and the button says Try again. Type a word: "N of M pull requests" under the card.
+- **U27-M22: the viewer's new parts.** Dev 60 on a pull request of a scratch repository Reina owns (never zeronsh/zeron: Reina has read only there, memory `zeron-pr-page`), against gpui Dev 72's detail. Copy link: the glyph turns to a check for 1.5 s, the clipboard holds the URL. Summary's Checkout section: shot it (the command is not mono yet: say whether it should be); Copy checkout command: the clipboard holds `gh pr checkout N --repo owner/name`. Merge button: the dialog, shot against gpui's `pr-merge-dialog`, both themes; Escape closes it, Cancel closes it; only on the scratch repository press the dialog's merge and see "Pull request merged". Approve on the scratch repository (another account's pull request): "Pull request approved".
+- **U27-M23: Git's toasts and keys.** Dev 60, a mock chat in a scratch git folder, Changes tab: stage a file, type a message, ⌘↵: the commit lands and "Committed abc1234 to <branch>" shows; pick another branch from the branch menu: "Checked out <branch>."; New branch: "Created <name> and checked it out."; a new untracked file's Discard: "Delete <name>?" with "It is untracked, so this can't be undone." and Delete. Compare the toasts' place and look with gpui Dev 72's Git page notices.
+- **U27-M24: the Code tab's file menu.** Dev 60 on a pull request in the side pane and at the window's width: secondary click on a file row, Copy path, then Copy diff; paste each into a text editor. Shot the menu against gpui's Code tab (Copy path in each file header, Copy diff in its toolbar).
+
+### Files touched
+
+- `apps/zgx/plugins-builtin/git/changes.luau` (cards, Edit and Remove, keys of their own, commit toast, ⌘↵, Delete for untracked), `git/view.luau` (branch toasts), `git/locales/en.json`, `git/locales/zh-Hans.json`.
+- `apps/zgx/plugins-builtin/github/board.luau` (count, ring, freshness tooltip, kept-results toast, matching count, Load more states, Show all), `github/viewer.luau` (Copy link, merge dialog, toasts, Checkout, Copy path and Copy diff), `github/locales/en.json`, `github/locales/zh-Hans.json`.
+- `apps/zgx/plugins-sdk/zeron.luau` (`composed()` note, `uncompose_comment`) and its 12 identical copies: `plugins-builtin/{git,github,parallax-scenes}/zeron.luau`, `plugins-dev/{checkout-status,compact-sidebar,focus,md-hello,notes-tool,ping,session-status,session-words,settings-demo}/zeron.luau` (kept byte-identical; `crates/engine`'s scaffold `include_str!`s the SDK, so the engine's next build carries it).
+- `apps/zgx/src/plugins/mod.rs` (`plugin.<id>.uncompose_comment`), `apps/zgx/src/plugins/grants.rs` (OWN_ACTIONS), `apps/zgx/src/plugins/examples_tests.rs` (six tests extended, three harnesses).
+- `apps/zgx/ui/screens/chat/shared.luau` (`attach_comment` same-key update, `plugin_comments` body, `remove_plugin_comment`), `apps/zgx/ui/screens/plugins/init.luau` (note in `composed`, the `uncompose_comment` request).
+- `apps/zgx/ui/chat_fixture.luau` (two commands, `test_plugin_notes`), `apps/zgx/ui/tests/chat_comments.test.luau`.
+- `.maestro/topic/zgx-port/SURFACE-CHECKLIST.md` (28 verdict cells: 22 under `## PR page, Git page, Changes pane, history`, built or left with the reason, and the 6 under `### Source control`), this report.
+
+### v2 copies changed
+
+No. None of the files touched has a copy under `ui/templates/zeron-v2/`.
+
+### Carried settings
+
+None: no setting added.
+
+### Left behind
+
+Removed `apps/zgx/target/debug/deps/zeron_zgx-c4b9496a010cc8e3.tmp53737c1` at the start (560 MB, a half-written link from an earlier crashed build, no other links to it, no cargo running). `apps/zgx/target/debug/incremental` deleted before the full run and again at the end. No Dev or engine started.
