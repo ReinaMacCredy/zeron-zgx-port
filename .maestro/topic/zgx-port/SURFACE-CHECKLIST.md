@@ -3486,7 +3486,7 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | Sidebar blend: Whole frame, Fade | crates/ui/src/settings/appearance.rs:1475, settings.rs:336 | HAVE | U10: apps/zgx/ui/screens/shell/frame.luau `fades`, `#shell-frame-look`; shots u10-sbs-*-fade | - | A |
 | Frame shade slider | crates/ui/src/settings/appearance.rs:1481 | HAVE | U10: apps/zgx/ui/screens/settings/appearance.luau `slider_row`, apps/zgx/ui/screens/shell/frame.luau | - | A |
 | Frame blur slider (Glass frame only) | crates/ui/src/settings/appearance.rs:1496 | HAVE | U10: apps/zgx/ui/screens/settings/appearance.luau, baked by host `wallpaper.blurred`; ui/tests/appearance_frame.test.luau "Appearance: the frame's rows" | - | A |
-| Reveal sidebar on hover switch | crates/ui/src/settings/appearance.rs:4691 | MISSING | searched `sidebar_hover`, `Reveal sidebar`, `sidebar_peek`, and hover near edge or collapsed in apps/zgx/ui/screens/shell/sidebar.luau and apps/zgx/ui/screens/settings/init.luau: nothing | core? | A |
+| Reveal sidebar on hover switch | crates/ui/src/settings/appearance.rs:4691 | HAVE | Stale row: apps/zgx/ui/screens/settings/appearance.luau `sidebar_hover` row on screens/shell/view.luau `shell_sidebar_hover` (U12), carried from `sidebarHoverEnabled` | core? | A |
 | New thread background row: tile, name, Choose image, Replace image, Remove | crates/ui/src/settings/appearance.rs:4749-4838 | HAVE | apps/zgx/ui/screens/settings/appearance.luau:503-543; apps/zgx/ui/screens/settings/wallpaper.luau:64 `host.call("wallpaper.keep"`, same managed copy idea, zgx's own persisted image | - | A |
 | Background image gone: "Image unavailable" state | crates/ui/src/settings/appearance.rs:4741 | HAVE | apps/zgx/ui/screens/settings/appearance.luau:514 `wallpaper.missing()` | - | A |
 | Adjust dialog: drag to place, zoom | crates/ui/src/settings/appearance.rs:3655 | HAVE | apps/zgx/ui/screens/settings/appearance.luau:85 `adjust_dialog`, press drag at :134, slider at :180, wheel at :155 | - | A |
@@ -3504,8 +3504,8 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | Tab bar shade slider | crates/ui/src/settings/appearance.rs:2368 | PARTIAL | U10: setting, fade into the page `#shell-tab-fade` and band with frame Off painted; selected-tab fill waits for U11's chat tabs | core? | A |
 | Terminal background: Same as chat, Custom, Off | crates/ui/src/settings/appearance.rs:1616, settings.rs:396 | MISSING | searched `terminal_background`: empty | core? | C |
 | Terminal background preview and custom tuning rows | crates/ui/src/settings/appearance.rs:1645-1663 | MISSING | same search: empty | core? | C |
-| Pause animations in background | crates/ui/src/settings/appearance.rs:4995 | MISSING | searched `Pause animations`, `pause.*background`: empty | core? | A |
-| Smooth scrolling | crates/ui/src/settings/appearance.rs:5036 | MISSING | searched `smooth_scroll`, `Smooth scrolling`: empty | core? | A |
+| Pause animations in background | crates/ui/src/settings/appearance.rs:4995 | HAVE | U27: apps/zgx/ui/ds/motion.luau `pause_in_background` (persist `motion_pause_background`) makes `reduced()` true while `ui.window.active` is false; row in Appearance's Motion; ui/tests/settings_motion.test.luau; carried; feel U27-M6 | core? | A |
+| Smooth scrolling | crates/ui/src/settings/appearance.rs:5036 | MISSING | U27 left: zgx's `ui.scroll` has no wheel smoothing to switch (types/zgx.d.luau: none); needs a zgx core option on the scroll container (ReinaMacCredy/zgx `crates/zgx-script`); a switch alone would change nothing | core? | A |
 | Theme library: Add theme and Imported list | crates/ui/src/settings/appearance.rs:4400-4423 | HAVE | apps/zgx/ui/screens/themes/page.luau:433 `themes.page.import`, apps/zgx/ui/screens/themes/state.luau:49 `ui.call("themes.import", path)`; a page of its own, not a row group | - | A |
 | Theme library: Linked list, Link to source, Reload | crates/ui/src/settings/appearance.rs:3266,4287,4442 | MISSING | searched `Link`, `Reload`, `linked` in screens/themes: no live link, imports only | core? | A |
 | Library entry: Reveal, Review, Duplicate as editable, Unlink | crates/ui/src/settings/appearance.rs:4303-4351 | MISSING | apps/zgx/ui/screens/themes/page.luau offers use, rename, remove, show template only (:197-240) | core? | A |
@@ -3521,19 +3521,19 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Session switcher shows: All or this window | crates/ui/src/settings/shortcuts.rs:1139 | MISSING | searched `switcher`, `Ctrl.Tab` in ui/screens: only key `shell.next_session` at apps/zgx/ui/screens/shell/keys.luau:49, no setting, no switcher | core? | A |
-| Session switcher shows at most, stepper | crates/ui/src/settings/shortcuts.rs:1203 | MISSING | same search: empty | core? | A |
-| Ctrl+Tab cycles tabs | crates/ui/src/settings/shortcuts.rs:1244 | MISSING | same search: empty | core? | A |
-| Thinking level shortcut, modifier select (macOS) | crates/ui/src/settings/shortcuts.rs:1072 | MISSING | searched `reasoning_shortcut`, `Thinking level`: empty | core? | A |
-| Compact model picker switch | crates/ui/src/settings/shortcuts.rs:1277 | MISSING | no setting in screens/settings; apps/zgx/ui/ds/model_picker.luau has one fixed form; zgx picker layout toggle belongs to the model-picker region | core? | A |
-| Effort slider style: Glass, Stepped | crates/ui/src/settings/shortcuts.rs:1316 | MISSING | apps/zgx/ui/ds/model_picker.luau:483 `EffortSlider {` one style; no choice anywhere in screens/settings | core? | A |
+| Session switcher shows: All or this window | crates/ui/src/settings/shortcuts.rs:1139 | HAVE | U27: on General as gpui (moved from Shortcuts, one door): screens/settings/shortcuts.luau `switcher_section` on screens/shell/switcher.luau `shell_switcher_window`; ui/tests/settings_chat.test.luau; carried from `switcherWindow` | core? | A |
+| Session switcher shows at most, stepper | crates/ui/src/settings/shortcuts.rs:1203 | HAVE | U27: General, `shell_switcher_limit` select (gpui's stepper as a select); carried from `switcherLimit` | core? | A |
+| Ctrl+Tab cycles tabs | crates/ui/src/settings/shortcuts.rs:1244 | HAVE | U27: General, `shell_switcher_cycles_tabs`; search lands on General (ui/tests/settings_chat.test.luau); carried | core? | A |
+| Thinking level shortcut, modifier select (macOS) | crates/ui/src/settings/shortcuts.rs:1072 | MISSING | U27 left: zgx has no thinking-level step keys at all (gpui shell.rs `step_reasoning`, mod+-/+); a modifier choice would be inert, and cmd+= / cmd+- are the browser's and the viewer's zoom here; the keys belong to the composer region first | core? | A |
+| Compact model picker switch | crates/ui/src/settings/shortcuts.rs:1277 | MISSING | U27 left: U18's recorded default is one layout door (the picker panel's button); `compactModelPicker` is carried (carried_settings.rs) | core? | A |
+| Effort slider style: Glass, Stepped | crates/ui/src/settings/shortcuts.rs:1316 | MISSING | U27 left: Reina locked one slider form (DECISIONS 2026-11-06, effort slider in U18); a Stepped style is a new design for Reina to ask for | core? | A |
 | Keep this Mac awake while agents work | crates/ui/src/settings/shortcuts.rs:1431 | MISSING | searched `keep_awake`, `caffeinate`, `Keep this Mac`: empty | core? | - |
 | Open pull requests in: Pull request view, In-app browser, Default browser | crates/ui/src/settings/shortcuts.rs:1385, settings.rs:814 | PARTIAL | apps/zgx/ui/screens/settings/general.luau:285 select writes `prefs.pull_requests`; rg of that key outside settings finds no reader, so it changes nothing | core? | C |
-| Predictions: Show predictions switch | crates/ui/src/settings/predictions.rs:462 | MISSING | searched `predict`, `SetPredictionSettings`: empty; not in ENGINE_METHODS, apps/zgx/src/settings.rs:88 | core? | B |
-| Predictions: Predict with, Agent or Custom API | crates/ui/src/settings/predictions.rs:190,435 | MISSING | same search: empty | core? | B |
-| Predictions: Agent model select with Reset | crates/ui/src/settings/predictions.rs:258,273 | MISSING | same search: empty | core? | B |
-| Predictions: Custom API, Base URL, Model fields | crates/ui/src/settings/predictions.rs:326 | MISSING | same search: empty | core? | B |
-| Predictions: Paste key, Remove key, Save, Keychain status | crates/ui/src/settings/predictions.rs:312-372 | MISSING | same search: empty | engine? | B |
+| Predictions: Show predictions switch | crates/ui/src/settings/predictions.rs:462 | HAVE | U27: apps/zgx/ui/screens/settings/predictions.luau on General, `GetPredictionSettings`/`SetPredictionSettings` added to ENGINE_METHODS (src/settings.rs test); ui/tests/settings_predictions.test.luau | core? | B |
+| Predictions: Predict with, Agent or Custom API | crates/ui/src/settings/predictions.rs:190,435 | HAVE | U27: segmented Agent or Custom API, local until a custom API is saved, Agent drops it (gpui's); ui/tests/settings_predictions.test.luau | core? | B |
+| Predictions: Agent model select with Reset | crates/ui/src/settings/predictions.rs:258,273 | HAVE | U27: catalog models select, Session agent default, Reset while one is set | core? | B |
+| Predictions: Custom API, Base URL, Model fields | crates/ui/src/settings/predictions.rs:326 | HAVE | U27: `#predictions-base-url`, `#predictions-model`, saved on commit or Save; read back on the next visit (test) | core? | B |
+| Predictions: Paste key, Remove key, Save, Keychain status | crates/ui/src/settings/predictions.rs:312-372 | HAVE | U27: Paste key from the clipboard (`apiKey`, write-only), Remove key, Save, Key saved or No key line; the engine keeps the key | engine? | B |
 | Worktrees: device select | crates/ui/src/settings/worktrees.rs:117 | MISSING | apps/zgx/ui/screens/settings/general.luau:331 this Mac only, no target device | core? | - |
 | Custom worktree location switch | crates/ui/src/settings/worktrees.rs:695,732 | HAVE | apps/zgx/ui/screens/settings/general.luau:196 `change(... "SetWorktreeSettings", settings)` through `settings.engine`, same RPC | - | - |
 | Worktree folder typed | crates/ui/src/settings/worktrees.rs:612 | HAVE | apps/zgx/ui/screens/settings/general.luau:347 `ds.TextField { value = folder`, on_commit calls SetWorktreeSettings | - | - |
@@ -3547,10 +3547,10 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Page exists on its own, split from General | crates/ui/src/settings/shortcuts.rs:1566, shell.rs:1050 | PARTIAL | zgx folds these rows into General, apps/zgx/ui/screens/settings/general.luau:234-247 | template? | A |
+| Page exists on its own, split from General | crates/ui/src/settings/shortcuts.rs:1566, shell.rs:1050 | HAVE | U27: apps/zgx/ui/screens/settings/chat.luau, Personal after General: Composer (send, follow-up, Escape), Transcript (compact), Thread naming; ui/tests/settings_chat.test.luau | template? | A |
 | Send messages with: Enter or Cmd Enter | crates/ui/src/settings/shortcuts.rs:936,959 | HAVE | apps/zgx/ui/screens/settings/general.luau:241 `value = prefs.send_with`, read at apps/zgx/ui/screens/chat/composer.luau:1019; zgx own store | - | A |
-| Follow-up behavior: Queue, Steer | crates/ui/src/settings/shortcuts.rs:1004,1029 | MISSING | no row in screens/settings; apps/zgx/ui/screens/chat/composer.luau:1023 `can_steer` is per send, not a default | core? | A |
-| Follow-up helper line explaining the modifier | crates/ui/src/settings/shortcuts.rs:849-857 | MISSING | no follow-up row, so no helper | template? | A |
+| Follow-up behavior: Queue, Steer | crates/ui/src/settings/shortcuts.rs:1004,1029 | HAVE | Stale row: `prefs.follow_up` since U15, now on Chat; kept at the next launch (ui/tests/settings_chat.test.luau, falsified); carried from `followUpBehavior` | core? | A |
+| Follow-up helper line explaining the modifier | crates/ui/src/settings/shortcuts.rs:849-857 | HAVE | Stale row: Chat's follow-up description names the other send key, as gpui's `follow_up_description` | template? | A |
 | Stop active agent with Escape | crates/ui/src/settings/shortcuts.rs:1348 | HAVE | apps/zgx/ui/screens/settings/general.luau:251 `prefs.escape_stops`, read at apps/zgx/ui/screens/chat/store.luau:266 | - | A |
 | Compact mode | crates/ui/src/settings/shortcuts.rs:968 | HAVE | apps/zgx/ui/screens/settings/general.luau:246 `prefs.compact_transcript`, read at apps/zgx/ui/screens/chat/session.luau:262 | - | A |
 | Thread naming select: session agent or a model | crates/ui/src/settings/thread_naming.rs:155 | HAVE | apps/zgx/ui/screens/settings/general.luau:164 `SetTitleSettings`, same RPC | - | - |
@@ -3589,10 +3589,10 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 | Key rule hint, "Use Control, Option or Command" | crates/ui/src/settings/shortcuts.rs:805 | MISSING | searched `modifier`, `hint` in apps/zgx/ui/ds/shortcut_recorder.luau: only `press` and `press_waiting` words | template? | - |
 | Reset on a rebound row | crates/ui/src/settings/shortcuts.rs:735-744 | HAVE | apps/zgx/ui/screens/settings/shortcuts.luau:180 `ui.t("settings.shortcuts.reset")`, :188 `s.reset(id)`, shown while `s.customized(id)` | - | - |
 | Restore defaults | crates/ui/src/settings/shortcuts.rs:266 | HAVE | apps/zgx/ui/screens/settings/shortcuts.luau:234 `ui.t("settings.shortcuts.restore")`, `s.reset_all()` | - | - |
-| Bindings: Random wallpaper | crates/ui/src/settings.rs ShortcutId::RandomWallpaper | MISSING | apps/zgx/ui/screens/shell/keys.luau LIST has none | core? | A |
+| Bindings: Random wallpaper | crates/ui/src/settings.rs ShortcutId::RandomWallpaper | HAVE | Stale row: apps/zgx/ui/screens/shell/keys.luau `shell.random_wallpaper` cmd+u (U10), listed in Shortcuts | core? | A |
 | Bindings: Hold to dictate | crates/ui/src/settings.rs ShortcutId::ToggleDictation | MISSING | apps/zgx/ui/screens/shell/keys.luau LIST has none; no dictation | engine? | D |
-| Bindings: Side chat | crates/ui/src/settings.rs ShortcutId::ToggleBtw | MISSING | apps/zgx/ui/screens/shell/keys.luau LIST has none | core? | B |
-| Bindings: Needs you and running | crates/ui/src/settings.rs ShortcutId::ToggleTray | MISSING | apps/zgx/ui/screens/shell/keys.luau LIST has none | core? | A |
+| Bindings: Side chat | crates/ui/src/settings.rs ShortcutId::ToggleBtw | HAVE | Stale row: apps/zgx/ui/screens/shell/keys.luau `chat.side_chat` cmd+; (U21), listed in Shortcuts | core? | B |
+| Bindings: Needs you and running | crates/ui/src/settings.rs ShortcutId::ToggleTray | MISSING | U27 left: zgx has no Cmd+I tray (U26 default: the Inbox page and sidebar's Inbox stand in), so nothing to bind | core? | A |
 | Bindings: Reload browser page | crates/ui/src/settings.rs ShortcutId::BrowserReload | HAVE | apps/zgx/ui/screens/panel/browser.luau:178 `command("panel.reload_page", ...` bound there; not in the shell's LIST, so whether Settings shows it needs a run | - | - |
 | Bindings: Save file | crates/ui/src/settings.rs ShortcutId::SaveFile | PARTIAL | apps/zgx/ui/ds/file_viewer.luau:1146 `local function save()`, :1437 Save button, used by apps/zgx/ui/screens/files/init.luau:385; not in apps/zgx/ui/screens/shell/keys.luau LIST, so not rebindable in Settings | core? | - |
 | Bindings: Jump to session 1 to N | crates/ui/src/settings.rs ShortcutId::JumpSession | HAVE | apps/zgx/ui/screens/shell/keys.luau:54 `id = shell.session_{i}, key = cmd+{i}` built into LIST | - | - |
@@ -3604,16 +3604,16 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Overview: "Take an Appshot" hero and desktop only line | crates/ui/src/settings/appshots.rs:548-565 | PARTIAL | apps/zgx/ui/screens/settings/appshots.luau:174 page description only | template? | A |
+| Overview: "Take an Appshot" hero and desktop only line | crates/ui/src/settings/appshots.rs:548-565 | HAVE | U27: apps/zgx/ui/screens/settings/appshots.luau intro row with the desktop-only line; ui/tests/settings_appshots_page.test.luau; look U27-M2 | template? | A |
 | Enable Appshots | crates/ui/src/settings/appshots.rs:572,694 | HAVE | apps/zgx/ui/screens/settings/appshots.luau:181 `value = Appshots.enabled`, apps/zgx/ui/screens/chat/appshots.luau:47 `invoke("appshots.configure"` | - | A |
-| Hotkey: chord of two modifier keys, select | crates/ui/src/settings/appshots.rs:53-57,707 | PARTIAL | apps/zgx/ui/screens/settings/appshots.luau:100 `Recorder` takes a combination; no double modifier chord | core? | A |
-| Hotkey status line, Listening | crates/ui/src/settings/appshots.rs:147-169 | PARTIAL | apps/zgx/ui/screens/settings/appshots.luau:191 ready or unavailable only | template? | A |
+| Hotkey: chord of two modifier keys, select | crates/ui/src/settings/appshots.rs:53-57,707 | PARTIAL | U27 left: a modifier-only chord needs a host listener for bare modifiers (src/appshots, macOS) and Input Monitoring; the recorder takes a combination, as gpui's Linux one | core? | A |
+| Hotkey status line, Listening | crates/ui/src/settings/appshots.rs:147-169 | HAVE | U27: Enable row's line as gpui's `enable_status` (Off, Listening: press keys, unavailable, Screen Recording, platform); ui/tests/settings_appshots_page.test.luau (falsified) | template? | A |
 | Destination | crates/ui/src/settings/appshots.rs:630-636,720 | HAVE | apps/zgx/ui/screens/settings/appshots.luau:209 `value = Appshots.destination` automatic, last, new | - | A |
 | Capture sound | crates/ui/src/settings/appshots.rs:652,739 | HAVE | apps/zgx/ui/screens/settings/appshots.luau:186 `value = Appshots.sound` | - | A |
-| Capture sound Preview | crates/ui/src/settings/appshots.rs:668-675 | MISSING | searched `Preview` in apps/zgx/ui/screens/settings/appshots.luau: empty | template? | A |
-| Reset glyph per row, Restore defaults | crates/ui/src/settings/appshots.rs:255,500,581 | MISSING | no reset in apps/zgx/ui/screens/settings/appshots.luau | template? | A |
+| Capture sound Preview | crates/ui/src/settings/appshots.rs:668-675 | PARTIAL (Mac proof U27-M2) | U27: `#appshots-sound-preview` invokes host `sound.play` "appshot" (src/settings.rs, src/appshots `play_sound`); invocation tested, the sound heard is the Mac's | template? | A |
+| Reset glyph per row, Restore defaults | crates/ui/src/settings/appshots.rs:255,500,581 | HAVE | U27: reset glyph on Enable, Capture sound, Global shortcut, Destination while off gpui's default; Restore defaults in the page's trail, disabled at defaults; kept at the next launch (test) | template? | A |
 | Quick capture chord | crates/ui/src/settings/appshots.rs:85,763 | MISSING | searched `quick_capture`, `Quick capture`: empty | core? | C |
-| Input Monitoring permission | crates/ui/src/settings/appshots.rs:17 | MISSING | apps/zgx/ui/screens/settings/appshots.luau rows `capture` and `text` only; a plain combo may need none | core? | A |
+| Input Monitoring permission | crates/ui/src/settings/appshots.rs:17 | MISSING | U27 left: needed only for gpui's modifier chord (above), which zgx's host doesn't listen for | core? | A |
 | Screen Recording permission | crates/ui/src/settings/appshots.rs:21 | HAVE | apps/zgx/ui/screens/settings/appshots.luau:228 `row("capture"`, Appshots.request at :151 | - | A |
 | Accessibility permission | crates/ui/src/settings/appshots.rs:25 | HAVE | apps/zgx/ui/screens/settings/appshots.luau:240 `row("text"` | - | A |
 | Permission walkthrough, Grant, Hide steps, Open pane, watching, Restart app | crates/ui/src/settings/permission_guide.rs:375-570 | PARTIAL | apps/zgx/ui/screens/settings/appshots.luau:145 `grant` asks then opens System Settings; no steps, no watching, no Restart | core? | B |
@@ -3672,16 +3672,16 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Hero art, wires that light up | crates/ui/src/settings/tools/art.rs:85 | MISSING | searched `GetToolSettings`, `SetToolSettings` in ui and src: empty; not in ENGINE_METHODS | core? | - |
-| Status headline: Saving, Every tool is live, No Zeron tools | crates/ui/src/settings/tools.rs:271-290 | MISSING | same search: empty | core? | - |
-| Turn all on, Turn all off | crates/ui/src/settings/tools.rs:343,349 | MISSING | same search: empty | core? | - |
-| Group row: switch, count, opens | crates/ui/src/settings/tools.rs:572,712 | MISSING | same search: empty | core? | - |
-| Group state tag: SAVING, ALL LIVE, PARTIAL, OFF | crates/ui/src/settings/tools.rs:682-688 | MISSING | same search: empty | core? | - |
-| Single tool switch | crates/ui/src/settings/tools.rs:526 | MISSING | same search: empty | core? | - |
-| Note: whole group off, your choices kept | crates/ui/src/settings/tools.rs:496 | MISSING | same search: empty | core? | - |
-| Note: Off while X is off | crates/ui/src/settings/tools.rs:526 | MISSING | same search: empty | core? | - |
-| Linked groups: Same switch as Settings > Computer or Device hub | crates/ui/src/settings/tools.rs:376-386 | MISSING | same search: empty | core? | - |
-| Applies to every chat line, Loading, error strip | crates/ui/src/settings/tools.rs:100,731-737 | MISSING | same search: empty | core? | - |
+| Hero art, wires that light up | crates/ui/src/settings/tools/art.rs:85 | PARTIAL | U27: apps/zgx/ui/screens/settings/tools.luau status card (headline, body, tag, Turn all) without gpui's wire art (tools/art.rs); look U27-M3 | core? | - |
+| Status headline: Saving, Every tool is live, No Zeron tools | crates/ui/src/settings/tools.rs:271-290 | HAVE | U27: `#tools-headline` Saving…, Every tool is live, N of M tools on, No Zeron tools; ui/tests/settings_tools.test.luau | core? | - |
+| Turn all on, Turn all off | crates/ui/src/settings/tools.rs:343,349 | HAVE | U27: `#tools-all-on`, `#tools-all-off`; Computer and Device hub left to their own pages (gpui flips them too); test | core? | - |
+| Group row: switch, count, opens | crates/ui/src/settings/tools.rs:572,712 | HAVE | U27: zeron_proto's listed groups from host `settings.tool_groups` (src/settings.rs, Rust test), counts from proto's `received`, mono count, switch, open chevron; test (falsified) | core? | - |
+| Group state tag: SAVING, ALL LIVE, PARTIAL, OFF | crates/ui/src/settings/tools.rs:682-688 | HAVE | U27: the status card's tag; a group's count reads n/m while partial | core? | - |
+| Single tool switch | crates/ui/src/settings/tools.rs:526 | HAVE | U27: each tool's switch to `disabledTools`; test | core? | - |
+| Note: whole group off, your choices kept | crates/ui/src/settings/tools.rs:496 | HAVE | U27: `#tools-off-<group>`; test | core? | - |
+| Note: Off while X is off | crates/ui/src/settings/tools.rs:526 | HAVE | U27: a tool whose `needs` is off says so and is held; test | core? | - |
+| Linked groups: Same switch as Settings > Computer or Device hub | crates/ui/src/settings/tools.rs:376-386 | PARTIAL | U27: Computer's note and Open to Settings > Computer use, its switch read-only here; Device hub's note only (U28 builds that page) | core? | - |
+| Applies to every chat line, Loading, error strip | crates/ui/src/settings/tools.rs:100,731-737 | HAVE | U27: page line (gpui's SUBTITLE), Loading…, Callout with Retry, "Could not save" on a refusal | core? | - |
 
 ### Agent profiles
 
@@ -3760,14 +3760,14 @@ zgx data path today: no host call reaches tasks or the Supervisor. `apps/zgx/src
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Lab page, summary, BETA | crates/ui/src/shell.rs:1053 label Experimental, 9574 | MISSING | no such page in apps/zgx/ui/screens/settings/init.luau:63-77 | core? | - |
-| Compact ahead of time | crates/ui/src/settings/compaction.rs:21,531 | MISSING | searched compaction settings as above: empty | core? | A |
-| Compact new tasks: Reminder, Classifier | crates/ui/src/settings/compaction.rs:545-557 | MISSING | same search: empty | core? | A |
-| Classifier: Agent model, Jev TypeSafe, Jev OpenRouter | crates/ui/src/settings/compaction.rs:438-447 | MISSING | same search: empty | core? | A |
-| Classifier model | crates/ui/src/settings/compaction.rs:458 | MISSING | same search: empty | core? | A |
-| Jev key: Paste key, Remove key, Keychain status | crates/ui/src/settings/compaction.rs:137,270-299 | MISSING | same search: empty | engine? | A |
-| Agents use the full token | crates/ui/src/settings/compaction.rs:579 | MISSING | searched `full_token`, `Agents use the full token` in ui/screens and src: empty | core? | - |
-| App API switch | crates/ui/src/settings/compaction.rs:597 | MISSING | searched `App API` in ui/screens/settings: empty; peer's apps/zgx/src/app_api.rs is host side, no switch | core? | - |
+| Lab page, summary, BETA | crates/ui/src/shell.rs:1053 label Experimental, 9574 | HAVE | U27: apps/zgx/ui/screens/settings/lab.luau "Experimental" under a Lab heading, gpui's summary, Beta badge at the title (the nav's BETA badge is the shell's row); ui/tests/settings_lab.test.luau | core? | - |
+| Compact ahead of time | crates/ui/src/settings/compaction.rs:21,531 | HAVE | U27: Lab, `compactAhead` through SetCompactionSettings on Compaction's states; test (falsified) | core? | A |
+| Compact new tasks: Reminder, Classifier | crates/ui/src/settings/compaction.rs:545-557 | HAVE | U27: Lab segmented `mode` threshold or classifier, Compaction's Remind at follows; test | core? | A |
+| Classifier: Agent model, Jev TypeSafe, Jev OpenRouter | crates/ui/src/settings/compaction.rs:438-447 | HAVE | U27: Lab, macOS only as gpui (Keychain); `jev` set or cleared; test with platform macos | core? | A |
+| Classifier model | crates/ui/src/settings/compaction.rs:458 | HAVE | U27: Lab, catalog models select on `classifier` (TitleSettings), shown while the source is Agent model | core? | A |
+| Jev key: Paste key, Remove key, Keychain status | crates/ui/src/settings/compaction.rs:137,270-299 | HAVE | U27: Lab, `jevApiKey` write-only from the clipboard, Remove key, Key saved or No key with the source's address; test | engine? | A |
+| Agents use the full token | crates/ui/src/settings/compaction.rs:579 | HAVE | U27: Lab, Agent access, `agentsUseFullToken` through SetToolSettings; test | core? | - |
+| App API switch | crates/ui/src/settings/compaction.rs:597 | MISSING | U27 left on purpose: acceptance list, App API on Beta stays off | core? | - |
 | Zeron Beta row, Open | crates/ui/src/settings/compaction.rs:616-634 | MISSING | dropped on purpose (guess): zgx is the Beta itself, so nothing here opens it | - | - |
 
 ### Computer use
