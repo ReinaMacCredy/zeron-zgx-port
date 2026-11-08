@@ -281,3 +281,260 @@ crates: none.
 Folders left:
 - `/tmp/claude-0/-home-user-zeron-zgx-port/df3fda32-3810-5b0a-93dc-00e8a8ea752f/scratchpad/head`: HEAD's UI tree, used to compare the rest counts.
 - `/tmp/claude-0/*.bak`: falsification backups.
+
+## Part 2
+
+Base: HEAD `314f43a` (part 1 committed). Cloud, Linux. I committed nothing and pushed nothing, with no zgx fork change and mock only: no model ran, I didn't sign in, and no real screen was driven. The seven variables were unset for every test, `apps/zgx` was not rustfmt'd and `CARGO_INCREMENTAL=0` was never set. No Dev was launched. The work went in the brief's order, 1 to 3; step 4 is a plan (U25-M22).
+
+### What was built
+
+**1. Computer use's gpui-free core is a crate: `crates/computer-host` (`zeron-computer-host`).**
+- It is a root workspace member, a `[workspace.dependencies]` entry, and a path dependency of `crates/ui`. In `apps/zgx` it is a `cfg(target_os = "macos")` dependency, which nothing in zgx uses yet (step 4).
+- Moved unchanged apart from paths:
+  - `computer/host.rs` and `host/{client,process,seams,support,tests}.rs`, with the 13 `host/tests/*.rs`;
+  - `runtime_ownership.rs`, `desktop_lifecycle.rs`, `cursor_preference.rs`;
+  - `browser/control_admission.rs`, whose `Admission` and `Stamp` went from `pub(crate)` to `pub`.
+- `host` and `runtime_ownership` are `cfg(unix)` in the crate (libc). Nothing in them needed macOS to compile: the move compiled and tested on Linux.
+- Edits beyond paths:
+  - **Two engine constants.** `host.rs` and `seams.rs` read two constants from `zeron_engine` (`CUA_HOST_CALL_TIMEOUT_MS`, `COMPUTER_USER_INTERACTION_QUIET_MS`). Taking `zeron-engine` as a dependency meant about 313 more crates to build: no room on this disk, and a heavy pull into zgx later. So the crate keeps the two as `pub const`s in `lib.rs`, and `crates/ui/src/computer.rs` asserts at compile time that they equal the engine's. `cargo check -p zeron-ui` on the Mac proves it (U25-M24).
+  - **`FAKE_TEST_PATH`** in `host/tests/fake.rs` is now `host::tests::fake::fake_cua_driver_process` (the stand-in driver re-runs the test binary by that path).
+  - **A test-isolation fix in `host/tests.rs` `logged_fixture`.** `logs_structured_actuator_failures_with_attribution_but_no_raw_native_message` failed in every full parallel run (3 of 3) and passed alone or with `--test-threads=1`. The cause is tracing-core's `has_just_one` shortcut: with one registered dispatcher, a callsite first hit on another test's host thread caches "never", and the log comes back empty. The fixture now keeps a second (no-op) dispatcher registered, so interest is computed over all of them. After that, 169 of 169 passed, 3 runs in a row. A first try (`rebuild_interest_cache` after the fixture) made it worse and was reverted. Whether `crates/ui`'s test binary had the same flake on the Mac is not known (U25-M24).
+- **The `crates/ui` adapter.** `computer.rs` now has `pub use zeron_computer_host::{cursor_preference, desktop_lifecycle}`, plus `#[cfg(target_os = "macos")] pub use zeron_computer_host::host` and `…::runtime_ownership`, with the old names kept. `browser/mod.rs` has `pub(crate) use zeron_computer_host::control_admission`, and `Cargo.toml` gains the dependency. No other `crates/ui` file changed; every `crate::computer::host::…` and `crate::browser::control_admission::…` path still resolves through the re-exports.
+- **Left in place.**
+  - `registration.rs`: its gpui-free half (`run_host_registration`, `serve`) takes gpui's `crate::state::EngineHandle`. Moving it changes `crates/ui` call sites in ways I can't compile here.
+  - `native/*`, `preview*`, `presence`, `status_menu`, `cards.rs`, `thumbnail`: macOS or gpui.
+
+**2. Computer cards in the transcript, from the engine's records.**
+- **Host (`src/chat.rs`).**
+  - `line_block`'s input arm asks `computer_input` first. A consent question becomes a `computer_consent` line, with every word from zeron_proto `computer::cards`:
+    - its request and question ids, scope, title (`consent_card_title`) and detail (`consent_detail`);
+    - the app's elevated risk (`elevated_risk`) and the first-use words;
+    - the choices in gpui's drawn order, Deny, Always allow (verified bundle only), then Allow filled. Each carries the label it sends (`answer_label`) and the row it settles to (`consent_event_label`);
+    - the outcome (`consent_outcome`).
+  - A foreground question becomes a `computer_foreground` card (`foreground_title`, `COMPUTER_FOREGROUND_DETAIL`, No / Allow for this turn). Once answered it is a `computer_notice` row with `foreground_outcome_label`; settled without an answer, it has no row, as in gpui.
+  - The engine's computer notes and the denied tool line carry their kind and lines (`computer_notice_fields`).
+  - `ask_value` no longer gives a computer question to the composer (gpui's `pending_input_request` skips `is_computer`). The card is the only place to answer it.
+  - New `chat.answer_computer({ id, request, question, answer })` sends `respondInput` with one of the labels the engine reads, checked by `computer_answer`. It is blocked in template previews.
+  - `with_fields` now takes any list of fields.
+- **UI.**
+  - **`ds/transcript_rows`:**
+    - `ComputerApproval` is gpui's `approval_card`. Its settled row shows at once on answer and is kept while rows come and go (state `transcript_computer`). A failed answer shows "Answer failed: {why}" and keeps the buttons. A foreground answer goes once; the card stays until the engine turns it into its row.
+    - `ComputerNotice` follows gpui's `render_computer_notice`. Revoked is a stop row in warning; Paused, Foreground and Left open are quiet cursor rows. Unavailable, Setup and Computer is off are warning cards, the last with Use for this request.
+    - `texts` names the cards' words for Find.
+  - **Dispatch.** `ds/transcript` dispatches line blocks and system rows to these components.
+  - **`screens/chat/row_props`:**
+    - answers through `store.answer_computer`;
+    - shows the first-use words until Settings → Computer use's settings say `approvedOnce`, and while they aren't known;
+    - marks it on an Allow, as gpui does;
+    - Use for this request prefills `/computer-use ` before the draft (the engine's `parse_computer_invocation`, ported as `invokes_computer`) and focuses the composer.
+  - **Icon.** gpui's `computer-cursor` icon was added to zgx's icons (`ui/assets/icons/ui/computer-cursor.svg`, `tools/icon_svgs.py`); zgx's `cursor` is another glyph.
+
+**3. Settings → Computer use and Settings → Code review.**
+- **`src/settings.rs`.**
+  - `ENGINE_METHODS` gains `GetComputerSettings`, `SetComputerSettings`, `GetReviewSettings` and `SetReviewSettings`.
+  - New `settings.computer_status` calls `GetComputerStatus` and says it with gpui's `availability_view`, `needs_setup` and `status_line`, ported over zeron_proto's typed status: the dot's kind, the title and description, whether the attention row shows, the reconnect count, and Advanced's driver revision against this build's and the registered host. It is a host action rather than an ENGINE_METHODS entry because the words need proto's types and `CUA_NATIVE_REVISION`.
+- **`src/chat/review.rs`.** `review.reviewers({ current })` is gpui's reviewer list over zeron_proto `ReviewerOptions`:
+  - Auto, naming whom it picks (`resolve_reviewer`);
+  - each offered agent: installed and enabled; mock only on a mock Dev;
+  - each profile;
+  - the saved pick in a slot of its own when the list lacks it;
+  - the agent's thinking levels.
+  
+  `review.models({ harness })` lists an agent's models (`ListModels`).
+- **`ui/screens/settings/computer.luau`** (new, in Personal beside Appshots, as gpui's This Mac):
+  - the page note;
+  - Computer control's switch and description, with "set on the Mac that runs this engine" off a Mac;
+  - the status line (dot, title · host · driver) and the attention row with its reconnect line;
+  - Cursor colors: Stock/Custom, Fill and Rim `#rrggbb` (normalized as gpui's `normalize_cursor_hex_color`), Reset;
+  - Preview: auto show, Compact/Large, Reset;
+  - Placement: Floating card / Rail + thumbnail, Reset;
+  - Click sounds;
+  - Developer access;
+  - Always-allowed apps: name, bundle id, Remove, empty line;
+  - Getting started: three steps, the Appshots line, Got it, Show/Hide guide;
+  - Advanced: Desktop driver.
+  
+  It is editable only when the settings are read and the platform is macOS (gpui's `editable()`). Each change is written at once; a refused one goes back with its words under the rows.
+- **`ui/screens/settings/code_review.luau`** (new, under Devices beside Compaction, as gpui's Agents):
+  - the subtitle;
+  - Reviewer: a Select of the list above, Auto with its pick as detail;
+  - Model: Default plus the agent's models;
+  - Thinking: Default plus the model's levels, else the agent's (gpui's `reasoning_stops`);
+  - the override note;
+  - Review instructions, with Save enabled only when changed.
+  
+  Each pick goes to `SetReviewSettings` at once; the review chip's `StartReview` runs this default through the engine's `effective_reviewer`.
+- **`src/carried_settings.rs`** carries `computerClickSounds` and `computerGettingStartedAcknowledged` (table below).
+
+### Tests and their falsification
+
+New tests:
+- **Rust:**
+  - `chat::tests::a_computer_ask_is_its_card_or_what_it_settled_to_and_never_the_composer_s`;
+  - `chat::review::tests::the_reviewer_list_is_gpui_s_auto_each_agent_each_profile_and_the_saved_pick`;
+  - `settings::tests::the_computer_status_reads_as_gpui_says_it`;
+  - `carried_settings::tests::computer_use_s_click_sounds_and_guide_come_across`.
+- **Luau `tests/transcript_computer.test.luau`** (8, `computer:`): the consent card's words and button order; Allow's label, settled row and approvedOnce; Always allow's label and the first-use words gone; a failed answer; the foreground card once, then its row; the notes as rows and cards; Use for this request; Find.
+- **Luau `tests/settings_computer_review.test.luau`** (6):
+  - Computer use's rows and status;
+  - on a Mac each change written at once and read back when the page opens again, Reset included;
+  - a refused change, and off a Mac nothing changing;
+  - click sounds and Got it kept;
+  - Code review's reviewer, model, thinking and instructions written and read back;
+  - a refused pick.
+- **Fixtures:**
+  - `ui/chat_fixture.luau`: `computer_turn`, `computer_settle`, `computer_fail_next`, `store.answer_computer`.
+  - `ui/settings_stub.luau`: GetComputerSettings and GetReviewSettings defaults, their Set handlers, `settings.computer_status`, `review.reviewers`, `review.models`.
+
+Falsification (broken, seen failing, restored; Luau one at a time from a backup, Rust three breaks in one build, each in its own test):
+
+| Behaviour | Broken how | Seen failing |
+|---|---|---|
+| **Computer settings round trip** | `SetComputerSettings` call swapped for `GetComputerSettings` | `on a Mac each change goes…` :100, expected 0 to be 1 |
+| **Code review settings round trip** | `SetReviewSettings` swapped for `GetReviewSettings` | `the reviewer, its model and thinking…` :191, 0 for 1 |
+| Off a Mac nothing changes | `editable()` ignoring the platform | `…off a Mac nothing changes` :144 |
+| Consent sends its proto label | the drawn label sent instead | `Allow answers the engine…` :50. The test first matched as a prefix ("Allow" in "Allow this conversation") and passed when broken; it was anchored, then failed |
+| Foreground answered once | the busy guard and the disabled buttons both off. With only one off, it still passes: either holds | `the foreground card answers…` :98, 2 for 1 |
+| Failed answer says so | the failure recorded as sent | `an answer that fails…` :78 |
+| First-use words go once allowed | `shows_disclosure` always true | `Always allow sends…` :66 |
+| /computer-use put in once | `invokes_computer` ignored | `Use for this request…` :137, "/computer-use /computer-use open notes" |
+| Click sounds are the app's own | written to the engine instead | `click sounds and the guide…` :155 |
+| The composer never asks a computer question | `ask_value`'s computer filter off | Rust `a_computer_ask_is_its_card…` :7510 "the composer doesn't ask it again" |
+| The saved pick keeps its slot | `choices.insert(1, current)` off | Rust `the_reviewer_list…` :391 |
+| Capture unavailable reads blocked | that availability branch off | Rust `the_computer_status_reads…` :1048 |
+| Crate: browser admission pauses | `pause` not recording its reason | `control_admission::tests::escape_and_lock_revoke_work_even_without_driver`. Removing the epoch check alone did not fail: the thread map invalidates the same stamps |
+
+The carried-settings test was not falsified.
+
+### crates files changed, and the Rust tests run on them
+
+- **New:**
+  - `crates/computer-host/Cargo.toml` and `src/lib.rs`;
+  - `src/{control_admission,cursor_preference,desktop_lifecycle,runtime_ownership,host}.rs`, `src/host/{client,process,seams,support,tests}.rs` and `src/host/tests/*.rs` (13), all moved from `crates/ui`.
+- **Changed:**
+  - root `Cargo.toml` (member and workspace dependency) and `Cargo.lock` (the new package, and zeron-ui's dependency on it);
+  - `crates/ui/Cargo.toml`, `crates/ui/src/computer.rs` and `crates/ui/src/browser/mod.rs`.
+- **Deleted from `crates/ui/src`:** `computer/{host.rs,host/**,runtime_ownership.rs,desktop_lifecycle.rs,cursor_preference.rs}` and `browser/control_admission.rs`.
+- **Tests:** `CARGO_TARGET_DIR=/opt/engmini/target cargo test -p zeron-computer-host`: 169 passed, 3 full runs after the fixture fix, plus the falsification above.
+- **Formatting:** every moved file and `lib.rs` is rustfmt-clean as it stands, checked by diffing `rustfmt --edition 2024 <` output, so none was rewritten. (`rustfmt --check` on stdin always exits 0, so I didn't rely on it.) `crates/ui/src/computer.rs` was clean before and after. `browser/mod.rs` was not clean before, so it was left as is.
+- **Cleanup:** everything those builds added to `/opt/engmini/target`, 192 entries and about 1.4 GB, is deleted. `cargo check -p zeron-ui` is owed on the Mac (U25-M24).
+
+### Suite comparison
+
+`/tmp/cloud/full.sh u25b` (`/tmp/cloud/u25b-compare.txt`), with no Dev running.
+
+- **UI: 1288 passed, 17 failed** (part 1: 1273, 18). There were 6 new reds, all real, all from the two new pages, and all fixed in the tests:
+  - **4 tests:** the settings list is two rows longer, so "Archived" and the plugin's "Snapper" fall below the nav's clip in `shell_in_place` ("archived sessions list…", "settings is a page of its own…") and `plugin_settings` ("permission rows…", "a page says the plugin's own intro…"). They now scroll the nav first.
+  - **"a settings page chosen in the list opens at its top":** its window is 840 tall instead of 760, so the nav's foot is in view as its comment wants (`#settings-nav` didn't take the scroll there).
+  - **"the palette finds the session's files…":** "re" now also finds "Settings: Code review" (gpui's palette lists it too), so README.md is past the rows in view. The test scrolls the list.
+  
+  All 6 pass alone after the change. The 5 `appearance_frame` baseline reds passed this run, as in U23 to part 1.
+- **Host: 626 passed, 12 failed, no new red**, all 12 the baseline's. 626 is part 1's 621 plus the 4 new tests; the v2 red of part 1 is gone (blessed by the Lead).
+- **Not rerun as wholes** after the test-only fixes: `tests/shell_in_place` and `tests/plugin_settings`. Their other tests passed in the full run.
+- **Disk:** the full run took the disk to 1.23 GB. `apps/zgx/target/debug/incremental` (2.0 GB) was deleted after the last build, which leaves 3.2 GB free.
+
+### Rows left, with reasons
+
+- **Computer cards (transcript):**
+  - Left open's Show: activating an app is macOS (U25-M23).
+  - Setup's "Computer control needs X" with Set up, and the Ready card: they need this app's own permission check (U25-M23).
+  - The app icon on cards: the cursor tile only (U25-M23).
+- **Native hosts:**
+  - The desktop host registering with the engine: the zgx host is not wired (U25-M22), and with it the preview card, presence glyphs, status menu, overlay, cursor colors applied, shield, Escape kill switch, take-over and the browser tool host.
+  - Tool row labels and the `/computer-use` preflight and effort tip were not worked; they are other units' rows.
+- **Settings → Computer use:**
+  - Set up and the permission rows and guide: macOS (U25-M23).
+  - Recent Computer actions (`GetComputerAuditHistory` paging and gpui's history titles) and Desktop abilities: not built, Usage B.
+- **Settings → Code review:** none left. Thinking is a segmented control where gpui has a slider (named in Defaults).
+- **Review chip:** its own per-chat reviewer, model and thinking menu (gpui's override) is still part 1's "left". The chip runs the Settings default.
+- **Step 4 (the zgx desktop host):** a plan, U25-M22. On Linux it would compile zeron-rpc, zeron-sync and loro into `apps/zgx/target` (over 1 GB), and its macOS half can't compile here.
+
+### Defaults Reina should see at acceptance
+
+1. **A computer question is answered only on its transcript card**, never in the composer (gpui's rule). The cards' words are zeron_proto's English in both locales; only the zgx-side words ("Elevated Risk", "Answer failed") are translated.
+2. **The consent card's app picture is the cursor tile**, gpui's fallback, until the macOS icon lookup lands.
+3. **Settings → Computer use is read-only off a Mac**, as gpui's. Click sounds and the guide's Got it are this app's own, carried from gpui.
+4. **Settings → Code review's Thinking is a segmented control** (Default and each level), not gpui's slider.
+5. **Placement:** Computer use sits in Personal beside Appshots, and Code review under Devices beside Compaction. Neither is a second door: these pages are the one place for those settings.
+6. **Click sounds, cursor colors, preview and placement are kept but do nothing yet:** nothing in zgx drives the desktop until the host lands.
+
+### Carried settings
+
+| gpui `ui-settings.json` key | zgx store key (`ui.persist` file) | Values |
+|---|---|---|
+| `computerClickSounds` | `screens%2Fsettings%2Fcomputer.luau%3A%3Aclick_sounds.json` | "foreground" (default), "foreground-and-background", "off"; any other word is not carried |
+| `computerGettingStartedAcknowledged` | `screens%2Fsettings%2Fcomputer.luau%3A%3Aguide_acknowledged.json` | bool, default false |
+
+The engine keeps everything else on both pages (ComputerSettings and ReviewSettings), shared by both apps, so nothing else needs carrying.
+
+### v2 copies changed
+
+None. No file with a v2 copy was touched.
+
+### Files changed (part 2)
+
+- **Host:**
+  - `apps/zgx/src/chat.rs`: `computer_input`, `computer_notice_fields`, `ask_value`'s filter, `chat.answer_computer`, `with_fields`, a test;
+  - `apps/zgx/src/chat/review.rs`: `review.reviewers`, `review.models`, a test;
+  - `apps/zgx/src/settings.rs`: `ENGINE_METHODS`, `settings.computer_status`, a test;
+  - `apps/zgx/src/carried_settings.rs`: two keys, a test;
+  - `apps/zgx/src/plugins/preview.rs`: `chat.answer_computer` blocked;
+  - `apps/zgx/Cargo.toml` and `Cargo.lock`: the macOS-only dependency. The lock adds 81 packages and moves none. 12 of them are at versions the root lock doesn't have (`rand 0.8.8`, `generator 0.8.12`, `twox-hash 2.1.5`, `windows-* 0.100.0` and others), U25-M24.
+- **UI:**
+  - `ui/ds/transcript_rows.luau`, `ui/ds/transcript.luau`, `ui/ds/icon.luau`, `ui/ds/icon_svgs.luau` (regenerated) and new `ui/assets/icons/ui/computer-cursor.svg`;
+  - `ui/screens/chat/row_props.luau` and `ui/screens/chat/store.luau`;
+  - `ui/screens/settings/init.luau`, plus new `ui/screens/settings/computer.luau` and `ui/screens/settings/code_review.luau`;
+  - locales `ui/locales/en.json` and `zh-Hans.json`: 90 keys, `settings.computer.*`, `settings.code_review.*` and `ds.transcript_rows.computer.*`, merged and applied with `tools/i18n.py`, the `spend` reformat undone; `ui/ds/locale_en.luau` regenerated (4 `ds.*` keys).
+- **Fixtures and tests:** `ui/chat_fixture.luau`, `ui/settings_stub.luau`, new `ui/tests/transcript_computer.test.luau` and `ui/tests/settings_computer_review.test.luau`; `ui/tests/shell_in_place.test.luau` and `ui/tests/plugin_settings.test.luau` (scrolls and the taller window).
+- **`.maestro`:** this section, and the SURFACE-CHECKLIST rows of Computer cards, Settings → Computer use, Settings → Code review and Native hosts → Computer use. 30 rows went from MISSING to PARTIAL (Transcript 3, Settings 15, Native hosts 12), with the top table changed to match.
+- **crates:** listed above.
+
+### Mac proof list (part 2)
+
+- **U25-M20 computer cards, looks.** The engine asks consent only when an agent's computer tool reaches a registered desktop host, which zgx doesn't have yet (M22). Two ways:
+  - **Live:**
+    1. gpui Dev 72 hosts computer use. In Settings → Computer use, turn Computer control off, so each app asks.
+    2. A mock script turn calls `zeron.computer_click` on Ghostty, then on Safari with `foreground`.
+    3. Have zgx Dev 60 (`zeron app launch --zgx --mock --n 60`) watch the same engine, if a Dev can be pointed at it.
+  - **Fallback:** take the zgx side from the fixture, `zgx test ui "computer: a consent card"`, with a snapshot hook added for the shot.
+  
+  Then:
+  1. Shot both apps' consent and foreground cards, the settled rows and the notes, in both themes: `shots/u25-m20-{consent,foreground,notes}-{dark,light}-{gpui,zgx}.png`.
+  2. Sample the card fill (gpui `ink(0.045)` against zgx's `$surface.raised`), the risk border (gpui warning at 0.4, zgx's `$zeron.tone.warning.edge` at 0.28: fix it if it reads weaker), the risk wash (0.12 both), the primary button and the 32 tile.
+  3. Check the 28-high buttons, Allow last and filled.
+  4. Click Allow: the card becomes "Allowed Ghostty for this task" at once.
+- **U25-M21 settings pages, looks and feel.** In zgx Dev 60 on the Mac:
+  1. Open Settings → Computer use and Code review beside gpui Dev 72's pages, in both themes, at 1400×900 and 1100×800: `shots/u25-m21-{computer,review}-{dark,light}-{gpui,zgx}.png`.
+  2. Check the status line's dot colours, the chips where zgx uses a segmented control, and Fill/Rim with their swatches.
+  3. Flip Computer control, then reopen the page and quit and relaunch: it stays as set (the engine's).
+  4. Pick Claude Code, then a model and High: StartReview from the review chip uses them. Check the review task's harness and model in the engine's TaskStatus, with a mock reviewer only (as U25-M5).
+  5. Run `zeron app frames` over 10 s idle on each page: it must be 0.
+- **U25-M22 the zgx desktop host, the plan (step 4).** In this order:
+  1. **Move the registration loop.** `crates/ui/src/computer/registration.rs` `run_host_registration`, `run_host_registration_with_reset` and `serve` move into `zeron-computer-host`. They take `&zeron_rpc::Client` (what `EngineHandle::client()` returns) instead of `EngineHandle`, and `crates/ui` passes `engine.client()`. Run `cargo check -p zeron-ui` and `cargo test -p zeron-computer-host`.
+  2. **A zgx host module.** New `apps/zgx/src/computer.rs` under `cfg(target_os = "macos")`:
+     - build `CuaDriverHost` (`CuaDriverHostOptions::new(bundled cua-driver, bundle id, warm)`), with the driver path as gpui's `computer/driver.rs` `bundled_binary`;
+     - run the moved loop on the engine's client. zgx's `engine::get()` would need its `zeron_rpc::Client`, or the loop takes a small trait for `subscribe` and `call`;
+     - on startup, call `sweep_orphaned_cua_drivers` (gpui `lib.rs:236`);
+     - feed `SetComputerSettings`' cursor colours to the host (gpui `apply_cursor_colors`).
+  3. **Native pieces.** Shield, frame tap, Escape monitor, desktop events and status item stay gpui's `native/*` (AppKit and objc2). They are ported or shared only after the host runs: each takes a `seams` trait from the crate.
+  4. **Then:** the preview card over `WatchComputerEvents`, and the presence glyphs.
+- **U25-M23 macOS-only pieces for the cards and Settings.** A zgx host action reports Accessibility, Screen Recording and Input Monitoring (gpui `appshots::capabilities`, `missing_computer_permissions`). With it:
+  - the Setup card names the missing ones, with Set up opening Settings → Computer use's permission rows (gpui's `permission_guide.rs`), else "Computer control is ready";
+  - the attention row gets its Set up;
+  - Left open's Show gets an `app.activate_named` action (gpui `appshots::activate_app_named`);
+  - the cards and the allowed apps get the running app's icon (gpui `running_app_icon`, `presentation_icon`), as PNG data the card's tile shows.
+- **U25-M24 `crates/ui` and build checks on the Mac.**
+  1. `cargo check -p zeron-ui`: the re-exports, `pub` visibility through `native/*`, and the constant assert in `computer.rs`.
+  2. `cargo test -p zeron-ui --lib -- --test-threads=1`, where `computer::host::tests` no longer exists, and `cargo test -p zeron-computer-host` twice in full parallel. If `crates/ui`'s copy was flaky before the move, it was the same tracing cause.
+  3. `cargo build` in `apps/zgx` on the Mac: the new macOS dependency compiles zeron-rpc and zeron-sync there. Decide whether to align the 12 lock versions that differ from the root's (`rand 0.8.8`, `generator 0.8.12`, `twox-hash 2.1.5`, `windows-* 0.100.0` and others) with `cargo update -p … --precise`.
+  4. Consider moving `CUA_HOST_CALL_TIMEOUT_MS` and `COMPUTER_USER_INTERACTION_QUIET_MS` into `zeron_proto::computer`, so the mirror and its assert can go. That touches `crates/engine` and `crates/proto`, outside this brief.
+- **U25-M25 v2 bless.** Nothing to bless for part 2.
+
+### Not run
+
+- No live Dev. Behaviour is proven in Luau and Rust; all looks and timing are U25-M20 and M21.
+- `cargo check -p zeron-ui`, and any macOS build: U25-M24.
+
+### Folders left
+
+- Scratchpad `/tmp/claude-0/-home-user-zeron-zgx-port/df3fda32-3810-5b0a-93dc-00e8a8ea752f/scratchpad/`: falsification backups, the i18n fragments, `engmini-removed.txt` (what was deleted from `/opt/engmini/target`), and `zgx-Cargo.lock.bak`.
