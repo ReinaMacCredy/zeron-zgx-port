@@ -315,3 +315,65 @@ Part 2:
   3. `cargo build` in `apps/zgx` on the Mac: the new macOS dependency compiles zeron-rpc and zeron-sync there. Decide whether to align the 12 lock versions that differ from the root's (`rand 0.8.8`, `generator 0.8.12`, `twox-hash 2.1.5`, `windows-* 0.100.0` and others) with `cargo update -p … --precise`.
   4. Consider moving `CUA_HOST_CALL_TIMEOUT_MS` and `COMPUTER_USER_INTERACTION_QUIET_MS` into `zeron_proto::computer`, so the mirror and its assert can go. That touches `crates/engine` and `crates/proto`, outside this brief.
 - **U25-M25 v2 bless.** Nothing to bless for part 2.
+
+## U26 Inbox and trimmed Tasks (from u26-report.md)
+
+- **U26-M1 mockup beside the build, both themes.**
+  1. Open `.maestro/topic/zgx-port/mock/tasks-inbox.html` in a browser at 1440×900, Dark, then Light.
+  2. Seed zgx Dev 60: `ZERON_ZGX_MOCK=1 ZERON_ZGX_MOCK_TASKS=40 target/debug/zeron app launch --zgx --mock --n 60`.
+  3. Shoot Tasks (List), Tasks (Kanban), a task's card, the Inbox and quick capture (⌘⌥N) in both themes: `shots/u26-m1-{tasks,board,card,inbox,capture}-{dark,light}-{mock,zgx}.png`.
+  4. Name every difference in layout and words.
+- **U26-M2 side by side with gpui `Zeron Dev 72`, Tasks and Inbox.**
+  1. Seed gpui Dev 72 with the same tasks: mock harness only, created through the gpui add row, no Start.
+  2. Shoot both apps at 1400×900 and 1100×800, in both themes.
+  3. Sample these colours in both apps:
+     - the row hover wash, and a row's selected wash (gpui `wash(0.08)`)
+     - the check ring (`text_faint`) and its done fill (accent)
+     - the overdue red
+     - the New tag
+     - the column dots (To do, Working, Needs you, Done)
+     - the board card fill and edge
+     - the card's glass (gpui frost 24 radius)
+     - the Inbox tile fill (gpui `TILE_RADIUS` 16) and the banner's Open fill (accent 12 %)
+  4. Name each difference and fix ours where the cause is ours.
+- **U26-M3 quick capture's key from anywhere.**
+  1. On Dev 60, type in a chat's composer, then press ⌘⌥N. The capture should open with the keys in it.
+  2. Type a line and press Enter. The capture closes, the toast says "Added to To do: …", and the composer has the keys again with its draft intact.
+  3. Repeat with Escape: nothing is saved and the keys go back.
+  4. Check whether ⌘⌥N clashes with anything on macOS (it types "˜" with Option alone).
+  5. Time a keystroke to the open card.
+- **U26-M4 frames.** On Dev 60:
+  1. `zeron app frames` over 10 s idle on Tasks, the board and the Inbox. Each must be 0.
+  2. With 1,000 tasks (`ZERON_ZGX_MOCK_TASKS=1000`, fresh data dir), frames and p50/max frame time while scrolling the list to the end and back.
+  3. Compare with gpui Dev 72's Tasks at 1,000.
+- **U26-M5 card motion and feel.** Open and close the card by click, Escape and a press outside, 10 times. Compare its slide (200 ms in from 28 pt, 140 ms out) and glass with gpui's (`PANEL_SHIFT_IN` 28, out 20). Judge by hand whether the backdrop press feels right.
+- **U26-M6 images on a task.**
+  1. On Dev 60, open a task's card, press ＋ Add image and pick two PNGs and a JPG. They upload and their thumbs show on the card, the row and the board card.
+  2. The lightbox opens from each thumb, with ← → between them.
+  3. Remove one with ×.
+  4. A picture that fails to load shows the gallery glyph and "This image could not be loaded".
+  5. Picking a non-picture shows nothing in the filter. A failed upload toasts "Couldn't add …".
+- **U26-M7 Start and assign on a live mock engine.**
+  1. On Dev 60, which has the mock harness and no real model, create a task and press Start (⌘↩).
+  2. A new mock chat starts with the task, the row reads Working and then Ready for you, and nothing opens.
+  3. On another task, choose Thread, `@` a mock chat, and press Send task. The chat gets the task and the window stays on Tasks.
+  4. Link only links without sending. Unassign unlinks.
+  5. Read the chat's harness before Start: `mock` only.
+- **U26-M8 `@` task rows.**
+  1. In a chat's composer type `@`, `@ren`, and `@task ren`.
+  2. Shoot the Tasks heading, the row glyphs, and the column word with the project.
+  3. Pick a task. Shoot how `[title](zeron-task:<id>)` reads in the draft against gpui's title chip; zgx draws no inline chip.
+  4. Send it to a mock chat, and check that the agent sees the link.
+- **U26-M9 v2 bless.** Run `ZERON_V2_BLESS=1 cargo test --bin zeron-zgx zeron_v2_is_in_step` after reading the two v2 diffs below.
+
+After review:
+
+- **U26-M10: a press outside the card, real popups.**
+  1. On Dev 60, open a task's card.
+  2. Press the title bar's empty area. The card should close. The tests could not press there, because the drag region takes the press.
+  3. Open the card again, open Due and Project (real popup windows) and the ⋯ menu, and pick from each. The card should stay open.
+  4. Press a sidebar row. The card closes and the chat opens.
+- **U26-M11: the new toasts, both themes.**
+  1. On Dev 60 with `ZERON_ZGX_MOCK=1`, start a task on a project of another device to get the engine's refusal.
+  2. Add 13 images to a task.
+  3. Shoot both toasts in Dark and Light.
