@@ -719,16 +719,16 @@ zgx has no chat tabs on the title bar. Searched `open_tabs`, `session-tab`, `ses
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Headline "What should we work on?" over the composer | crates/ui/src/composer.rs:14571 | MISSING | apps/zgx/ui/screens/chat/home.luau:53 is only `ui.slot("chat.home", ...)` for plugins; rg `What should`, `greeting` in ui/screens, ui/ds, locales: empty. Placeholder is "Do anything…" | plugin? | A |
-| Playbook hero: question replaces the headline, subtitle line under it | crates/ui/src/composer.rs:14549, crates/ui/src/composer.rs:14578 | MISSING | rg `playbook` in apps/zgx ui and src: only `apps/zgx/ui/ds/file_icons_map.luau` | core? | A |
+| Headline "What should we work on?" over the composer | crates/ui/src/composer.rs:14571 | PARTIAL (Mac proof U27-M25) | U27 part 4: `#new-chat-headline` in screens/chat/composer.luau (and the v2 copy): 30 on a 38 line, its foot 18 over the 28 above the pill (gpui `HERO_HEADLINE_*`), centred on the composer, there with a new chat's form only and fading out as it sends; `chat.home.headline` in both locales; Luau `the chat page's parts carry the names plugins place by` (falsified: shown on a session). Size, ink and place over the art: U27-M25 | plugin? | A |
+| Playbook hero: question replaces the headline, subtitle line under it | crates/ui/src/composer.rs:14549, crates/ui/src/composer.rs:14578 | MISSING | U27 part 4: left. It shows only for a started playbook, and Playbooks (rows `-` below) are not built: gpui reads `zeron_engine::playbooks` in-process and zgx's host has no zeron-engine dependency and no playbook RPC. Landing: host `playbooks.list/create/start` (crates/engine/src/playbooks.rs's parse, folders and template) or an engine RPC, then the question and subtitle in `#new-chat-headline`'s place | core? | A |
 | Project chip in the composer footer | crates/ui/src/composer.rs:14191 | HAVE | apps/zgx/ui/screens/chat/composer.luau:967 `project = project, projects = where.projects`; drawn by apps/zgx/ui/ds/composer.luau:534; confirmed real project list via `Where.bind` | - | A |
 | Project picker search box "Search projects…" | crates/ui/src/pickers.rs:2855 | HAVE | apps/zgx/ui/ds/composer.luau:603 `submenu(locale.t("ds.composer.project.label"), project, choices, 1, locale.s("ds.composer.project.search"), {`; wired at apps/zgx/ui/screens/chat/composer.luau:355 | - | A |
 | "Don't work in a project" row | crates/ui/src/pickers.rs:5281 | HAVE | apps/zgx/ui/ds/composer.luau:547 "What working in no project is"; apps/zgx/ui/screens/chat/where.luau:40 `M.NO_PROJECT = "none"`; label "No project" | - | A |
 | "New project" row in the project picker | crates/ui/src/pickers.rs:5298 | HAVE | apps/zgx/ui/screens/chat/composer.luau:970 `on_new_project` loads `@app/screens/shell/add_project` and calls `add.open()` | - | A |
-| Project picker, recent or sectioned rows and scrollbar | crates/ui/src/pickers.rs:5270 | UNSURE | apps/zgx/ui/ds/composer.luau:579 lists `projects`; grouping and order differences need the two pickers side by side. model-picker region likely owns detail | template? | A |
-| Plan switch beside the project chip | crates/ui/src/composer.rs:13026 | PARTIAL | apps/zgx/ui/ds/composer.luau:365 `plan_row(plan)`, wired at apps/zgx/ui/screens/chat/composer.luau:941 `plan = plan`: a row at the access panel's foot, not a chip on the footer, one click deeper | template? | A |
-| Device popover "Search devices…" | crates/ui/src/pickers.rs:5028, crates/ui/src/pickers.rs:2862 | PARTIAL | apps/zgx/ui/ds/composer.luau:638 `submenu(locale.t("ds.composer.device.label"), device, choices, 1, locale.s("ds.composer.device.search"))` inside the where chip's panel (apps/zgx/ui/screens/chat/composer.luau:977); searched, but no separate chip | template? | A |
-| Checkout chip: Current checkout or New worktree | crates/ui/src/composer.rs:14468, crates/ui/src/pickers.rs:4695, crates/ui/src/pickers.rs:7092 | PARTIAL | apps/zgx/ui/ds/composer.luau:405 `ds.composer.checkout.local` and :409 `checkout.worktree`, folded into a submenu at :648; same choices, one chip | template? | A |
+| Project picker, recent or sectioned rows and scrollbar | crates/ui/src/pickers.rs:5270 | PARTIAL (Mac proof U27-M26) | U27 part 4: read: gpui's list is flat too (pickers.rs `space-list`, no sections or recents), as zgx's Dropdown is, with its search and None / New project under a rule (ds/composer.luau `project_chip`). Its scroll budget (gpui 152 tall) and scrollbar: U27-M26 | template? | A |
+| Plan switch beside the project chip | crates/ui/src/composer.rs:13026 | HAVE | Stale cell (U27 part 4 read): `plan_chip()` stands beside the project chip in the pill's toolbar (ds/composer.luau, `#composer-plan`), not in the access panel; tests composer_habits, composer_place, shell_keyboard | template? | A |
+| Device popover "Search devices…" | crates/ui/src/pickers.rs:5028, crates/ui/src/pickers.rs:2862 | HAVE | Stale cell (U27 part 4 read): a new chat's own device chip in the draft row with its search (ds/composer.luau `ds.composer.device.search`); tests chat_where ("another device brings its projects…", "a device out of reach…") | template? | A |
+| Checkout chip: Current checkout or New worktree | crates/ui/src/composer.rs:14468, crates/ui/src/pickers.rs:4695, crates/ui/src/pickers.rs:7092 | HAVE | Stale cell (U27 part 4 read): its own chip in the draft row (ds/composer.luau `CHECKOUTS`), hidden on Cloud; tests chat_where ("a send in a new worktree…", "a local checkout of a ref…") | template? | A |
 | Ref or branch picker on a new chat | crates/ui/src/composer.rs:14468 | HAVE | apps/zgx/ui/screens/chat/composer.luau:980 `branches = where.branches`; apps/zgx/ui/screens/chat/where.luau:19 "Refs: the project's branches from git where it is (`ListRefs`...)" | - | A |
 | Attach button on the hero composer | crates/ui/src/composer.rs:14199 | HAVE | apps/zgx/ui/screens/chat/composer.luau:985 `on_attach = function()`; composer-pills region covers attachment detail | - | A |
 | Hero anchor: composer rises to 0.3 with widgets open, glides to 0.5 when collapsed or all off | crates/ui/src/shell.rs:2413, crates/ui/src/shell.rs:17496 | MISSING | apps/zgx/ui/screens/chat/composer.luau:936 `expanded = shown_new` floats it over the middle with no second anchor; no home grid exists to raise for (rg `home_grid`, `collapsed` on chat screens: nothing relevant) | core? | C |
@@ -738,22 +738,24 @@ zgx has no chat tabs on the title bar. Searched `open_tabs`, `session-tab`, `ses
 | Effect ASCII | crates/ui/src/new_thread_background_effects.rs:220 | HAVE | apps/zgx/ui/ds/wallpaper.luau:238 `scene.layer_shader = effects.ascii` | - | A |
 | Effect Halftone | crates/ui/src/new_thread_background_effects.rs:262 | HAVE | apps/zgx/ui/ds/wallpaper.luau:241 `scene.layer_shader = effects.halftone`, selectable at apps/zgx/ui/screens/settings/wallpaper.luau:22 | - | A |
 | Effect Scanlines | crates/ui/src/new_thread_background_effects.rs:206 | HAVE | apps/zgx/ui/ds/wallpaper.luau:244 `scene.layer_shader = effects.scanlines`, selectable at apps/zgx/ui/screens/settings/wallpaper.luau:22 | - | A |
-| Effects adapt to light and dark paper | crates/ui/src/new_thread_background_effects.rs:220, crates/ui/src/new_thread_background_effects.rs:262 | PARTIAL | apps/zgx/ui/ds/wallpaper.luau:242 `effects.halftone_params(4, strength() * share, light())` and :245 for scanlines take `light()`; ASCII at :239 has no light param, gpui's does | template? | A |
+| Effects adapt to light and dark paper | crates/ui/src/new_thread_background_effects.rs:220, crates/ui/src/new_thread_background_effects.rs:262 | PARTIAL (Mac proof U27-M27) | U27 part 4: ASCII takes the paper too: ds/effects.luau `ascii` params[0].w from ds/wallpaper's `light()`; on light paper the dark parts take the glyphs, inked in their colour over a picture lifted towards white (gpui `ascii_pixels`), and the wallpaper's key names the paper so a scheme change redraws it. Halftone and scanlines already did. Shader output not testable headless: U27-M27 | template? | A |
 | Crossfade when the picture or effect changes | crates/ui/src/new_thread_background_effects.rs:31 | HAVE | apps/zgx/ui/ds/wallpaper.luau:155 `local FADE = 320`, and the comment "the new fades in over the old as the old fades out" | - | A |
 | Wallpaper bottom fade into the canvas | crates/ui/src/new_thread_background_mask.rs:256 | HAVE | apps/zgx/ui/ds/wallpaper.luau:204 `fade = function() return { 0, if read(props.faded, true) then (box.height or 0) else 0 }` | - | A |
-| Composer cutout: picture masked out under the pill at 0.5 reveal | crates/ui/src/new_thread_background_mask.rs:9, crates/ui/src/new_thread_background_mask.rs:129, crates/ui/src/new_thread_background_mask.rs:207 | MISSING | apps/zgx/ui/ds/wallpaper.luau has only `fade`; rg `cutout`, `mask` in apps/zgx/ui/ds/wallpaper.luau and apps/zgx/ui/screens/shell/page.luau: empty. Composer footer gets its own backing instead (`over_art`, apps/zgx/ui/screens/chat/composer.luau:964) | core? | A |
-| Hero height: 72 percent of the window, 760 max, top anchored | crates/ui/src/shell.rs:2411, crates/ui/src/shell.rs:2809 | PARTIAL | apps/zgx/ui/screens/shell/page.luau:316 lays the wallpaper over the whole pane; no ratio or height cap (rg `0.72`, `760`: empty) | template? | A |
+| Composer cutout: picture masked out under the pill at 0.5 reveal | crates/ui/src/new_thread_background_mask.rs:9, crates/ui/src/new_thread_background_mask.rs:129, crates/ui/src/new_thread_background_mask.rs:207 | HAVE | Stale cell: U10 `ART_MASK` (ds/wallpaper.luau) with the pill's cutout at reveal 0.5 (screens/shell/frame.luau `wall.mask`, ds/composer_surface); U10's Mac shots u10-sbs-* | core? | A |
+| Hero height: 72 percent of the window, 760 max, top anchored | crates/ui/src/shell.rs:2411, crates/ui/src/shell.rs:2809 | HAVE | Stale cell: U10 screens/shell/frame.luau `HERO_RATIO, HERO_MAX = 0.72, 760`; Luau appearance_frame "The art's hero is the window's 72%, 760 at most…" | template? | A |
 | Hero height shrinks to the pill's bottom while widgets are raised | crates/ui/src/shell.rs:17610 | MISSING | No raise state in apps/zgx/ui/screens/shell/page.luau; no widget grid to raise for | core? | C |
-| Frosted-mode wallpaper opacity 0.84 | crates/ui/src/shell.rs:2410, crates/ui/src/shell.rs:2801 | UNSURE | apps/zgx/ui/screens/shell/page.luau applies no literal 0.84; the card sits over glass with its own fade. Compare both on Frost to settle | template? | A |
-| Strip backdrop under the tab strip on inset shell | crates/ui/src/shell.rs:17618 | UNSURE | apps/zgx/ui/screens/shell/page.luau:39 comment "the wallpaper runs under it to the window's top"; the inset tone blend needs a look on a real window | template? | A |
-| Wallpaper hands off to the chat background on send | crates/ui/src/shell.rs:17680 | PARTIAL | apps/zgx/ui/screens/shell/page.luau:318 `shown` returns `home() and not on_plugin()`, so it fades out on route change; no chat continuation layer (`chat_background.rs` is frame-nav's) | core? | A |
-| Decode off the thread and prewarm before the canvas shows | crates/ui/src/shell.rs:17526, crates/ui/src/new_thread_background_effects.rs:368 | UNSURE | The zgx renderer loads `ui.image`; whether a first New chat pops needs a run | core? | A |
+| Frosted-mode wallpaper opacity 0.84 | crates/ui/src/shell.rs:2410, crates/ui/src/shell.rs:2801 | PARTIAL (Mac proof U27-M27) | U27 part 4 read: screens/shell/frame.luau `HERO_FROSTED = 0.84` while the material sees through (U10); its look on Frost: U27-M27 | template? | A |
+| Strip backdrop under the tab strip on inset shell | crates/ui/src/shell.rs:17618 | PARTIAL (Mac proof U27-M27) | U27 part 4 read: U10 keeps the art under the tab strip with Inset card on and off (u10 "Off band" fix, sampled top band gpui 81,47,27 / zgx 79,45,26); the inset blend on a real window: U27-M27 | template? | A |
+| Wallpaper hands off to the chat background on send | crates/ui/src/shell.rs:17680 | PARTIAL (Mac proof U27-M27) | U27 part 4 read: with Chat background on, the hero's art leaves (180 ms fade) as the pane's own `frame.Layer` (kind chat) comes in (U10); gpui crossfades the two on the transcript's route clock instead of each layer's own: U27-M27 | core? | A |
+| Decode off the thread and prewarm before the canvas shows | crates/ui/src/shell.rs:17526, crates/ui/src/new_thread_background_effects.rs:368 | PARTIAL (Mac proof U27-M27) | U27 part 4 read: ds/wallpaper.luau `decode = "sync"` (U10: no blank frame between pictures); whether the first New chat after launch pops: U27-M27 | core? | A |
 | Right pane on New chat: Terminal | crates/ui/src/shell.rs:5347, crates/ui/src/shell.rs:5376 | MISSING | apps/zgx/ui/screens/shell/view.luau:10 comment "A new chat shows none"; panel state is per session | core? | C |
 | Right pane on New chat: Browser, kept while the draft has content | crates/ui/src/shell.rs:3566, crates/ui/src/shell.rs:4808 | MISSING | Same apps/zgx/ui/screens/shell/view.luau:10; rg `canvas_browser`, `prune` in apps/zgx: empty | core? | C |
 | Home panel scroll with top and bottom edge fades | crates/ui/src/shell.rs:18082 | MISSING | No home panel in apps/zgx/ui/screens/chat/home.luau (63 lines, slot and first-project state only) | core? | C |
 | Home panel card: bordered, composer-wide, opaque surface | crates/ui/src/shell.rs:18089 | MISSING | Same file; rg `home-panel`, `new-work` in apps/zgx: empty | core? | C |
 
 ### Needs you, Running, Recent cards (top of the Home panel)
+
+U27 part 4: all rows Usage C, left. zgx has no Home panel: the Inbox page (U26) carries what needs you; three columns under the new chat composer would be a second door to it and to the sidebar's running rows. Not cheap: the columns, need rows with their Answer/Review/Open, the collapse ghost and the dim tween.
 
 Search for this whole table: rg `Needs you`, `card-needs`, `work_card`, `triage`, `overview_chats` in apps/zgx/ui/screens, ui/ds, ui/account, src, plugins-builtin: empty. The zgx sidebar row carries a status for each chat (apps/zgx/ui/screens/shell/sidebar.luau:447 "Waiting on you beats working"), which is the same data in another place, not these cards.
 
@@ -778,6 +780,8 @@ Search for this whole table: rg `Needs you`, `card-needs`, `work_card`, `triage`
 | Empty column dims to 45 percent with a tween | crates/ui/src/shell/triage.rs:1336, crates/ui/src/shell/triage.rs:1660 | MISSING | See table note | core? | C |
 
 ### Home panel widgets
+
+U27 part 4: all rows Usage C, left. Needs gpui's engine RPCs (`GetGitActivity`, `ListListeningServices`, `GetSystemStats`, crates/engine/src/home_widgets.rs) opened in `apps/zgx/src/settings.rs` ENGINE_METHODS or a host module, the GitHub plugin's PR list for the PR card, polling only while shown, and the masonry grid with its customize popover: a page of its own, not cheap.
 
 Search for this whole table: rg `GetSystemStats`, `GetGitActivity`, `ListListeningServices`, `GetTodayRuns`, `home_widgets`, `Customize`, `This Mac` in apps/zgx/src and apps/zgx/ui/screens: empty for all RPCs. All RPCs exist in the engine.
 
@@ -813,6 +817,8 @@ Search for this whole table: rg `GetSystemStats`, `GetGitActivity`, `ListListeni
 
 ### Agent updates: foot card, Update all, Prepare Restart
 
+U27 part 4: the B row is a stale cell (built, below); the `-` rows (foot card, Update all dialog, Prepare Restart) left: not Usage A or B, and Update all restarts devices and the app (part 5 owns app updates).
+
 Trap: `apps/zgx/ui/screens/engine/update.luau` "Restart to update" is the engine's own update, not agents.
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
@@ -840,9 +846,11 @@ Trap: `apps/zgx/ui/screens/engine/update.luau` "Restart to update" is the engine
 | Dialog Cancel and Update, Escape closes | crates/ui/src/shell/harness_updates.rs:1705, crates/ui/src/shell.rs:8766 | MISSING | See Update all pill row | core? | - |
 | Prepare Restart: run `PREPARE_RESTART`, update each device, app restarts last | crates/ui/src/shell/harness_updates.rs:1331, crates/ui/src/shell/harness_updates.rs:1370 | MISSING | rg `PrepareRestart` in apps/zgx: empty | core? | - |
 | Failure toasts: "Could not update everything", "The app update failed", "Agent update (device): ..." | crates/ui/src/shell/harness_updates.rs:1356, crates/ui/src/shell/harness_updates.rs:1402, crates/ui/src/shell/harness_updates.rs:922 | PARTIAL | apps/zgx/ui/screens/settings/providers.luau:309 one toast `couldnt_update`; the other two have no flow | core? | - |
-| Usage limit auto-resume watch fed from this module | crates/ui/src/shell/harness_updates.rs:1067 | MISSING | rg `LIMIT_RESUME`, `auto_resume`, `AutoResume`, `LimitResume` in apps/zgx src and ui/screens: empty; composer-pills' `limit_notice` owns the notice | core? | B |
+| Usage limit auto-resume watch fed from this module | crates/ui/src/shell/harness_updates.rs:1067 | HAVE | Stale cell (U27 part 4 read): src/chat.rs watches `WatchLimitResumes` for each open chat and feeds the composer's limit notice (Resume at reset, Cancel through `chat.limit` arm/cancel); Settings > Providers Auto-resume (part 1b). Tests composer_habits "a limit says who and when…", chat_threads "the limit card offers Switch or Wait…", settings_in_place "Providers: Auto-resume…" | core? | B |
 
 ### Onboarding, the 3-step setup
+
+U27 part 4: the one D row left ("How Tasks and plans work, in Docs →"): zgx has no Docs route (below) for it to open.
 
 zgx's path is its own, longer: 9 steps signed in and 4 without (apps/zgx/ui/screens/onboarding/state.luau:21-22), so rows below mark job equivalence, not step order.
 
@@ -890,6 +898,8 @@ zgx's path is its own, longer: 9 steps signed in and 4 without (apps/zgx/ui/scre
 
 ### What's New
 
+U27 part 4: all rows Usage D, left: gpui's release data (crates/ui/whats_new.toml), its bundled pictures and 38 live visuals (shell/intros) are its own; a card and dialog without them would say nothing. The Help menu rows belong with part 5's links.
+
 Search for this whole table: rg `whats_new`, `What's New`, `Got it`, `See what`, `zeron_docs`, `zeron-docs` in apps/zgx/ui/screens, ui/ds, src, plugins-builtin: empty. apps/zgx/Cargo.toml:97 depends on `zeron-proto`, not `zeron-docs`. apps/zgx/ui/screens/onboarding/state.luau:45 keeps an empty `M.NEWS = {}` placeholder for a future news page.
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
@@ -929,6 +939,8 @@ Search for this whole table: rg `whats_new`, `What's New`, `Got it`, `See what`,
 
 ### Docs route
 
+U27 part 4: all rows Usage D, left: the 53-article corpus (crates/ui/docs) is not bundled in zgx; the route without it is empty.
+
 Search for this whole table: rg `docs_search`, `Search docs`, `zeron_docs`, `Zeron docs`, `in-app docs` in apps/zgx/ui/screens, ui/ds, src, plugins-builtin: empty. Route set in apps/zgx/ui/screens/shell/route.luau:9 is home, session, settings, plugin. A plugin could add a page (`pages.add`), but the bundle is not in the SDK.
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
@@ -958,31 +970,31 @@ Search for this whole table: rg `SkillsPage`, `Try now`, `Move to Trash`, `disab
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Skills route, rail item | crates/ui/src/shell/skills.rs:139, crates/ui/src/app_rail.rs:60 | MISSING | See table note | plugin?/core? | B |
-| Sidebar swap: "Skills" title, All skills, Harnesses heading | crates/ui/src/shell/skills.rs:279, crates/ui/src/shell.rs:3463 | MISSING | See table note | core? | B |
-| Per-agent filter with brand mark and count | crates/ui/src/shell/skills.rs:299 | MISSING | See table note | core? | B |
-| Page title and "N skills" | crates/ui/src/shell/skills.rs:354 | MISSING | See table note | core? | B |
-| "Loading skills…" and "Could not load skills: ..." | crates/ui/src/shell/skills.rs:364 | MISSING | See table note | core? | B |
-| "No skills installed for this harness." | crates/ui/src/shell/skills.rs:408 | MISSING | See table note | core? | B |
-| Grid, two columns by width, fades on filter change | crates/ui/src/shell/skills.rs:367, crates/ui/src/shell/skills.rs:386 | MISSING | See table note | core? | B |
-| Skill card: tile, title, description, hover | crates/ui/src/shell/skills.rs:429 | MISSING | See table note | core? | B |
-| One skill grouped across agents | crates/ui/src/shell/skills.rs:104 | MISSING | See table note; apps/zgx/src/completion.rs:73 `ListSkills` asks per harness for the picker only | core? | B |
-| Read a skill: dialog, Title, "Skill", description | crates/ui/src/shell/skills.rs:921, crates/ui/src/shell/skills.rs:937 | MISSING | See table note | core? | B |
-| Dialog agent badges and path `~/...` | crates/ui/src/shell/skills.rs:780, crates/ui/src/shell/skills.rs:957 | MISSING | See table note | core? | B |
-| Dialog SKILL.md body rendered as markdown | crates/ui/src/shell/skills.rs:801 | MISSING | See table note | core? | B |
-| "Loading SKILL.md…", "Could not read SKILL.md", "This skill comes from the harness and has no SKILL.md on disk." | crates/ui/src/shell/skills.rs:808, crates/ui/src/shell/skills.rs:816, crates/ui/src/shell/skills.rs:820 | MISSING | See table note | core? | B |
-| Turn off: "Use this skill" switch, every copy | crates/ui/src/shell/skills.rs:599, crates/ui/src/shell/skills.rs:738 | MISSING | See table note. `apps/zgx/ui/screens/settings/prefs.luau:104` `settings_skill_completion` is the `$` behavior per agent, not per skill. `enabled` flows from the engine (apps/zgx/src/completion.rs:261) | core? | B |
-| More menu trigger | crates/ui/src/shell/skills.rs:761 | MISSING | See table note | core? | B |
-| More menu: Open | crates/ui/src/shell/skills.rs:1030 | MISSING | See table note | core? | B |
-| More menu: Reveal in Finder | crates/ui/src/shell/skills.rs:1036 | MISSING | See table note | core? | B |
-| More menu: Copy Markdown, "Copied SKILL.md" toast | crates/ui/src/shell/skills.rs:591, crates/ui/src/shell/skills.rs:1042 | MISSING | See table note | core? | B |
-| Dialog close, Escape closes menu then confirm then dialog | crates/ui/src/shell/skills.rs:530, crates/ui/src/shell/skills.rs:776 | MISSING | See table note | core? | B |
-| Uninstall, Moves to Trash confirm: "Every harness that loads it loses it." | crates/ui/src/shell/skills.rs:837, crates/ui/src/shell/skills.rs:863 | MISSING | See table note | core? | B |
-| Move to Trash, failure toast | crates/ui/src/shell/skills.rs:677, crates/ui/src/shell/skills.rs:851 | MISSING | See table note | core? | B |
-| Try now: new chat, picks an agent that has it, seeds the skill | crates/ui/src/shell/skills.rs:612, crates/ui/src/shell/skills.rs:883 | MISSING | See table note | core? | B |
+| Skills route, rail item | crates/ui/src/shell/skills.rs:139, crates/ui/src/app_rail.rs:60 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; `#rail-skills` after Tasks (app_rail.rs order) opens `/plugin/zeron/skills`, the page loaded as it first shows (page.luau `boundary.screen`); Luau skills_page "the rail opens every agent's skills…" | plugin?/core? | B |
+| Sidebar swap: "Skills" title, All skills, Harnesses heading | crates/ui/src/shell/skills.rs:279, crates/ui/src/shell.rs:3463 | PARTIAL | U27 part 4: zgx keeps its chats' sidebar on every page: All skills and each agent are a row of filters over the cards (`#skills-tabs`), the page's own title names the one shown; no Harnesses heading (default for Reina) | core? | B |
+| Per-agent filter with brand mark and count | crates/ui/src/shell/skills.rs:299 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; each offered agent's mark (ds.AgentMark bare) and its count, All skills first; Luau skills_page (counts, the filter narrowing and naming the page); looks U27-M28 | core? | B |
+| Page title and "N skills" | crates/ui/src/shell/skills.rs:354 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; 20 medium title, 13 subtitle "N skills" (ICU plural, both locales); Luau skills_page | core? | B |
+| "Loading skills…" and "Could not load skills: ..." | crates/ui/src/shell/skills.rs:364 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; the subtitle says so while it lists and when the host refuses (an older host without the action: "this version of Zeron can't list them"); Luau skills_page "a list the host refuses says why…" | core? | B |
+| "No skills installed for this harness." | crates/ui/src/shell/skills.rs:408 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; `#skills-none` under the filters; Luau skills_page Move to Trash test (an agent left with none) | core? | B |
+| Grid, two columns by width, fades on filter change | crates/ui/src/shell/skills.rs:367, crates/ui/src/shell/skills.rs:386 | PARTIAL (Mac proof U27-M28) | U27 part 4: screens/skills (init, store), host src/skills.rs; two columns from min(width, 880) - 56 >= 560, one below (gpui's numbers), the grid built again with a 150 ms fade as the filter or the list changes; widths and fade: U27-M28 | core? | B |
+| Skill card: tile, title, description, hover | crates/ui/src/shell/skills.rs:429 | PARTIAL (Mac proof U27-M28) | U27 part 4: screens/skills (init, store), host src/skills.rs; 34 tile (radius 0.3, the magic stick in gpui's branch ink #c4b4ff / #7f22fe), 13 medium title, 12 description, the card on `$zeron.secondary.bg` washing to `$hover` (gpui block_fill 0.045 and wash 0.08): fills U27-M28 | core? | B |
+| One skill grouped across agents | crates/ui/src/shell/skills.rs:104 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; byte-equal copies under one name are one skill with every agent and path (gpui `identity`/`group`); Rust `skills::tests::equal_copies_under_one_name_are_one_skill_across_agents` | core? | B |
+| Read a skill: dialog, Title, "Skill", description | crates/ui/src/shell/skills.rs:921, crates/ui/src/shell/skills.rs:937 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; a modal 580 wide: 40 round tile, the switch, More and Close, 20 semibold title, "Skill", the description to three lines; Luau skills_page dialog test; looks U27-M28 | core? | B |
+| Dialog agent badges and path `~/...` | crates/ui/src/shell/skills.rs:780, crates/ui/src/shell/skills.rs:957 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; a badge per agent (mark and name) and the folder in mono with home as `~` (host `shown`); Rust skills test, Luau dialog test | core? | B |
+| Dialog SKILL.md body rendered as markdown | crates/ui/src/shell/skills.rs:801 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; host `skills.read` (only a path the last list named), front matter left out (store `body`), ds/markdown in a block 42% of the window tall, 160 to 380; Luau dialog test | core? | B |
+| "Loading SKILL.md…", "Could not read SKILL.md", "This skill comes from the harness and has no SKILL.md on disk." | crates/ui/src/shell/skills.rs:808, crates/ui/src/shell/skills.rs:816, crates/ui/src/shell/skills.rs:820 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; the three words by state; Luau skills_page "the harness's own skill…" (native, refused read) | core? | B |
+| Turn off: "Use this skill" switch, every copy | crates/ui/src/shell/skills.rs:599, crates/ui/src/shell/skills.rs:738 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; the switch turns every copy's path off or on together (`skills_disabled`, a persist kept in screens/chat/invocations), and `$` leaves an off skill out by its path (host rows now carry `path`); Luau skills_page "Use this skill…", chat_invocations "`$` lists the skills…" (falsified: filter removed) | core? | B |
+| More menu trigger | crates/ui/src/shell/skills.rs:761 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; `#skill-dialog-more` for a skill on disk only, its menu a ui.popover; Luau dialog tests | core? | B |
+| More menu: Open | crates/ui/src/shell/skills.rs:1030 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; host `skills.open` (open with the system; refused in a template preview); Luau skills_page | core? | B |
+| More menu: Reveal in Finder | crates/ui/src/shell/skills.rs:1036 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; host `skills.reveal` (files.rs `reveal_in_finder`); Luau skills_page | core? | B |
+| More menu: Copy Markdown, "Copied SKILL.md" toast | crates/ui/src/shell/skills.rs:591, crates/ui/src/shell/skills.rs:1042 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; the file's text to the clipboard and the toast, once it was read; Luau skills_page | core? | B |
+| Dialog close, Escape closes menu then confirm then dialog | crates/ui/src/shell/skills.rs:530, crates/ui/src/shell/skills.rs:776 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; the menu closes itself first (a panel of its own), then the modal's `on_close` takes back the Uninstall question, then the dialog; Luau dialog test (falsified: one Escape closing it all) | core? | B |
+| Uninstall, Moves to Trash confirm: "Every harness that loads it loses it." | crates/ui/src/shell/skills.rs:837, crates/ui/src/shell/skills.rs:863 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; Uninstall turns the foot into the question, Cancel and Move to Trash (danger); Luau dialog and Move to Trash tests | core? | B |
+| Move to Trash, failure toast | crates/ui/src/shell/skills.rs:677, crates/ui/src/shell/skills.rs:851 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; host `skills.trash` moves each copy's folder to ~/.Trash under a free name (gpui `move_skill_to_trash`), the card goes and the list is read again; a refusal toasts "Could not move the skill to the Trash: …" and keeps it; Rust `a_skill_goes_to_the_trash_as_its_folder_under_a_free_name`, Luau skills_page (falsified) | core? | B |
+| Try now: new chat, picks an agent that has it, seeds the skill | crates/ui/src/shell/skills.rs:612, crates/ui/src/shell/skills.rs:883 | HAVE | U27 part 4: screens/skills (init, store), host src/skills.rs; a new chat on the agent shown if it has the skill, else the new chat's agent if it does, else its first (composer `shared.want_agent`), `$name` at the draft's head standing for its reference (with the agent's own command when it has one); Luau skills_page "Try now…" (falsified: no agent asked) | core? | B |
 | `$` skill picker in the composer | crates/ui/src/composer/slash.rs:429 | HAVE | apps/zgx/ui/screens/chat/composer.luau:527 `given["$"] = Invocations.items(catalog, "skill")`; apps/zgx/src/completion.rs:73 `engine::get().call("ListSkills", params)` | - | B |
 | Composer pill: skill token in the draft in accent color | crates/ui/src/composer.rs:7819 | HAVE | apps/zgx/ui/ds/composer_mentions.luau:14 "a command's or a skill's in the accent"; token lands via `on_mention` at apps/zgx/ui/ds/composer.luau:253 | - | B |
-| Pill link: skill name opens SKILL.md in the app | crates/ui/src/transcript.rs:14965 | MISSING | rg `open_skill`, `OpenSkill` in apps/zgx: empty; transcript region owns the gpui row | core? | B |
+| Pill link: skill name opens SKILL.md in the app | crates/ui/src/transcript.rs:14965 | MISSING | U27 part 4: left. A skill's token in the draft opens the composer's own menu; opening SKILL.md from it would be the file viewer on a path outside the chat's folder (or the Skills dialog), not reached | core? | B |
 
 ### Usage page
 
@@ -995,15 +1007,15 @@ zgx's page is Settings > Usage (apps/zgx/ui/screens/settings/usage.luau), not a 
 | Token usage header: heading | crates/ui/src/usage.rs:275 | PARTIAL | apps/zgx/ui/screens/settings/usage.luau:129 `ui.t("settings.usage.spend.title")` section title; same place | template? | B |
 | Metric switch Cost or Tokens | crates/ui/src/usage.rs:282 | HAVE | apps/zgx/ui/screens/settings/usage.luau:177 `ds.Segmented { value = metric, ... { value = "cost" ... { value = "tokens"` | - | B |
 | Window switch: Past 24h, 7, 30, 90 days | crates/ui/src/usage.rs:293 | HAVE | apps/zgx/ui/screens/settings/usage.luau:185 `ds.Select { value = days` with window_1, 7, 30, 90; select instead of segmented | - | B |
-| Refresh with tooltip, dim while loading | crates/ui/src/usage.rs:303 | PARTIAL | apps/zgx/ui/screens/settings/usage.luau:199 `ds.IconButton { icon = "refresh", label = ..., on_click = load }`; no busy dim, can overlap | template? | B |
-| Summary headline, 36 pt | crates/ui/src/usage.rs:425 | PARTIAL | apps/zgx/ui/screens/settings/usage.luau:147 headline at `$font.size.xl`, smaller | template? | B |
-| Caption "N sessions · API estimate" | crates/ui/src/usage.rs:339 | PARTIAL | apps/zgx/ui/screens/settings/usage.luau:166 sessions line; rg `API estimate` in locales: empty | template? | B |
+| Refresh with tooltip, dim while loading | crates/ui/src/usage.rs:303 | PARTIAL (Mac proof U27-M29) | U27 part 4: screens/settings/usage.luau, host src/usage.rs; the button's name is its tooltip ("Refresh usage"), at half opacity while a read is out (`settings_usage_loading`); not caught by a test (the stub answers at once): U27-M29 | template? | B |
+| Summary headline, 36 pt | crates/ui/src/usage.rs:425 | PARTIAL (Mac proof U27-M29) | U27 part 4: screens/settings/usage.luau, host src/usage.rs; 36 on a 42 line, semibold, once figures are in (the reading words stay smaller); U27-M29 | template? | B |
+| Caption "N sessions · API estimate" | crates/ui/src/usage.rs:339 | HAVE | U27 part 4: screens/settings/usage.luau, host src/usage.rs; "N sessions · API estimate" in dollars, "N sessions" in tokens; the unpriced note on its own line in dollars, now "responses" as gpui says; Luau usage "Usage reads the window…" | template? | B |
 | "Excludes N responses on models with no known price" | crates/ui/src/usage.rs:344 | HAVE | apps/zgx/ui/screens/settings/usage.luau:168 `ui.t("settings.usage.unpriced", { n = d.unpriced })` | - | B |
-| Per-provider rows: dot, mark, name, sessions, amount, share line | crates/ui/src/usage.rs:348 | MISSING | apps/zgx/src/usage.rs:42 `summary_value` sends no `providers`; apps/zgx/ui/screens/settings/usage.luau has no provider rows | core? | B |
-| Chart: filled smooth curves, one per provider, brand colors (Claude orange, Grok grey, Codex ink) | crates/ui/src/usage.rs:195, crates/ui/src/usage.rs:491 | PARTIAL | apps/zgx/ui/screens/settings/usage.luau:69 `bar`: single-series accent bars, `h = CHART_H` 112 vs 224; no per-provider series | core? | B |
-| Chart title Daily or Hourly, cost or processed tokens | crates/ui/src/usage.rs:643 | MISSING | rg `Hourly`, `Daily` in apps/zgx/ui/screens/settings/usage.luau and locales: empty | template? | B |
-| Y axis ticks and gridlines, nice scale | crates/ui/src/usage.rs:148, crates/ui/src/usage.rs:465 | MISSING | apps/zgx/ui/screens/settings/usage.luau has no axis | template? | B |
-| X axis first, middle, last labels | crates/ui/src/usage.rs:630 | PARTIAL | apps/zgx/ui/screens/settings/usage.luau:233 `edge(false)` and `edge(true)`: first and last only | template? | B |
+| Per-provider rows: dot, mark, name, sessions, amount, share line | crates/ui/src/usage.rs:348 | PARTIAL (Mac proof U27-M29) | U27 part 4: screens/settings/usage.luau, host src/usage.rs; host `providers` (zeron_proto UsageView, those with any use); each row: the dot (Claude's #d97757, Grok's grey, the rest the text's), the mark, the name, its sessions, its figure, and "N% of cost · X tokens" / "N% of tokens · $X"; Luau usage test. Dots and marks: U27-M29 | core? | B |
+| Chart: filled smooth curves, one per provider, brand colors (Claude orange, Grok grey, Codex ink) | crates/ui/src/usage.rs:195, crates/ui/src/usage.rs:491 | PARTIAL | U27 part 4: left as bars (the accent, one a period), on gpui's axis now; curves per agent need the periods' per-agent figures (proto `by_provider`, not sent yet) and ds/chart's area drawn smooth, not reached | core? | B |
+| Chart title Daily or Hourly, cost or processed tokens | crates/ui/src/usage.rs:643 | HAVE | U27 part 4: screens/settings/usage.luau, host src/usage.rs; `#usage-chart-title` by window and metric (gpui's four, both locales); Luau usage test | template? | B |
+| Y axis ticks and gridlines, nice scale | crates/ui/src/usage.rs:148, crates/ui/src/usage.rs:465 | HAVE | U27 part 4: screens/settings/usage.luau, host src/usage.rs; `M.nice_scale` (gpui's: about four steps of 1, 2 or 5 times a power of ten), labels in a 56 column, a hairline each, the bars scaled to the axis's top; Luau usage test ($0 to $15, 0 to 1.5M; falsified: the peak as the top) | template? | B |
+| X axis first, middle, last labels | crates/ui/src/usage.rs:630 | PARTIAL (Mac proof U27-M29) | U27 part 4: screens/settings/usage.luau, host src/usage.rs; first, middle and last period, upper case, 10 point, past the axis column; U27-M29 | template? | B |
 | Chart hover: guide line and card with date, per-provider figures, Total | crates/ui/src/usage.rs:550, crates/ui/src/usage.rs:563 | PARTIAL | apps/zgx/ui/screens/settings/usage.luau:80 `tooltip = ds.Tooltip { says }`: per-bar "Oct 5: $1.20" | core? | B |
 | Totals: Processed, Cached input, Uncached input, Output, Cache savings | crates/ui/src/usage.rs:721 | HAVE | apps/zgx/ui/screens/settings/usage.luau:260-264 `total("tokens", "processed")` through `total("savings", "savings")`; rows, not a grid | - | B |
 | Breakdown switch Model or Day or Hour | crates/ui/src/usage.rs:909 | HAVE | apps/zgx/ui/screens/settings/usage.luau:294 `ds.Segmented { value = by, ... }` with `hourly` label at :303 | - | B |
@@ -1029,12 +1041,12 @@ zgx's page is Settings > Usage (apps/zgx/ui/screens/settings/usage.luau), not a 
 
 | Surface | gpui | Verdict | zgx evidence | Landing (guess) | Usage |
 |---|---|---|---|---|---|
-| Ring source: active accounts' usage, tightest window (ring on the rail) | crates/ui/src/account_usage.rs:24, crates/ui/src/app_rail.rs:139 | MISSING | rg `tightest`, `usage_ring`, `ring_label` in apps/zgx: empty. `ds/context_usage` is the context ring, not limits | core? | B |
-| Probe on hover, 30 s minimum between forced | crates/ui/src/account_usage.rs:15 | MISSING | apps/zgx/src/agents.rs:1224 probes only after a reset. No hover trigger | core? | B |
-| Poll every 5 min | crates/ui/src/account_usage.rs:17 | MISSING | apps/zgx/src/agents.rs:750, :912, :1028, :1226 `load_accounts` on load and after actions; rg `Duration` there: only `SIGN_IN_WAIT` and `RESET_SHOWN`, no interval | core? | B |
-| Re-probe after a finished turn, 60 s floor | crates/ui/src/account_usage.rs:20, crates/ui/src/account_usage.rs:73 | MISSING | rg `last_completed_turn`, `lastCompletedTurn` in apps/zgx/src/agents.rs: empty | core? | B |
-| Re-probe at the next window reset | crates/ui/src/account_usage.rs:136 | MISSING | rg `resetsAt` in agents.rs is read for display only | core? | B |
-| Optimistic switch, restored on refusal | crates/ui/src/account_usage.rs:165 | PARTIAL | apps/zgx/ui/ds/provider_card.luau:197 `on_switch`; settings page path. Optimism needs a run to confirm | core? | B |
+| Ring source: active accounts' usage, tightest window (ring on the rail) | crates/ui/src/account_usage.rs:24, crates/ui/src/app_rail.rs:139 | HAVE | Stale cell: screens/shell/rail.luau `usage_ring` from `agents.on_device[""]`, the tightest active account; Luau app_rail "the ring says the tightest window…" | core? | B |
+| Probe on hover, 30 s minimum between forced | crates/ui/src/account_usage.rs:15 | HAVE | Stale cell: the ring's hover and the accounts panel ask `agents.refresh_device`, forced at most every 30 s (`DEVICE_USAGE_MIN`); Luau model_accounts "opening the panel asks after the usage again" | core? | B |
+| Poll every 5 min | crates/ui/src/account_usage.rs:17 | HAVE | Stale cell: src/agents.rs `DEVICE_USAGE_POLL` (5 min) loads every device's accounts again while the app is open | core? | B |
+| Re-probe after a finished turn, 60 s floor | crates/ui/src/account_usage.rs:20, crates/ui/src/account_usage.rs:73 | HAVE | U27 part 4: src/agents.rs; `heard_sessions` (from src/sessions.rs's WatchSessions frames): a session on this device whose `lastCompletedTurn` moved (a first sighting only noted) looks at this Mac's usage again 5 s later, not within 60 s of the last forced look (account_usage.rs `note_turns`, `TURN_SETTLE`, `TURN_REFRESH_MIN`); Rust `a_turn_finished_here_looks_again_but_a_first_sighting_and_another_device_do_not` (falsified: a first sighting counted) | core? | B |
+| Re-probe at the next window reset | crates/ui/src/account_usage.rs:136 | HAVE | U27 part 4: src/agents.rs; each load schedules the next look at the soonest `resetsAt` ahead of an account in use, plus 3 s (`next_reset`, `RESET_SETTLE`), the sooner of two set looks standing (`schedule_device`); Rust test above | core? | B |
+| Optimistic switch, restored on refusal | crates/ui/src/account_usage.rs:165 | HAVE | Stale cell: src/agents.rs `switch_on` marks the row at once and puts the accounts back on a refusal, with the composer's "account not switched" toast (screens/chat/shared.luau `on_account`) | core? | B |
 
 ### Background agents and shells pills (composer/background.rs)
 
@@ -1069,6 +1081,8 @@ Search terms for MISSING rows: rg `background-agents`, `agents_label`, `Open in 
 | Sidebar ring mark with count | crates/ui/src/composer/background.rs:140 | HAVE | apps/zgx/ui/ds/session_row.luau:23 `SessionRow.subagents(n)` "subagents running under it"; fed at apps/zgx/ui/screens/shell/sidebar.luau:463 `subagents = (c.running_subagents or 0) + ...` | - | A |
 
 ### Playbooks
+
+U27 part 4: rows Usage `-`, left with the Playbook hero row above: no playbook RPC, gpui reads the files in-process (see that row for the landing).
 
 Search: rg `playbook` in apps/zgx/src, ui/screens, ui/ds, ui/account, plugins-builtin: only `apps/zgx/ui/ds/file_icons_map.luau`. Gpui reads `zeron_engine::playbooks` directly, no RPC.
 
