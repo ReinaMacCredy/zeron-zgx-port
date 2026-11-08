@@ -318,3 +318,97 @@ None: nothing here is a setting (the palette reads the sidebar's Show and the sh
 ### Incident
 
 `/opt/engmini/quit.sh`, after my one live Dev (pid 21548, launched for a drag check and abandoned: no chats and no pointer tool), also matched another Dev's engine by its command line (`pkill -f`): an app started at 04:36 (pid 31061, data under this session's scratchpad `dev/` folder, not launched by me) restarted its engine at once (pid 21832). Both left alone afterwards; Lead, check that Dev if it is yours.
+
+## Part 2b: Mount cost and part 2's reds
+
+Base HEAD `75813d4`. Mock only, no Dev launched, the seven variables unset for every run. No `crates/**`, zgx core or budget change.
+
+### What grew, per commit
+
+Measured on copies of `apps/zgx/ui` (`git archive <rev> apps/zgx/ui`, tests swapped for a probe that mounts `shell_fixture.luau` ten times), idle VM, Linux, the release CLI with Luau asserts. "Load" is the script's own evaluation, the part `Limits::load` (500 ms CPU) times: `ui.now()` at the fixture's first line and after `shell()` returns, median of 20 to 30 mounts. "CPU/mount" is the process's user+sys over a 10-mount run (mount, first build and teardown), 4 to 6 runs.
+
+| Commit | Load, median (ms) | CPU/mount (ms) | Budget fails, isolated |
+|---|---|---|---|
+| ac8f8cd (U25) | 404 to 426 | 458 to 482 | 2/60, 0/40 |
+| 02d6520 (U26) | 424 | 481 | 1/60 |
+| a4e2e03 (U26 after review) | 404 to 414 | 480 | 1/60 |
+| e44a2d7 (U26 committed) | 414 | 475 | 4/60 |
+| 96624b4 (U27 part 1) | 420 | 489 | 2/60 |
+| 66f7b3b (part 1b) | 424 | 490 | 2/60 |
+| 75813d4 (part 2) | 419 to 426 | 476 to 483 | 3/60, 1/40 |
+| **this part** | **381 to 395** | **432** | 0/40 |
+
+What U26 and U27 added to the load is small and within run-to-run noise: about +10 to 15 ms (3%) from U25 to HEAD, mostly U27 part 1's new Settings pages (Routing 2.0 ms, Tools 1.4, Lab 1.0, Predictions 1.0, Chat 0.3), U26's Tasks store and Quick Capture (2.1), and bigger catalogs (`ds/locale`, +3.8 ms: `ui.i18n` reads both locales' JSON at load). The real finding: the shell's load was already ~83% of its budget at U25 and failed it in isolation at every commit, so a few percent more turned a rare tail into a common one in the suite. The load is 357 modules, about 5 MB of source, costing ~0.063 ms per KB (compile-bound): `@ds` 200 ms (it requires every component eagerly), the shell 115 ms (Settings' pages 41, page 24, panel 22), the sidebar 58 (its pills pull in `ds/transcript`).
+
+### What was made lazy
+
+Settings' pages. `screens/settings/init.luau` no longer requires its 23 page modules: it lists each page by its module's `ID`, `TITLE`, icon and group, with `module = "@app/screens/settings/<name>"`. `screens/shell/settings.luau` (`settings.add`) takes `module` in place of `view` and loads it:
+- as the page is first shown: an effect on the route schedules `ui.after(0)`, which runs before the next frame is drawn, and the page's presence waits for it (no empty frame drawn);
+- for a search over every page's rows (`settings.load_all()`): when Settings search has a query, or when ⌘K opens (its "In Settings" rows); a few modules a turn, each turn under 12 ms, well inside a call's budget.
+
+Always from a timer, never from a build: a module first required inside a build has its top-level effects and computeds owned by that build, and they stop when the page is put away (falsified below). Archived was loaded that way before (inside the page's build); it is a `module` page now too. Kept at load: `search`, `store`, `chimes`, Cloud and Billing (conditional, indexed by `init`'s own effect), and `screens/language`, which only General required before (the fixture's locale effect). `computer` stays loaded at mount by `chat/row_props`, as before.
+
+Not changed: the Tasks store (the rail's badge reads it at mount; 1.6 ms), the Inbox (already loaded only when its page shows), the palette's rows (built only when it opens). A further lever, measured and not taken: `ds/init.luau` handing out its components lazily (no `ds` module but `material` has top-level effects) saves another ~20 ms of load in a scratch copy; it is outside this unit's files and touches every screen's types, so it is left for the Lead.
+
+### Guard
+
+Added to `tests/settings_motion.test.luau`: "Settings' pages load as they're first shown, not with the shell, and what one follows stays followed once it's put away". After mount Appearance's own state (`settings_reduce_motion`) does not exist; on Appearance it does; with General open, Reduce motion changed, it follows (its module's effect is the script's). Falsified twice: Appearance required by `settings/init` again (fails at line 37, `expected true to be false`); the page's module loaded inside its build (fails at line 47, `expected "system" to be "on"`). A timing guard was not added: on this VM the same tree's load ranges 360 to 490 ms wall between mounts (CPU steal), so any threshold with headroom either flakes or guards nothing.
+
+### Part 2's reds
+
+| Red | Cause | Fix |
+|---|---|---|
+| compaction settings: gpui's rows with the engine's values | the mount's time budget (`mount: shell_fixture.luau`, line 10) | the mount cut; green alone 3 of 3 and in u27d |
+| images past twelve are left off with a word | the same, `tasks_fixture.luau` (it loads the shell fixture) | the same |
+| the header's words and the groups' names sit on the cards' text edge | the same (line 15) | the same |
+| the palette opens over the composer with the keys, Escape closes it at once… | the same (line 12) | the same |
+| the palette's In Files lists lines found… | the same (line 51) | the same |
+| the sidebar's foot says what's wrong with the connection… | the same (line 51) | the same |
+| host `palette_focus_tests::every_way_the_palette_closes_gives_focus_back` | the test was the stale side: its Typed and KeysTyped closes still asserted "the first Escape clears, not closes", against part 2's recorded default (Escape at the root closes at once, typed text and all) | test updated: after typing, one Escape closes, and focus must be back where it was. Falsified: `escape_closes = false` makes it fail ("closed by Typed: still open", 12 cases) |
+
+One test changed for the lazy pages: `settings_motion`'s `open()` sets Appearance's state right after clicking its tab; it now delivers one frame first (the page's module, and its states, load before the next frame).
+
+### Suite (`/tmp/cloud/full.sh u27d`)
+
+```
+UI: 1364 passed, 13 failed
+UI new reds:
+  flake (time budget, passed alone): a refused start says the engine's words and gives Start back (ui/tests/tasks_page.test.luau)
+  flake (time budget, passed alone): keyboard all the way: arrows walk the rows, Enter opens the card, Escape closes it, Space ticks (ui/tests/tasks_page.test.luau)
+  flake (time budget, passed alone): ⌘↩ starts the open card's own task alone, and works from its title (ui/tests/tasks_page.test.luau)
+UI fixed: (six appearance_frame and chat_actions baseline reds passed)
+Host: 636 passed 13 failed
+Host new reds:
+  RED: plugins::official::tests::zeron_v2_is_in_step_with_the_default
+```
+
+Time-budget lines: 6 (3 mounts, all `tasks_fixture`, each green alone), against u27lead2's 142 (71 mounts) and U26's 4. The 10 other UI reds are the Linux baseline's. The v2 red is the expected one for the Lead's bless. An earlier full UI run on the tree had 1363 passed, 13 failed, 6 budget lines, one real new red (`settings_motion`, fixed as above).
+
+### Defaults Reina should see at acceptance
+
+- A Settings page's code loads the first time it opens, before that frame is drawn; ⌘K's first open (or a first Settings search) loads the rest over a few frames.
+
+### Mac proof list
+
+- **U27-M19: Settings and ⌘K open, cold.** Dev 60 just launched, a mock chat open. ⌘, : Settings shows General at once, no empty page first (record `zeron app frames` over the open, and a shot `shots/u27d-settings-cold.png`); click each page down the list once: each shows filled on its first frame. Quit, launch again, ⌘K at once: the open animation runs without a hitch (frames over 1 s against a second ⌘K after Esc); type "follow": "Follow-up behavior" under In Settings. Then 10 s idle: 0 frames.
+
+### Files touched
+
+- `apps/zgx/ui/screens/shell/settings.luau` (`module` pages, the loader, `load_all`, Archived as a module page)
+- `apps/zgx/ui/screens/settings/init.luau` (pages by id and module; `screens/language` kept; a search loads every page)
+- `apps/zgx/ui/screens/shell/palette.luau` (⌘K open loads Settings' pages for its rows)
+- `apps/zgx/ui/tests/settings_motion.test.luau` (the guard; one frame in `open()`)
+- `apps/zgx/src/palette_focus_tests.rs` (Escape closes at once)
+- this report
+
+### v2 copies changed
+
+No.
+
+### Carried settings
+
+None.
+
+### Left behind
+
+Nothing: scratch copies deleted, `apps/zgx/target/debug/incremental` deleted, no Dev or engine started.
