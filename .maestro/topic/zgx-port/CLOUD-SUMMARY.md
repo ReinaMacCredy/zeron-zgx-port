@@ -42,7 +42,7 @@ Final Lead run on 15fdf81 (code as of 8c3df65):
 
 ## Acceptance additions
 
-Reina's one acceptance covers the recorded defaults in `NOTES.md` "Acceptance list": new paragraphs "- U18 (cloud) defaults" through "- U27 (cloud) defaults". The ones most worth a look:
+Reina's one acceptance covers the recorded defaults in `NOTES.md` "Acceptance list": the cloud paragraphs "- U18 (cloud):", "- U19 (cloud), Lead's and delegate's defaults:" and "- U20 (cloud) defaults" through "- U27 (cloud) defaults". The ones most worth a look:
 - Outside-folder links now open read only (U27 part 5), reversing U24's "outside isn't a link".
 - Escape closes ⌘K at once, typed text and all.
 - Settings layout: Chat its own page, Lab heading, Tools and Routing under Devices; the list is four lines longer, so at 900 tall its foot needs a scroll.
