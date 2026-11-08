@@ -540,3 +540,31 @@ Dev 64 (`zeron app launch --zgx --mock --n 64`, isolated per AGENTS.md), mock ch
   1. Commit the chat's worktree after a review with open findings, then end a turn.
   2. Shot the block in dark and light: `shots/u27b-m11-outdated-{dark,light}.png`.
   3. Check the "· outdated" meta, the 0.5 row and "· N outdated" in the head, against gpui Dev 72's findings card (`ZERON_OPEN_DIALOG=review-findings`, its meta at `text_faint`).
+
+## U27d tok/s on the Working row and the ring's card (from u27d-report.md)
+
+U27d-M1, the Working row's look and frames:
+- Setup: `zeron app launch --zgx --mock --n 60` with `ZERON_MOCK_USAGE=1 ZERON_MOCK_CHARS=4 ZERON_MOCK_DELAY_MS=20 ZERON_MOCK_REPLY=<about 3,500 characters>` in the engine's environment, on a mock chat.
+- Shot the row 6 s into the turn: `shots/u27d-M1-working-row-dark.png` and `-light.png`.
+- Expect `Working… 6s · 4x tok/s · 2xx tokens`: tokens and rate in the clock's tertiary ink and size, one gap between them. Sample their ink against the clock's (should match).
+- Same turn on gpui Dev 72: compare the rate's position and ink (gpui has no tokens).
+- `zeron app frames` during the turn, with and without the tokens: comment out `tokens =` in screens/chat/session.luau `working` to get the without case. Expect the same count within noise.
+
+U27d-M2, the ring's card:
+- The mock gives a window only under the compact knob. First run one turn with `ZERON_MOCK_COMPACT=claude` (ring 212K / 1M, persisted in the doc). Relaunch the engine without it, with the M1 knobs, and send one paced turn.
+- Hover the ring. Shot `shots/u27d-M2-card-dark.png` and `-light.png` (popcap for the real popup's pixels).
+- Expect, under a rule: `Last turn 13 tok/s`, `Output 288 tokens`, `Cache 59:xx left`. Labels tertiary, values primary, rows 22 high.
+- Compare the card's fill and edge with upstream's card in gpui (its frame is unchanged, only the part is new).
+- Frames: 10 s open (expect about 10), 10 s after it closes (expect 0).
+- While a turn runs, the Cache row reads `Refreshing`.
+
+U27d-M3: 10 s idle after a turn ends, 0 frames (Linux read 0 twice).
+
+U27d-M4: the same in a side chat and a split pane. The working row's tokens and the pane's own card (Last turn from that chat) appear; the main chat's card is unaffected.
+
+U27d-M5: the footer has no stats chip at widths 605, 760, 900 and 1100, in a split, and nothing clips in its place.
+
+U27d-M6, mockup copy:
+- Reina's mockup writes "1.1k"; the house formatter (`format_tokens`, as gpui's card used) writes "1.1K". I kept "K".
+- The mockup's label "Lượt vừa xong" is "Last turn" in en and "上一轮" in zh-Hans.
+- Confirm both.
