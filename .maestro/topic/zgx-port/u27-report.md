@@ -80,6 +80,10 @@ Usage `-`, C, O (not reached, in this order of cost): Routing (13 rows: needs `G
 - Settings' list is four lines longer (Chat, Tools, Lab, Experimental): at 900 tall its foot (Archived, About & updates) needs a scroll; gpui folds its groups instead (Settings shell row, not this part's).
 - Carried settings: each key on its own (not as a set); the conversation width is clamped to 560 to 1200 (Reina's 736 arrives as is); gpui's switcher limit is carried as its number even where the select has no such option.
 
+### Lead after part 1
+
+Lead fixed `a_rows_wash_runs_edge_to_edge_in_its_card` in the test: it now finds a row wholly inside the 1100-tall window by name (`#settings-page >> role:group "Chat <n>"`) instead of reading the 200-line window tree. `cargo test --test archived_list` 2/2. Full host suite after it: 632 passed, 12 failed, no new red (`/tmp/cloud/u27a3-host.log`). U27-M8's archived expectation no longer applies: the test is green.
+
 ### Mac proof list
 
 - **U27-M1: Chat and General against gpui.** Dev 60 (`zeron app launch --zgx --mock --n 60`) and gpui `Zeron Dev 72`, both themes, window 1200 x 900 and 760 x 900. Open Settings > Chat and Settings > General on each; save `shots/u27-chat-{zgx,gpui}-{dark,light}.png`, `u27-general-…`. Compare row order, section titles and the summary line; sample the card fill under "Composer" on both.
