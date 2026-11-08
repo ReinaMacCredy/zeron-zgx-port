@@ -1,0 +1,25 @@
+[
+  { "match": "kinds", "steps": [
+    { "type": "toolCall", "id": "k1", "call": { "kind": "readFile", "path": "shots/shell.png" } },
+    { "type": "toolResult", "id": "k1", "isError": false, "output": "read shots/shell.png" },
+    { "type": "toolCall", "id": "k2", "call": { "kind": "mcp", "server": "zeron", "tool": "device", "input": { "action": "screenshot" } } },
+    { "type": "toolResult", "id": "k2", "isError": false, "output": "saved shots/shell.png" },
+    { "type": "toolCall", "id": "k3", "call": { "kind": "unknown", "name": "Wait for agents", "input": {} } },
+    { "type": "toolResult", "id": "k3", "isError": false, "output": "done" },
+    { "type": "toolCall", "id": "k4", "call": { "kind": "unknown", "name": "Skill", "input": { "skill": "zgx-port", "path": "skills/zgx-port/SKILL.md" } } },
+    { "type": "toolResult", "id": "k4", "isError": false, "output": "loaded" },
+    { "type": "toolCall", "id": "k5", "call": { "kind": "todo", "items": [ { "text": "a", "done": true }, { "text": "b", "done": false }, { "text": "c", "done": false } ] } },
+    { "type": "toolResult", "id": "k5", "isError": false, "output": "ok" },
+    { "type": "textDelta", "text": "The parser is `src/parse.rs:3` and the notes are in `notes.md`; not `src/missing.rs`.\n\n[parse.rs](src/parse.rs:2)\n\nCargo.toml" },
+    { "ask": [ { "id": "q1", "header": "Scope", "question": "Which scope?", "options": ["Branch", "Uncommitted"] }, { "id": "q2", "header": "Reviewer", "question": "Who reviews?", "options": ["Codex", "Claude"] } ] },
+    { "echoAnswers": "Thanks: " }
+  ] },
+  { "match": "secret", "steps": [
+    { "ask": [ { "id": "s1", "header": "Tailscale auth key", "question": "Create one at https://login.tailscale.com/admin/settings/keys.", "options": [], "kind": { "type": "secret", "placeholder": "tskey-auth-…" } } ] },
+    { "type": "textDelta", "text": "Got it." }
+  ] },
+  { "match": "fail", "steps": [
+    { "type": "error", "message": "Claude Code is not logged in. Please run /login." }
+  ] },
+  { "steps": [ { "type": "textDelta", "text": "Hello from the script." } ] }
+]

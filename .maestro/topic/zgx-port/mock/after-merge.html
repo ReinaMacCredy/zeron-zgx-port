@@ -1,0 +1,122 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Sau merge</title>
+<style>
+:root{--bg:var(--background,#141416);--fg:var(--foreground,#ececef);--mut:var(--muted-foreground,#8d8d96);--cd:var(--card,#1d1d21);--bd:var(--border,#2c2c32);--hv:var(--hover,#26262c);--wn:var(--warning,#e7b04a);--ok:var(--success,#5cc58a);--ac:var(--info,#6aa7ff);--er:var(--destructive,#e5534b)}
+*{box-sizing:border-box}
+body{font:13px/1.45 var(--font-sans,-apple-system,sans-serif);color:var(--fg)}
+h3{font-size:15px;margin:26px 0 2px}h3:first-child{margin-top:0}
+.lead{color:var(--mut);margin:0 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+.cap{font-size:11px;color:var(--mut);margin-bottom:4px}
+.scr{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.comp{border:1px solid var(--bd);background:var(--cd);border-radius:14px;padding:8px 10px;position:relative}
+.in{color:var(--mut);height:22px;font-size:12px}
+.ft{display:flex;gap:8px;color:var(--mut);font-size:10.5px;align-items:center;white-space:nowrap}.ft .sp{flex:1}
+.chip{border:1px solid var(--bd);border-radius:7px;padding:1px 6px;color:var(--fg);font-size:10.5px;white-space:nowrap}
+.pill{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--bd);background:var(--cd);border-radius:12px;padding:2px 8px;font-size:11px;white-space:nowrap}
+.ontop{position:absolute;left:50%;transform:translate(-50%,-60%);top:0}
+.prow{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.t{width:13px;height:13px;border-radius:4px;display:inline-grid;place-items:center;font-size:7px;color:#fff;font-weight:700;border:1.5px solid var(--cd);margin-left:-4px}.t:first-child{margin-left:0}
+.tc{background:#d97757}.tx{background:#10a37f}.tg{background:#4285f4}
+.deck{border-bottom:1px solid var(--bd);margin:-8px -10px 8px;padding:7px 10px}
+.tabs{display:flex;gap:3px;font-size:10.5px;color:var(--mut);margin-bottom:4px}.tabs span{padding:1px 6px;border-radius:5px}.tabs .on{background:var(--hv);color:var(--fg)}.tabs .x{margin-left:auto}
+.r{display:flex;gap:6px;align-items:center;font-size:11px;padding:2px 0}.r .sp{flex:1}.m{color:var(--mut)}
+.b{border:1px solid var(--bd);border-radius:5px;padding:0 6px;font-size:10px;background:var(--cd)}
+.y{color:var(--wn)}.g{color:var(--ok)}.red{color:var(--er)}
+.ring{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--ac) 0 42%,var(--bd) 42% 100%);display:inline-block;-webkit-mask:radial-gradient(circle,transparent 4px,#000 4.5px);mask:radial-gradient(circle,transparent 4px,#000 4.5px)}
+.card{position:absolute;right:10px;bottom:52px;width:210px;background:var(--cd);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.3);padding:8px 10px;font-size:11px;z-index:2}
+.card .k{display:flex;justify-content:space-between;padding:1px 0}.card hr{border:0;border-top:1px solid var(--bd);margin:5px 0}
+.new{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
+.gone{text-decoration:line-through;opacity:.45}
+.note{font-size:12px;margin-top:8px}.note span{color:var(--mut)}
+.win{background:var(--bg);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.hdr{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--bd);font-size:12px}.hdr .sp{flex:1}.hdr .ic{color:var(--mut)}
+.body{padding:10px 14px}
+.umsg{margin-left:auto;width:fit-content;background:var(--hv);border-radius:10px;padding:5px 9px;font-size:12px;margin-bottom:8px}
+.rev{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:11.5px}
+.rev .h{display:flex;gap:6px;align-items:center;margin-bottom:5px}.rev .h .sp{flex:1}
+.f{display:grid;grid-template-columns:52px 1fr auto;gap:6px;padding:4px 0;border-top:1px solid var(--bd);align-items:baseline}
+.sev{font-size:10px;border-radius:4px;padding:0 4px;text-align:center}
+.s-h{background:color-mix(in srgb,var(--er) 18%,transparent);color:var(--er)}.s-m{background:color-mix(in srgb,var(--wn) 18%,transparent);color:var(--wn)}
+.code{font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;color:var(--mut)}
+.plug{border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.pr{display:flex;gap:10px;align-items:center;padding:7px 10px;border-top:1px solid var(--bd);font-size:12px}.pr:first-child{border-top:0}.pr .sp{flex:1}.pr .d{color:var(--mut);font-size:11px}
+.tag{font-size:10px;color:var(--mut);border:1px solid var(--bd);border-radius:5px;padding:0 4px}
+.sw{width:26px;height:15px;border-radius:8px;background:var(--ok);position:relative;flex:none}.sw:after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff}
+.work{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);padding:4px 0}
+.spin{width:10px;height:10px;border-radius:50%;border:2px solid var(--bd);border-top-color:var(--ac)}
+.narrow{width:250px}
+</style></head><body>
+
+<h3>1. Phía trên ô chat (1B)</h3>
+<p class="lead">Hàng pill U17 giữ nguyên. Deck của họ chỉ còn Queue và Plan; nó chỉ hiện khi có tin nhắn đang xếp hàng hoặc có plan.</p>
+<div class="two">
+ <div><div class="cap">Lúc bình thường</div><div class="scr">
+  <div class="prow"><span class="pill"><span><span class="t tc">C</span><span class="t tx">X</span><span class="t tg">G</span></span>Agents 3</span><span class="pill y">? 1 Waiting</span><span class="pill">▸ 1 shell</span></div>
+  <div class="comp"><span class="pill ontop new">≡ 2 queued · Plan 3/5</span><div class="in">Ask anything…</div><div class="ft"><span class="chip">Full access</span><span>MacBook › atlas › main</span><span class="sp"></span><span class="chip">Mock 1 · Medium</span><span class="ring"></span></div></div>
+ </div></div>
+ <div><div class="cap">Bấm pill deck: chỉ hai tab</div><div class="scr">
+  <div class="prow"><span class="pill"><span><span class="t tc">C</span><span class="t tx">X</span><span class="t tg">G</span></span>Agents 3</span><span class="pill y">? 1 Waiting</span><span class="pill">▸ 1 shell</span></div>
+  <div class="comp"><div class="deck">
+   <div class="tabs"><span class="on">Queue 2</span><span>Plan 3/5</span><span class="x">⌄</span></div>
+   <div class="r"><span class="m">1.</span>Then update the changelog<span class="sp"></span><span class="b">Steer</span><span class="b">✕</span></div>
+   <div class="r"><span class="m">2.</span>Run the tests again<span class="sp"></span><span class="b">Steer</span><span class="b">✕</span></div>
+  </div><div class="in">Ask anything…</div></div>
+ </div></div>
+</div>
+<p class="note">Không có trong deck: <span class="gone">Subagents</span> <span class="gone">Processes</span> <span class="gone">alert câu hỏi</span> <span>(đã nằm ở hàng pill: Agents, ? Waiting, shell).</span></p>
+
+<h3>2. Review thành plugin</h3>
+<p class="lead">Không còn chip Review trên composer. Plugin Review thêm một nút ở header của chat; kết quả hiện ngay trong transcript.</p>
+<div class="win">
+ <div class="hdr"><b>Fix the build</b><span class="m">atlas · main</span><span class="sp"></span><span class="chip new">◎ Review</span><span class="ic">⑂</span><span class="ic">▭</span></div>
+ <div class="body">
+  <div class="umsg">Sửa lỗi build trên CI</div>
+  <div class="m" style="font-size:12px;margin-bottom:8px">Đã sửa 3 file, test xanh.</div>
+  <div class="rev">
+   <div class="h"><b>Review</b><span class="m">3 findings · Claude Haiku</span><span class="sp"></span><span class="b">Fix all open</span></div>
+   <div class="f"><span class="sev s-h">High</span><div>Token có thể lọt vào log khi request lỗi<div class="code">crates/engine/src/rpc.rs:212</div></div><span class="g">✓ Fixed</span></div>
+   <div class="f"><span class="sev s-m">Medium</span><div>Retry không có giới hạn<div class="code">crates/client/src/conn.rs:88</div></div><span class="b">Fix</span></div>
+   <div class="f"><span class="sev s-m">Medium</span><div>Test mới không chạy trên Linux<div class="code">apps/zgx/src/chat.rs:40</div></div><span class="m">Skipped</span></div>
+  </div>
+ </div>
+</div>
+
+<h3>3. Plugin có sẵn, bật hết</h3>
+<p class="lead">Settings &gt; Plugins. Mỗi tính năng tách ra là một plugin có sẵn, mặc định bật; tắt cái nào thì nút và trang của nó biến mất.</p>
+<div class="plug">
+ <div class="pr"><b>Review</b><span class="d">Nút Review ở header, kết quả trong chat</span><span class="sp"></span><span class="tag">Built-in</span><span class="sw"></span></div>
+ <div class="pr"><b>Usage</b><span class="d">Trang Usage và vòng hạn mức trên rail</span><span class="sp"></span><span class="tag">Built-in</span><span class="sw"></span></div>
+ <div class="pr"><b>Home widgets</b><span class="d">Lưới widget dưới New thread</span><span class="sp"></span><span class="tag">Built-in</span><span class="sw"></span></div>
+ <div class="pr"><b>Keep awake</b><span class="d">Mac không ngủ khi agent đang chạy</span><span class="sp"></span><span class="tag">Built-in</span><span class="sw"></span></div>
+ <div class="pr"><b>Appshots</b><span class="d">Phím tắt chụp app gửi vào chat</span><span class="sp"></span><span class="tag">Built-in</span><span class="sw"></span></div>
+ <div class="pr"><b>Predictions</b><span class="d">Gợi ý chữ mờ trong ô chat</span><span class="sp"></span><span class="tag">Built-in</span><span class="sw"></span></div>
+ <div class="pr"><b>Browser annotate</b><span class="d">Ghi chú lên trang web cho agent</span><span class="sp"></span><span class="tag">Built-in</span><span class="sw"></span></div>
+ <div class="pr"><b>Device</b><span class="d">Panel simulator / emulator (U28)</span><span class="sp"></span><span class="tag">Built-in</span><span class="sw"></span></div>
+ <div class="pr"><b>Voice</b><span class="d">Mic nói thay gõ (U28)</span><span class="sp"></span><span class="tag">Built-in</span><span class="sw"></span></div>
+</div>
+
+<h3>4. tok/s (A + B), bỏ chip stats</h3>
+<p class="lead">A: tốc độ sống trên dòng Working khi đang chạy. B: rê chuột lên vòng context ở chân composer, thẻ có số của lượt vừa xong và cache.</p>
+<div class="two">
+ <div><div class="cap">A. Đang chạy</div><div class="scr">
+  <div class="work"><span class="spin"></span>Working 12s · <b class="new" style="color:var(--fg)">48 tok/s</b> · 1.1k tokens</div>
+  <div class="comp" style="margin-top:8px"><div class="in">Ask anything…</div><div class="ft"><span class="chip">Full access</span><span>MacBook › atlas › main</span><span class="sp"></span><span class="chip">Mock 1 · Medium</span><span class="ring"></span></div></div>
+ </div></div>
+ <div><div class="cap">B. Rê chuột lên vòng context</div><div class="scr" style="min-height:200px">
+  <div class="card new"><div class="k"><b>Context</b><span>42%</span></div><div class="k m"><span>84k / 200k tokens</span></div><hr>
+   <div class="k"><span class="m">Lượt vừa xong</span><span>52 tok/s</span></div><div class="k"><span class="m">Output</span><span>1.2k tokens</span></div><div class="k"><span class="m">Cache</span><span>còn 3:12</span></div></div>
+  <div class="comp"><div class="in">Ask anything…</div><div class="ft"><span class="chip">Full access</span><span class="gone chip">⏱ 52 tok/s · 3:12</span><span class="sp"></span><span class="chip">Mock 1 · Medium</span><span class="ring" style="outline:2px solid var(--ac);outline-offset:2px"></span></div></div>
+ </div></div>
+</div>
+<p class="note">Chip stats gạch ngang ở trên là cái bị bỏ; số của nó dồn vào thẻ B.</p>
+
+<h3>5. Chip model bị cắt chữ</h3>
+<p class="lead">Composer hẹp (side chat, cửa sổ nhỏ).</p>
+<div class="two">
+ <div><div class="cap">Bây giờ</div><div class="scr narrow" style="min-height:70px"><div class="comp"><div class="ft"><span class="chip">Full access</span><span class="sp"></span><span class="chip red" style="max-width:74px;overflow:hidden">Mock 1 Mediu</span><span class="ring"></span></div></div></div></div>
+ <div><div class="cap">Sau khi sửa: chip vừa chữ; hẹp quá thì tên model rút gọn, mức effort luôn còn</div><div class="scr narrow" style="min-height:70px"><div class="comp"><div class="ft"><span class="chip">Full access</span><span class="sp"></span><span class="chip new">Mock 1 · Medium</span><span class="ring"></span></div><div class="ft" style="margin-top:6px"><span class="chip">Full access</span><span class="sp"></span><span class="chip">Claude Son… · High</span><span class="ring"></span></div></div></div></div>
+</div>
+<p class="note">Cảnh báo layout ở <span class="code">screens/shell/boundary.luau:155</span> chỉ là một dòng log (cột rộng 0 mà có con), không nhìn thấy trên màn hình; sửa là hết dòng log.</p>
+</body></html>

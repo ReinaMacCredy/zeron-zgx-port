@@ -1,0 +1,6 @@
+== base gpui, same stored row
+  e55 Group "Call" value="App: Notes" @406,490 533x30
+  e56 Group "Output" value="Typed text “U8SECRET-typed” in Notes\nSet to “U8SECRET-v” in Notes\nPressed key in…" @406,521 533x66
+U8SECRET lines in tree: 1
+-- base model picker jump rows:
+Mock,Claude Code,Codex,Devin,Grok,Pi,Muse Code,

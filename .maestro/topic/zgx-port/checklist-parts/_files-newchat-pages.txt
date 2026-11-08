@@ -1,0 +1,17 @@
+crates/ui/src/account_usage.rs
+crates/ui/src/composer/background.rs
+crates/ui/src/docs.rs
+crates/ui/src/home.rs
+crates/ui/src/new_thread_background_effects.rs
+crates/ui/src/new_thread_background_image.rs
+crates/ui/src/new_thread_background_mask.rs
+crates/ui/src/onboarding.rs
+crates/ui/src/shell/docs.rs
+crates/ui/src/shell/harness_updates.rs
+crates/ui/src/shell/intros.rs
+crates/ui/src/shell/intros/release.rs
+crates/ui/src/shell/playbooks.rs
+crates/ui/src/shell/skills.rs
+crates/ui/src/shell/whats_new.rs
+crates/ui/src/usage.rs
+crates/ui/src/whats_new.rs

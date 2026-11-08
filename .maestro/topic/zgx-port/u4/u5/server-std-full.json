@@ -1,0 +1,1 @@
+{"name":"zeron","command":"/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev73/zeron-engine","args":["mcp","--chat","b5000000-0000-4000-8000-00000000000a","--port","49873"],"env":{"ZERON_IPC_TOKEN_FILE":"/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev73/data/ipc-token-agent","ZERON_RUN_SECRET":"b168a0639f324eb4ac95db22b02bcc79ec978eb5e04a48a9af815164af6bf852"}}

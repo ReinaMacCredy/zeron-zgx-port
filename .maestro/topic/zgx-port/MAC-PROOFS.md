@@ -1,0 +1,446 @@
+# Mac proofs from the cloud units (U18 to U27)
+
+Everything the cloud could not run: shots, colour samples, live frame counts, keystroke timing, feel, real popups, hand checks, and tests that are red only on Linux. One Mac session runs them all, in unit order. Each unit's own list is in its report under `## Mac proof list`; this file collects them. Rules for the run: BRIEF-COMMON (Dev numbers, gpui `Zeron Dev 72` reference, popcap, mock only).
+
+## Baseline: tests red only on Linux
+
+Confirm each is green on the Mac at the final tree (they were red on Linux at 627d3da before any cloud work, so they say nothing about the units):
+
+- UI `A chat shows the art only with Chat background on, by its placement (ui/tests/appearance_frame.test.luau)`
+- UI `About says which Zeron this is, and that this app isn't what updates (ui/tests/settings_in_place.test.luau)`
+- UI `Advanced look: shut at first, and a search landing past it opens it (ui/tests/appearance_frame.test.luau)`
+- UI `Appearance: Chat background's tuning shows with it on, its preview among it (ui/tests/appearance_frame.test.luau)`
+- UI `Appearance: the frame's rows come and go as Zeron's (ui/tests/appearance_frame.test.luau)`
+- UI `Settings → Appshots records a new shortcut, and Escape keeps the old one (ui/tests/appshots.test.luau)`
+- UI `Settings → Appshots says what each permission needs, and nothing once granted (ui/tests/appshots.test.luau)`
+- UI `Shortcuts shows the Appshot hotkey while Appshots are on, as set, and sends you to change it (ui/tests/settings_in_place.test.luau)`
+- UI `The art's hero is the window's 72%, 760 at most, from the window's top; a plugin's stays in its place (ui/tests/appearance_frame.test.luau)`
+- UI `a model's name rolls into place: the chip eases once, and nothing moves as the roll lets go (ui/tests/chat_actions.test.luau)`
+- UI `a plugin's page is listed under Plugins while it's on, and goes when it's off (ui/tests/plugin_settings.test.luau)`
+- UI `a settings link (About's rows): Open, as its click, and Copy link (ui/tests/link_menus.test.luau)`
+- UI `editor menu: a secondary click in an editor opens the design system's menu (ui/tests/editor_menu.test.luau)`
+- UI `the pages are one tab list: the open one selected, the arrows between them; the search's hint reads as one (ui/tests/settings_in_place.test.luau)`
+- UI `thousands archived: only the rows the page shows are built, to the very last (ui/tests/settings_archived.test.luau)`
+- UI `with nothing holding the keys a letter or Cmd+V goes to the composer; an arrow or another chord doesn't (ui/tests/shell_keyboard.test.luau)`
+- Host `a_thought_being_written_fades_its_words_in`
+- Host `editor_menu::tests::each_item_acts_on_the_selection_the_menu_opened_on_the_first_time`
+- Host `editor_scroll_tests::a_sideways_swipe_brings_back_what_the_caret_scrolled_away`
+- Host `menu_bar_tests::two_plugins_with_one_key_the_first_keeps_it`
+- Host `shortcut_tests::a_rebound_shortcut_takes_effect_at_once`
+- Host `shortcut_tests::the_shortcuts_reach_their_commands_from_any_focus`
+- Host `the_engine_s_subcommands_run_in_the_helper_beside_the_app`
+
+## U18 model picker (from u18-report.md)
+
+
+Common setup for every item:
+- zgx: Dev 64 (`u18-wip/launch.sh`, `re.sh`), with `ZERON_ZGX_MOCK_CATALOG=.maestro/topic/zgx-port/u18-wip/catalog-announce.json`.
+- gpui: the isolated Dev 72 (`lg.sh`).
+- Mock chats only: read a chat's harness before pressing Enter.
+- Shots go to `.maestro/topic/zgx-port/shots/u18-*` (zgx) and `u18-g-*` (gpui).
+- Real popups are captured with `popcap <pid> <prefix>` (BRIEF-COMMON).
+
+- **U18-M1: shots side by side.** Both themes, with art and without, zgx against gpui each time. Sample the panel fill, the row wash, the selected row and the slider with popcap, compare with U15b's 12 and 36, and name each difference.
+  - Each tab of the full layout: Starred, an agent, Fx failed with Retry, Pi loading.
+  - Search with results ("gpt") and without ("zzz").
+  - The compact panel, the compact list, the full layout.
+  - The slider at each level of a five-level model.
+  - The context card on Opus 1M: 200K, 600K, Auto.
+  - The mid-chat switch dialog, for a model and for a provider.
+  - Each place the picker opens: the chat page, a side chat, a narrow split pane at 2 and 3 panes.
+  - Long names, all 205 rows scrolled, and no agents (`catalog_empty` on a fixture, or a seed with none).
+- **U18-M2: slider motion, frame by frame**, against DECISIONS "2026-11-06, effort slider", with `zeron app frames` during each:
+  - The 140 ms `out(3)` settle after a key.
+  - The 220 ms crossfade between levels.
+  - The 120 ms press layer.
+  - With Fast on: the halo's 925 ms breath at 12 fps, and the drift at 2.5 times.
+  - Reduced motion: the field stops.
+  - Light theme: each level's colour contrast, since the tint .3 and ring .45 are deeper than locked.
+- **U18-M3: under a real pointer.**
+  - Tab tooltips; the star tooltip ("Add {label} to favorites", with the ⌘⇧F line); a row's blurb after 500 ms; "Back · Esc".
+  - The compact strip lit by scroll position, and the viewed tab revealed.
+  - With Lead's list open, cross the Sidekick row toward it in under 300 ms: Lead's list must stay. Rest on Sidekick: it switches after 300 ms.
+- **U18-M4: colours.** The star's tint (accent in compact, warning in full), the NEW badge, the slider's ring and fill per level, and the popup's tone against gpui's, in both themes.
+- **U18-M5: new-model banner.** Launch Dev 64 with `catalog-announce.json`.
+  - Settings → Notifications, desktop on: one banner, "New model available / Codex · GPT-6 Sol". A second window opened afterwards posts none.
+  - Desktop off: no banner.
+- **U18-M6: performance**, on the final tree, release Dev 64, with the load average beside each number.
+  - `frames` over 10 s with the picker closed: 0.
+  - Open at rest: Linux reads 115 frames, about 12 fps. Also with Fast on: the paused report read 58 per 5 s.
+  - After close, with the draft unfocused: 0.
+  - Under reduced motion.
+  - The 205-row list: first frame, max frame and script. Linux debug: 70.7 and 56.7 ms.
+  - Filter per keystroke, g then p then t. Linux: 14.2, 8.8, 4.3 ms.
+  - The keystroke bench `u18-wip/keys.py final` at 1, 500 and 5,000 characters, against `u16-report.md` and the paused baseline (load 25.3: script total 11687, 4570, 7051 µs).
+- **U18-M7: hand checks.**
+  - A real drag on the slider, trackpad included.
+  - The chip's glide, frame by frame, from Mock 1 to Fable 5: its width over the frames, and the composer's box unchanged.
+  - Focus after Yes: whether 350 ms reads as lag, and whether the draft takes the keys every time.
+  - A press outside the open picker on the sidebar's search or a pane's draft: the target keeps focus (it did on Linux, with the palette's search).
+  - A mid-chat provider switch from a side chat.
+- **U18-M8: upstream PRs to read on the Mac** (`gh pr view N -R zeronsh/zeron`, `gh pr diff`). Name each taken, part or left.
+  - #1237: keys taken; the "could not be had" wording was done by U15b.
+  - #1164: the usage ring, part.
+  - Still to view and classify: #1254, #1225, #1223, #1185, #1182, #1150.
+  - Any open PR touching `ds/model_picker.luau`, `ds/effort_slider.luau` or `screens/chat/composer*.luau`. Look for picker keys, catalog error rows, slider changes, the switch dialog.
+- **U18-M9: Linux-only reds.** Confirm `a model's name rolls into place…` (650 against 649 on Linux) is green in the Mac's full `zgx test ui`.
+- **U18-M10: running Devs.** After Reina installs, read `zeron app errors` on Dev 60 and 61, read only. Their older hosts lack `catalog.tabs` and `announced`, which must read as absent.
+
+- **U18-M11: the switch dialog after review**, on Dev 64 on a mock chat with history. Pick Fable 5 so "Switch model?" shows.
+  - Escape: the app keeps answering, the dialog leaves, and the picker stands again in its real popup with nothing landed. Watch the RSS in Activity Monitor for 30 s: flat.
+  - Again, then a press on the dimmed backdrop: the same.
+  - Again, then Tab to "No, go back" and Enter: nothing lands, the picker is back.
+  - A provider pick (Claude Code's model on a Mock chat): the dialog reads "No, keep Mock" and "Keep Mock for this chat." Compare the words with gpui Dev 72's dialog. Answer 2 or Escape, never Yes: Claude Code is a real agent, and a send there would spend Reina's quota.
+- **U18-M12: focus after a press outside, under a real pointer.**
+  - Split two panes. Open the picker from pane A's composer, then press into pane B's draft. Type: the letters land in B.
+  - The same with the side chat's draft, and with the sidebar's Search.
+  - Escape on the picker: the keys go back to A's draft.
+
+## U19 agent profiles (from u19-report.md)
+
+Against gpui `Zeron Dev 72` (`scripts/run-macos-dev.sh`, isolated, on a dead edge). zgx: `target/debug/zeron app launch --zgx --mock --n 60` with `ZERON_ZGX_MOCK_CATALOG=.maestro/topic/zgx-port/u19-wip/catalog-profiles.json`. gpui seed: the same four profiles through `rpc_probe` or the picker's Save current; `ZERON_OPEN_PICKER=profile-chip` opens gpui's card at boot. Shots to `.maestro/topic/zgx-port/shots/u19-*`.
+
+- **U19-M1** Split chip, both themes, at 1440×900 and in a narrow pane (6-pane tree, one pane 420 wide): apply Planner to a mock chat. Shoot the chip at rest, with the pointer on each half, and with the card open. Compare: brand mark 16 and its gap, the name's weight and its 96 cap, the 1×12 hairline's ink (zgx `$border`, gpui hairline 0.18), that only the hovered half washes. Files `u19-chip-{dark,light}-{rest,hover-profile,hover-model,open}.png`.
+- **U19-M2** Drift dot: change the effort on the Planner chat. Sample the dot's centre pixel in both themes against gpui's `theme.warning`; size 6×6.
+- **U19-M3** Chip cap: a 737-wide pill, a long model name, with and without the profile. Measure the chip's width on both apps (gpui 248 / 320); confirm the composer's top edge does not move as the profile half appears (zeron app frames over the apply).
+- **U19-M4** Full layout's Profiles tab: its icon, its 5-pt dot accent (Planner as applied) and warning (drifted). Then the swap: press the tab and record the card change (zgx closes one card and opens the other at the same anchor; gpui switches the rail in place). Note whether it reads as one card.
+- **U19-M5** Profiles card rows, both themes: badge tile (zgx `$zeron.secondary.bg`, gpui ink 0.06), applied row wash (`$zeron.popup.selected` vs gpui accent_wash 0.5) and the 3-pt bar at the card's edge, Active and Edited tints (0.14 and 0.12 vs 0.16), the drift line's warning ink, "by agent", Revert and Save borders, the pencil on hover, "switch". Sample each tint; name each difference.
+- **U19-M6** Edit page: open Planner's pencil, then a chooser, then When to use opened out. Compare header (40), field boxes (30, radius 8, hairline 0.12), the pairs, the folded summary row, the footer, the card's height (gpui uses the card's height; zgx is as tall as the form, scrolling past 420).
+- **U19-M7** Settings → Agent profiles and its editor, both themes and zh-Hans: rows (badge 30, by agent, line, notes: zgx second line, gpui italics), arrows and Edit, New profile, the System prompt card, the editor dialog (gpui 460 wide), its selects (gpui with brand marks), Tools opened (groups, badges "off in Settings" and "N of M"), Remove's confirm in red.
+- **U19-M8** Frames on the Mac: chip at rest 10 s (0), card open at rest 10 s (the caret only), after Escape 10 s (0); the card's open and the edit page's open timed with `zeron app frames`, against gpui's.
+- **U19-M9** Focus with real popups: open the full picker, press Profiles, click Scout: the keys should be on the draft. Then open the card from the profile half, Enter on a row: draft. Then "Switch provider?" Yes: draft after the dialog. Note any path that leaves them on a chip.
+- **U19-M10** Keystroke feel: Up/Down through the card's rows, typing in its search, Escape steps on the edit page.
+- **U19-M11** (after review) Tab on the edit page with real macOS popups: the card from the profile half, Save current as profile, then Tab from Name through Agent, Model, Mode, Effort, the option fields, When to use and its expand button, Use current selection, More… and Save, and Shift-Tab back to Name. The card stays open throughout, never closes on Tab. With VoiceOver on, note what the card is read as (zgx now names its panel a group, not a listbox, so Tab can walk it) and whether its rows are still read as options; compare gpui `Zeron Dev 72`.
+- **U19-M12** (after review) A model-null chat with history (a chat made on an agent the picker doesn't list, so the Model chip names no model): open the full picker's Profiles tab and pick a profile on another agent. Expect "Switch provider?" (gpui asks too), No: nothing changes and the card is back; Yes: the transcript's seam "[mark] From → [mark] To". Shoot `u19-model-null-switch.png`.
+- **U19-M13** (after review) The profile half's mark after an agent drift: Planner (a Claude profile) applied, then pick a Codex model from the model half. The profile half should show Codex's mark (the chat's agent, gpui's chip icon), the name still Planner with the drift dot. Shoot both apps: `u19-chip-drift-agent-{zgx,gpui}.png`.
+- **U19-M14** (after review, extends U19-M9) Focus after the Profiles tab, with real popups, 10 tries mixing a click on a row, Down then Enter, and a row picked within 100 ms of the tab press: the keys must be on the draft every time. On Linux (fixture and Dev) it never failed in 12 tries; if it fails on the Mac, note which press, and whether the Model chip shows the focus ring.
+
+## U20 compaction and context (from u20-report.md)
+
+
+- **U20-M1: side by side with gpui Dev 72** on the same mock (`ZERON_MOCK_COMPACT=claude`, `ZERON_MOCK_COMPACT_MS=30000`, `ZERON_MOCK_CONTEXT=212000`):
+  - Send, then `/compact`.
+  - Shots in both themes at 1100 and at a 2-pane narrow width: the wait row, the chip, and Compacted.
+  - Sample the rule hairline, the tag edge (40%), the label and meta inks, and the panel fill (`$surface.raised` against gpui `surface_card` 0.85), and name the differences.
+  - Save under `shots/u20-*` and `u20-g-*`.
+- **U20-M2: rule animation frame by frame.** `zeron app frames` during Checking, Compacting and settle on both apps.
+  - Check: the sweep streak travels out from the label, the green fill runs from the label outward over 320 ms and fades by about 900 ms, and the icon crossfades.
+  - Idle must be 0 over 10 s after the settle.
+- **U20-M3: the open panel's look.** A fixture or a real classifier row with stage2 (Settings > Lab is gpui-only, so use gpui to produce one, then open the same chat on zgx). Compare the sections, the mono boxes, and the First/Second look with the accent edge.
+- **U20-M4: the ring and its card.** A chat with an idle plan (`ZERON_IDLE_COMPACT_MIN_TOKENS=1` on a Claude mock, if available):
+  - Shoot the dot, the accent and busy inks, the section rows, and the Prompt cache ticking (10 to 11 frames in 10 s while open, 0 closed).
+  - Shoot the copy chip's warning wash.
+  - Shoot the resume card's colours on a real 70-minute idle Claude chat, read only. Never press Compact on Reina's chats.
+- **U20-M5: the `/context` card.** Run a real Claude Code `/context` in a Dev chat only if Reina allows a real Claude run. Otherwise compare against a gpui card fed the same note. Check the series colours and the legend at 50%.
+- **U20-M6: Settings > Compaction.** Shots against gpui's Agents > Compaction in both themes, and the segmented controls.
+
+## U21 threads and sub-agents (from u21-report.md)
+
+- **U21-M1 spawn cards.** zgx Dev 64 with the chat fixture seed is not reachable on the Mac app; use a gpui Dev 72 and a zgx Dev 60 on the same mock with `ZERON_MOCK_SUBAGENT=1 ZERON_MOCK_DELAY_MS=400` (two spawns, one running then done). Shots `shots/u21-m1-spawn-{dark,light}-{gpui,zgx}.png` side by side; sample the card's edge, fill, tile and arrow tile at rest and under the pointer, the failed ink (run with `ZERON_MOCK_ERROR=1` if it fails a spawn, else the fixture on `zgx test ui` is the only failed one), the accent edge with its tab open; a narrow pane (panel at 360). Compare with gpui `ink(0.03)` fill, `hairline(0.07)` edge, tile `ink(0.08)`. Also the column's spacing (review 18): gpui rows are 38 high with the 30 card centred (4 above the first card, 4 below the last, 8 between); zgx has `pt = 2`, `gap = 8`. Measure the first card's top, the gaps and the last card's bottom to the next row on both and name the difference. Then the same group with a delegate on its limit: the limit card stands after all the group's cards on both.
+- **U21-M2 delegate chip, route badge, native chip.** On a Mac with a mock delegate (`ZERON_MOCK_DELEGATE='[{"task":"Port the parser","harness":"mock","title":"Port the parser"}]'`, which needs the `zeron mcp` the Mac build has), gpui Dev 72 against zgx: harness mark, title, meta, state words, spinner, arrow; routed and fell-back badges' tones (gpui accent, warning, ansi cyan; zgx accent, warning, info). Both themes.
+- **U21-M3 limit card.** `ZERON_MOCK_LIMIT_SECS=600` with `ZERON_MOCK_LIMIT_MATCH` on the delegate's task, so the child stops on a limit with an offer; compare the card's warning wash and edge, radios, the countdown bar's motion (zgx steps each second; gpui ticks its bar), Cancel and the act button. Frames during the countdown, and 0 once resolved.
+- **U21-M4 child tab marks and owner line.** Open a delegated child, a fork and a side chat as tabs on both apps; the tab glyphs (agent's provider mark, git-branch, side chat). On the delegated child's tab, shot `shots/u21-m4-owner-{gpui,zgx}.png`: "Subagent of {parent} · Open parent" sits between the transcript and the composer on both (zgx: inside the docked composer's slot, above the box); scroll the transcript up and check the line stays readable over what runs behind it (zgx's dock floats over the transcript, gpui's does not), both themes. Then press Open parent with the parent open: on both it changes nothing (the parent is already the open chat); note any place where gpui's does more.
+- **U21-M5 `@` threads.** Type `@` in a chat with three other chats, one working: real popup pixels via popcap (`ZGX_POPUP_WINDOWS` default), compare heading, mark, status badge hue, project column with gpui's. Keystroke feel of Arrow, Enter, Tab.
+- **U21-M6 thread lines.** Started thread, Message to (if U21-M9 allows), From, wake, Auto-continue: side by side, both themes, hairline tone against gpui's `border.opacity(0.6)`.
+- **U21-M7 idle and spinner frames.** `zeron app frames` over 10 s idle on a chat with settled spawns (must be 0), and during a running spawn (spinner only), baseline at `2545a18`.
+- **U21-M8 upstream #1171 and #1186, to read.** Whether their transcript block (a reply's subagents as one block with stacked marks; a subagent child kind) and thread rows differ from the cards, delegate chip, Started thread and Message rows built here; whether either changes `sanitize_tool_call` for `send_message`.
+- **U21-M9 live Message to.** On gpui Dev 72 with a mock script that calls `zeron.send_message` (`.maestro/topic/zgx-port/u21-wip/threads-script.tmpl.json`, `@PEER@` set to a chat's title): does gpui show "Message to" at all? At this tree the doc drops the call's input, so neither app can; if gpui does on the Mac, its engine differs.
+- **U21-M10 live delegate round trip.** With U21-M2's mock delegate: the chip binds to the child, the wake row with Open subagent arrives in the owner, the child's tab shows "Subagent of" and Open parent goes back with the owner's place and draft kept (Back with the real router).
+
+## U22 annotations (from u22-report.md)
+
+- **U22-M1 pill.** zgx Dev 60 (mock, `zeron app launch --zgx --mock --n 60`) beside gpui Dev 72 (`scripts/run-macos-dev.sh`) on a mock chat with a reply ("hello mock"). Drag over the reply's second line on both. Shots `shots/u22-m1-pill-{dark,light}-{gpui,zgx}.png`. Sample the pill fill against gpui's `flatten(ink(0.08), bg)`, the border, the divider and a segment under the pointer. Measure: 30 high, radius 14, 8 over the line, centred on it. Then select the first line right under the view's top: the pill stands 8 under the line on both. Then drag at a narrow pane (window 700 wide): the pill stays 8 inside the view. Scroll with the pill up and check it rides its line. zgx trails by one frame; note whether that shows.
+- **U22-M2 comment input.** Same Devs. Add to chat: the input fades in over 125 ms (record frames with `zeron app frames` during it). Shot the input: 296 by 45, radius 22.5, check button 27, placeholder "Add an optional comment...". Type a three-line comment: it grows to 3 lines. The edit card (chip card → pencil): radius 17, trash, Cancel bordered, Save solid. Keystroke feel of Enter, Shift+Enter and Escape.
+- **U22-M3 badge, tip, wash.** Annotate two spans on one line and one on another. Shots of the badges: 30, tail bottom-left, white edge, number. Sample the badge fill against gpui's deep accent, in both themes and on a light-accent preset (Settings → Appearance), where gpui clamps lightness to 0.56. Hover a badge with a 50-character comment: the tip is 280 wide and 11.5 over the badge. While an input is open, sample the wash on the text against gpui's (accent at 0.5 dark, 0.28 light, 17 of a 23 line) and name the difference (zgx washes the whole line height).
+- **U22-M4 composer chip and card.** Two annotations, one with a comment. Shot the chip (130×32, radius 12, border) and its card (385 wide), both themes. Move the pointer from the chip into the card and back: the card stays (zgx interactive hover card; gpui keeps it while crossing). Real popup pixels via popcap.
+- **U22-M5 sent badge.** Send with two annotations and the words "Look". The bubble wears "2 annotations" (24 high, radius 8, ink 6%). Hover it: the card rows show "1. Selected text", the quote and "User comment: …". Compare with gpui's badge card (320 wide, rows with a 2-point bar). Then open the same chat in gpui Dev 72 (one engine): the zgx-sent message shows gpui's badge, not raw text, and a gpui-sent annotation shows zgx's badge.
+- **U22-M6 Markdown preview.** Open a `.md` file in the right pane (Files tab, rendered). Select a paragraph, Add to chat, comment. The badge sits at the text column's right inside its 24-point pads. Close the file, then use the composer card's pencil: the file opens again, scrolled to the line, with the edit card open. Compare with gpui (`files/markdown_preview.rs`). Ask in side chat from the preview opens a side chat seeded with the text.
+- **U22-M7 side chat.** Open a side chat (Ctrl+;) with a reply. Select in its transcript: the pill shows. Add to chat stages on the side chat's own composer, which takes the keys after Enter. Then Ask in side chat from inside the side chat: it goes to the parent's newest side chat, as gpui resolves the parent.
+- **U22-M8 idle frames.** With badges present: `zeron app frames` over 10 s idle with nothing focused (must be 0), then during the pill's appearance and the input's fade. Baseline at `137746c`.
+
+## U23 html_render, html_open, option picks (from u23-report.md)
+
+- **U23-M1 page card live.** Build zgx Dev 60 with a mock engine whose `zeron mcp` works (the shipping engine). Start the mock with `ZERON_MOCK_HTML_RENDER=pick`, then `zeron app launch --zgx --mock --n 60` and send "hi" in a mock chat. Next to it, run gpui Dev 72 (`scripts/run-macos-dev.sh`) with the same env. Shots `shots/u23-m1-card-{dark,light}-{gpui,zgx}.png`. Check the globe (12), the title at 12 muted, the expand (13), the page under a 6 gap, and the page's background clear on the thread. Sample `--background`, `--card` and `--accent` in the page (Web Inspector: `getComputedStyle(document.documentElement)`) on both. Name any difference: zgx's roles map to its tokens (`surface.raised` for card, `surface.sunken` for input). Switch the theme with the card shown: it restyles in place, with no reload.
+- **U23-M2 height.** The pick page reports its height: the frame fits it. Then a page with `body{height:1400px}` and `height: 600`: the frame stays 600 and the page scrolls inside it. Wheel at the page's end: does the transcript take the scroll on zgx? Note that zgx has no EDGE handoff.
+- **U23-M3 live dev server.** `python3 -m http.server 5391` in a folder with an index.html, and a mock run with `html_render` `url` http://localhost:5391/. The card has its label, Reload, ↗ and expand. Stop the server and press Reload: "localhost:5391 is not responding", then Retry once it runs again. On a chat from another device: "Running on <name>".
+- **U23-M4 sheet.** Expand: the sheet covers the conversation (46 top, 24 sides, 96 bottom). Shot it in both themes beside gpui's. Live, Source, Save .html (save to ~/Downloads, open the file: it's the agent's page without the bootstrap), Close, Escape, and a click outside closes it. A live page's sheet has "Open in browser".
+- **U23-M5 picks feel and flight.** Click A2, B1, C1, then B2. Each fills or swaps its slot, and the slot lights. Record `zeron app frames` over the click and the light, then 10 s idle after (must be 0). Compare with the mockup's 480 ms flight (`mock/html-pick.html`) and say whether the light alone reads well enough. Under reduced motion it is the same light. Shot the tray: 28-point slots in 3 columns with a 6 gap. Sample the filled slot (pick colour at 14% over the composer) and its edge (45%) in dark and light (#ec83b7, #c0347a on the pink preset). Contrast: tick 3.8, send 5.2, text 12.9.
+- **U23-M6 Open in.** Have a reply link `out/demo.html` (a real file). The card shows "Website · out/demo.html" and the page title. Open in → Default browser opens it. The chooser offers Zeron (the file in the panel), Reveal in Finder and Copy path. Delete the file and send again: "no longer on disk", disabled. Compare with gpui's card (its per-app list).
+- **U23-M7 page safety by hand.** On zgx Dev 60 with `ZERON_MOCK_HTML_RENDER=pick`, Web Inspector on the card's page:
+  - `document.querySelector('[data-zeron-pick]').click()`: nothing lands (`isTrusted`). `window.zgx.postMessage({kind:'zeron.page', pick:{group:'A',code:'A1',label:'x'}})`: nothing lands (no nonce). `document.scripts` and `document.head.innerHTML` don't hold either nonce.
+  - The review's two routes, pasted before a real click: `Object.defineProperty(Object.prototype,'nonce',{configurable:true,set(v){console.log('stole',v)}})` and `var s=JSON.stringify;JSON.stringify=function(v){console.log('stole',s(v));return s.apply(this,arguments)}`. Then click A2: A2 lands, and the console prints nothing with a nonce. `JSON.stringify === window.JSON.stringify` stays the original (`JSON.stringify.toString()` is native code). `let JSON = {}` in the console throws (a non-configurable global).
+  - A real click on A2 and B1 still lands in the tray, with the mouse and with Tab then Space.
+  - A plain `<a href="https://example.com">` in the page: the browser opens it and the card shows its page again. `location.href='https://example.com'` from the console: the card shows its page again (the browser opens it too: zgx can't tell a script's navigation from a click, see U23-M12). A link with `target=_blank` opens the browser.
+  - `<img src="a.png">` in a page: nothing is fetched (Web Inspector Network shows no request to any host; the base is `about:blank`).
+  - `cargo test --bin zeron-zgx a_pages_own_script` runs, not "node is not on PATH" (the leak test needs `node`).
+- **U23-M8 narrow pane.** Split the window to six panes, or a 700-wide window: the tray keeps the codes only, and the card's options stay in two columns (the page's own CSS).
+- **U23-M9 gpui builds and its html tests.** `cargo check -p zeron-ui`; `cargo test -p zeron-ui --lib html_render html_open -- --test-threads=1` (the tests in `crates/ui/src/html_render.rs` and `html_open.rs` are unchanged: they now run against the shared code). Then gpui Dev 72 with `ZERON_MOCK_HTML_RENDER=pick`: the card looks as it did before U23 (the same CSS for the same theme).
+- **U23-M10 the real WKWebView host by hand** (the decision's "still open"): on zgx Dev 60, scroll the transcript with the page under the pointer, type in a page's field, select text in it, use its context menu, and check that idle stays at 0 frames with a page that animates a little. Compare the feel with gpui Dev 72 (a release build for feel).
+- **U23-M11 stale engine.** Keep an engine from before U23 running and the new app installed. Have an agent call html_render with `url` or `path`. The reply names the skew ("older than the app … Restart the engine"), not "missing field html".
+- **U23-M12 zgx core: isolate the page's bootstrap (named zgx change, not made in the cloud).** In ReinaMacCredy/zgx, `crates/zgx-desktop/src/native_host/webkit.rs`: run app-supplied page scripts and the `zgx` channel in a `WKContentWorld` of their own (`WKUserScript initWithSource:injectionTime:forMainFrameOnly:inContentWorld:`, the handler added with `addScriptMessageHandler:contentWorld:name:`), and give `ui.webview` a way to run Zeron's bootstrap there (`evaluateJavaScript:inFrame:inContentWorld:` for `web:run`, and the bootstrap as a user script rather than inside the page's HTML). On WebKitGTK, `webkitgtk.rs`: `webkit_user_content_manager_register_script_message_handler_in_world` and a `webkit_script_world_new` world for the same scripts. With it, also a per-view navigation decision for `ui.webview` (`crates/zgx-script/src/node.rs` `guarded_web`, `crates/zgx/src/web_view.rs` `NavigationRequest` with `kind` passed to Luau), so a stored page's link opens in the browser and a script's `location.href` is refused before it loads, as gpui's `page_navigation`. Proof on the Mac after it lands: U23-M7 again, plus the page's own `window.webkit.messageHandlers.zgx` is undefined in the page world. Until then the HTML-card rows stay PARTIAL for this reason.
+- **U23-M13 the sheet's page.** Expand the pick card, click A2 in the sheet: the tray fills and the inline card's A2 ticks too; close, the inline card keeps its height (compare with a shot before opening). Switch the theme with the sheet closed, open it again: the sheet's page has the new colours. Send A and B, open the sheet: A and B are locked there too, and the count reads "2/3 sent".
+
+## U24 rest of the transcript (from u24-report.md)
+
+- **U24-M1 upstream #1157, to read on the Mac.** `gh pr view 1157 --repo zeronsh/zeron` (read only). The cloud can't reach it. Check whether it changes anything U24 ported:
+  - file links (glyph, sole row, inline code links, line anchors);
+  - tool rows by kind (labels, glyphs, action labels, skill open, image previews);
+  - the question chip, the error chip or the secret card;
+  - Claude Code's cards;
+  - the transcript's scroll anchoring.
+
+  For each change, say which zgx file follows it (ds/markdown, ds/activity, ds/transcript_rows, src/chat.rs, src/chat/code_links.rs, src/chat/tool_images.rs) or that it needs nothing.
+- **U24-M2 every row kind side by side, both themes.**
+  1. zgx Dev 60 (`zeron app launch --zgx --mock --n 60`) and gpui Dev 72 (`scripts/run-macos-dev.sh`), each with `ZERON_MOCK_SCRIPT=$PWD/.maestro/topic/zgx-port/u24-kinds.json` (a copy of `/tmp/cloud/dev24/kinds.json`, kept beside this report) in a mock chat whose folder holds `shots/shell.png`, `src/parse.rs`, `notes.md` and `skills/zgx-port/SKILL.md`.
+  2. Send "kinds", answer the two questions, then send "secret" and "fail".
+  3. Shot the reply, the questions, the secret card, the error and the tools opened: `shots/u24-m2-<kind>-{dark,light}-{gpui,zgx}.png`.
+  4. Sample:
+     - the question chip's fill and edge (gpui ink 0.045, hairline 0.08; zgx `$surface.raised`, `$border.subtle`);
+     - the error tile's wash;
+     - the secret card's fill;
+     - the Save securely button (gpui accent_strong; zgx `$zeron.primary.bg`).
+
+  Name each difference; U10's "milky" rule applies.
+- **U24-M3 file links.** In the M2 reply:
+  - the arrow after "parse.rs": 12 points, 4 in; sample its ink against gpui's `text_faint`;
+  - the file row of `[parse.rs](src/parse.rs:2)`: a 20-point well, black 16% dark and white 16% light in gpui, `$hover` in zgx; sample it;
+  - the `Cargo.toml` row;
+  - the code spans: `src/parse.rs:3` and `notes.md` linked under their names, `src/missing.rs` code.
+
+  Click each: Files opens at the line. ⌘-click each in both apps: a file link opens nothing, a web link opens the default browser (gpui's `LinkAction::External`, refused for files in shell.rs `activate_session_link`; zgx's host test `a_cmd_click_on_a_file_link…` proves it headless). Also a code span naming `Makefile` (no `.`) in the M2 folder: linked, its glyph, and Files opens it.
+- **U24-M4 tool rows.**
+  - Skill: sample the name (#c4b4ff dark, #7f22fe light) and click it, which opens SKILL.md (inside the folder).
+  - The widget, bot and checklist glyphs beside gpui's.
+  - "zeron.device_screenshot": does gpui show `zeron · device` on a real chat, as zgx does live, since the doc drops the input? If gpui names the action, find where it reads the input from.
+  - A file name: the click opens the file, the row doesn't fold.
+- **U24-M5 question, error and secret looks.** Shots as M2, plus "2 questions" with its two lines. At 700 wide and at 6 panes, the chips truncate their answers first.
+- **U24-M6 secret round trip.** On zgx Dev 60 with the script's "secret" turn:
+  1. type `tskey-test`, then Save securely;
+  2. check the engine's private file is written (the mock agent's `cat` of it, or the engine log), and the row reads "Secret saved";
+  3. send "secret" again and Decline: "Declined";
+  4. stop the engine mid-ask: the card shows the failure in warning.
+- **U24-M7 Claude Code cards.** Seed a chat with gpui's notes: gpui Dev 72 on a Claude Code chat, `/cost`, `/doctor`, `/status`, `/model`. This runs Claude Code's local commands, which spend no tokens, but it needs a Claude Code sign-in: Reina's call. Then open the same chat in zgx Dev 60 (the same engine) and compare. The pending card's seconds tick; Copy as Markdown, then paste; a /model pick changes the chip.
+- **U24-M8 frames.** On zgx Dev 60, on the M2 chat once settled:
+  - `zeron app frames` over 10 s idle (must be 0);
+  - during the pending card (one a second);
+  - during a scroll of a 2,000-row chat (make one with the script's default turn and `ZERON_MOCK_REPEAT`, or `zeron app` seeding). Record p50 and max frame time against HEAD's build on the same chat.
+- **U24-M9 thread mark.** A prompt mentioning a Claude chat and a Codex chat (`@` threads): each chip shows its brand mark (Claude's coral, OpenAI's in the text's ink), the same as gpui. A chat that isn't listed: the chat glyph.
+- **U24-M10 sent pasted text.** Paste 6,000 characters, then send. Compare the sent chip with gpui's 28-point pill, and press it: the viewer opens.
+- **U24-M11 tool pictures.** Open the M2 read row: the picture shows; check the size against gpui's 560×220 frame. Click it: the lightbox with both. A missing path: "Image unavailable".
+- **U24-M12 keyboard.** In a long mock chat of plain prompts and replies (the script's default turn with `ZERON_MOCK_REPEAT=20`), Shift+Tab from the composer, past its own buttons: the last reply's lane takes focus with the ring and its strip shows; Shift+Tab again, the prompt's; Tab: its Copy, Enter copies. Tab out to the composer: the strip goes unless the pointer is on it. Each message is now two stops (its lane, then Copy): judge whether that is too many doors in a long chat (gpui has none).
+- **U24-M14 Cmd-C across a file link.** On zgx Dev 60, in the M2 reply, drag-select from "The parser" past "parse.rs", press Cmd-C and paste into TextEdit and a Terminal: no invisible character after `parse.rs` (`pbpaste | xxd | grep -c 'e2 81 a0'` gives 0). zgx at the pinned rev already drops U+2060 in `selected_text` and `selected_html` (`crates/zgx/src/selection.rs` :1527-1561, :2618, :2705, ReinaMacCredy/zgx `zeron-fork`); the host test proves it headless, this checks the Mac's own Copy path.
+- **U24-M15 zgx core: a secure field's value in the inspect and accessibility trees.** A change to make on the zgx fork (`ReinaMacCredy/zgx`, `zeron-fork`), not made here: `crates/zgx-script/src/driver.rs` `tree_lines` prints a secure editor's value (`textbox "Secret" ="…"`) and its text child; mask both (dots, or no value), and give the accessibility value of a secure editor the same mask (`crates/zgx/src/` accessibility node building for editors). Then on the Mac: type `tskey-test` in the secret card, run `zeron app tree --target "Beta Dev 60"` and Accessibility Inspector on the field: neither shows `tskey-test`.
+- **U24-M16 split pane rows.** zgx Dev 60, two chats side by side (split), the second the M2 mock chat: in the right pane, Save securely on the secret card sends (the turn goes on), Log in on the signed-out error opens Settings > Providers, a `/model` chip changes that chat's model, and `parse.rs` has its glyph and opens. Then the same in a side-chat lane.
+- **U24-M13 reading place feel.** In a long mock chat, scroll up to the middle. Have the agent answer a question above the view (the script's ask) and an image load above (a slow `files.chat_image`). Nothing in view moves. Then steer mid-turn: no jump.
+
+## U25 Phase 3 tools: right panel, terminal, review, computer use (from u25-report.md)
+
+- **U25-M1 v2 bless.** `ZERON_V2_BLESS=1 cargo test --bin zeron-zgx zeron_v2_is_in_step` after reading the three v2 diffs. They are below; each copy got the same change as its main file.
+- **U25-M2 tab dot and badge.**
+  1. zgx Dev 60 (`zeron app launch --zgx --mock --n 60`) and gpui Dev 72, each with a mock chat that has a running subagent and a working side chat (the mock script's spawn).
+  2. Open both lanes as panel tabs. Shot the strip in both themes: `shots/u25-m2-tabs-{dark,light}-{gpui,zgx}.png`.
+  3. Sample the dot (gpui #2b7fff) and the tile's wash (gpui `wash(0.08)` on child tabs only).
+  4. Check the mark size, 12 against 14, and say whether zgx's tile on every tab reads right.
+  5. Let the subagent finish: the dot goes.
+- **U25-M3 chat background under a side chat.** Set a picture as the chat background (Appearance). Open a side chat tab in the panel, then shot the window: does the artwork run on under the side chat as gpui's `right_chat_layer` does? Compare with gpui Dev 72 at 1400×900 and at 1100×800.
+- **U25-M4 panel motion and terminal feel.**
+  - In a long mock chat scrolled to the middle, open and close the panel (⌘E). The line read stays put through the tween; record `zeron app frames` during it.
+  - Open a terminal tab: type at once, no click. Run `vim`, then Esc: vim leaves insert mode and the terminal keeps the keyboard. ⌘K and ⌘J go to the app.
+  - Switch to another chat and back: the shell's history is there.
+  - Idle `zeron app frames` over 10 s with the panel open, a terminal idle and a file open: must be 0, or the caret's blink only (compare with HEAD's build).
+- **U25-M5 review, live, mock only.**
+  1. Set the Code review default reviewer to the mock harness (`harness-prefs.json` `review`), so nothing real runs. Do not use Auto, which picks Claude Code or Codex.
+  2. Use zgx Dev 60 on a mock chat whose project is a git repository with uncommitted changes.
+  3. Expect: the chip "Review +N −M"; a click gives Reviewing; the pill shows the reviewer.
+  4. Have the mock reviewer end with a ```` ```zeron-review ```` block of two findings (a `ZERON_MOCK_SCRIPT` turn).
+  5. Expect: the chip "2 findings"; a click opens the card, with Bug and Nit, Open, the places.
+  6. Fix 2 remaining: two comment chips on the composer. Send: the agent's `resolve_findings` marks one Fixed with a commit and one Skipped with a note, and the card says so.
+  7. Dismiss one: it goes.
+  8. Scope menu: Latest turn's counts, and the pick follows.
+  9. Shot the chip and the card beside gpui's, sample the Bug and Risk inks (Risk "muted red, never yellow", Reina's pick), and compare the card's fill with gpui's card A.
+- **U25-M6 html_preview and the agent browser, plan.**
+  - On the zgx fork (`ReinaMacCredy/zgx`, `zeron-fork`): a windowless `ui.webview` that loads HTML at a width and gives back a PNG, the content height and the console (`crates/zgx-desktop`, WKWebView on macOS, WebKitGTK on Linux).
+  - Then in zgx: `src/previews.rs` (or a new `src/html_preview.rs`) watches `WatchHtmlPreviewHost`. It answers each request with `RespondHtmlPreview`, after gpui's `preview_host.rs` (`CONSOLE_SCRIPT`, `MEASURE_SCRIPT`, `MAX_CAPTURE_HEIGHT`, `MAX_PNG_WIDTH` 1600, the `preview.zeron.invalid` origin).
+  - The agent browser host (`browser/automation.rs`, `control_host.rs`, `control_admission.rs`) rides the computer host's registration (M7), with the panel's browser tabs as its targets.
+- **U25-M7 computer use, the move plan.** Move these files from `crates/ui` into a new `crates/computer-host` (a root workspace member, a path dependency of apps/zgx under `cfg(target_os = "macos")`):
+  - `crates/ui/src/computer/host.rs` and `host/{client,process,seams,support,tests}.rs`;
+  - `runtime_ownership.rs`, `desktop_lifecycle.rs`, `cursor_preference.rs`;
+  - `browser/control_admission.rs`.
+
+  Fix the paths: `crate::computer::runtime_ownership` becomes `crate::runtime_ownership`, and `crate::browser::control_admission` becomes `crate::control_admission`. The dependencies are `async-trait`, `futures`, `serde_json`, `tokio`, `libc`, `zeron-proto` and `zeron-rpc`. Test with `cargo test -p zeron-computer-host` on Linux (`host/tests.rs` spawns stand-in drivers).
+
+  Then, in this order:
+  1. In `crates/ui/src/computer.rs`, replace the `host`, `runtime_ownership`, `desktop_lifecycle` and `cursor_preference` modules with `pub use zeron_computer_host::…`. Make `pub` what `native/*.rs`, `registration.rs` and `lib.rs:236` (`sweep_orphaned_cua_drivers`) use. Run `cargo check -p zeron-ui` on the Mac.
+  2. Split the gpui-free half of `registration.rs` (`run_host_registration`, `serve`) into the crate.
+  3. In zgx: install and register the desktop host on macOS (`DesktopHost` without `gpui::Global`), then the consent and foreground cards in ds/transcript_rows from zeron_proto `computer::presentation`, then Settings > Computer use.
+- **U25-M8 upstream PRs.** None was named in the brief.
+
+Part 2:
+
+- **U25-M20 computer cards, looks.** The engine asks consent only when an agent's computer tool reaches a registered desktop host, which zgx doesn't have yet (M22). Two ways:
+  - **Live:**
+    1. gpui Dev 72 hosts computer use. In Settings → Computer use, turn Computer control off, so each app asks.
+    2. A mock script turn calls `zeron.computer_click` on Ghostty, then on Safari with `foreground`.
+    3. Have zgx Dev 60 (`zeron app launch --zgx --mock --n 60`) watch the same engine, if a Dev can be pointed at it.
+  - **Fallback:** take the zgx side from the fixture, `zgx test ui "computer: a consent card"`, with a snapshot hook added for the shot.
+  
+  Then:
+  1. Shot both apps' consent and foreground cards, the settled rows and the notes, in both themes: `shots/u25-m20-{consent,foreground,notes}-{dark,light}-{gpui,zgx}.png`.
+  2. Sample the card fill (gpui `ink(0.045)` against zgx's `$surface.raised`), the risk border (gpui warning at 0.4, zgx's `$zeron.tone.warning.edge` at 0.28: fix it if it reads weaker), the risk wash (0.12 both), the primary button and the 32 tile.
+  3. Check the 28-high buttons, Allow last and filled.
+  4. Click Allow: the card becomes "Allowed Ghostty for this task" at once.
+- **U25-M21 settings pages, looks and feel.** In zgx Dev 60 on the Mac:
+  1. Open Settings → Computer use and Code review beside gpui Dev 72's pages, in both themes, at 1400×900 and 1100×800: `shots/u25-m21-{computer,review}-{dark,light}-{gpui,zgx}.png`.
+  2. Check the status line's dot colours, the chips where zgx uses a segmented control, and Fill/Rim with their swatches.
+  3. Flip Computer control, then reopen the page and quit and relaunch: it stays as set (the engine's).
+  4. Pick Claude Code, then a model and High: StartReview from the review chip uses them. Check the review task's harness and model in the engine's TaskStatus, with a mock reviewer only (as U25-M5).
+  5. Run `zeron app frames` over 10 s idle on each page: it must be 0.
+- **U25-M22 the zgx desktop host, the plan (step 4).** In this order:
+  1. **Move the registration loop.** `crates/ui/src/computer/registration.rs` `run_host_registration`, `run_host_registration_with_reset` and `serve` move into `zeron-computer-host`. They take `&zeron_rpc::Client` (what `EngineHandle::client()` returns) instead of `EngineHandle`, and `crates/ui` passes `engine.client()`. Run `cargo check -p zeron-ui` and `cargo test -p zeron-computer-host`.
+  2. **A zgx host module.** New `apps/zgx/src/computer.rs` under `cfg(target_os = "macos")`:
+     - build `CuaDriverHost` (`CuaDriverHostOptions::new(bundled cua-driver, bundle id, warm)`), with the driver path as gpui's `computer/driver.rs` `bundled_binary`;
+     - run the moved loop on the engine's client. zgx's `engine::get()` would need its `zeron_rpc::Client`, or the loop takes a small trait for `subscribe` and `call`;
+     - on startup, call `sweep_orphaned_cua_drivers` (gpui `lib.rs:236`);
+     - feed `SetComputerSettings`' cursor colours to the host (gpui `apply_cursor_colors`).
+  3. **Native pieces.** Shield, frame tap, Escape monitor, desktop events and status item stay gpui's `native/*` (AppKit and objc2). They are ported or shared only after the host runs: each takes a `seams` trait from the crate.
+  4. **Then:** the preview card over `WatchComputerEvents`, and the presence glyphs.
+- **U25-M23 macOS-only pieces for the cards and Settings.** A zgx host action reports Accessibility, Screen Recording and Input Monitoring (gpui `appshots::capabilities`, `missing_computer_permissions`). With it:
+  - the Setup card names the missing ones, with Set up opening Settings → Computer use's permission rows (gpui's `permission_guide.rs`), else "Computer control is ready";
+  - the attention row gets its Set up;
+  - Left open's Show gets an `app.activate_named` action (gpui `appshots::activate_app_named`);
+  - the cards and the allowed apps get the running app's icon (gpui `running_app_icon`, `presentation_icon`), as PNG data the card's tile shows.
+- **U25-M24 `crates/ui` and build checks on the Mac.**
+  1. `cargo check -p zeron-ui`: the re-exports, `pub` visibility through `native/*`, and the constant assert in `computer.rs`.
+  2. `cargo test -p zeron-ui --lib -- --test-threads=1`, where `computer::host::tests` no longer exists, and `cargo test -p zeron-computer-host` twice in full parallel. If `crates/ui`'s copy was flaky before the move, it was the same tracing cause.
+  3. `cargo build` in `apps/zgx` on the Mac: the new macOS dependency compiles zeron-rpc and zeron-sync there. Decide whether to align the 12 lock versions that differ from the root's (`rand 0.8.8`, `generator 0.8.12`, `twox-hash 2.1.5`, `windows-* 0.100.0` and others) with `cargo update -p … --precise`.
+  4. Consider moving `CUA_HOST_CALL_TIMEOUT_MS` and `COMPUTER_USER_INTERACTION_QUIET_MS` into `zeron_proto::computer`, so the mirror and its assert can go. That touches `crates/engine` and `crates/proto`, outside this brief.
+- **U25-M25 v2 bless.** Nothing to bless for part 2.
+
+## U26 Inbox and trimmed Tasks (from u26-report.md)
+
+- **U26-M1 mockup beside the build, both themes.**
+  1. Open `.maestro/topic/zgx-port/mock/tasks-inbox.html` in a browser at 1440×900, Dark, then Light.
+  2. Seed zgx Dev 60: `ZERON_ZGX_MOCK=1 ZERON_ZGX_MOCK_TASKS=40 target/debug/zeron app launch --zgx --mock --n 60`.
+  3. Shoot Tasks (List), Tasks (Kanban), a task's card, the Inbox and quick capture (⌘⌥N) in both themes: `shots/u26-m1-{tasks,board,card,inbox,capture}-{dark,light}-{mock,zgx}.png`.
+  4. Name every difference in layout and words.
+- **U26-M2 side by side with gpui `Zeron Dev 72`, Tasks and Inbox.**
+  1. Seed gpui Dev 72 with the same tasks: mock harness only, created through the gpui add row, no Start.
+  2. Shoot both apps at 1400×900 and 1100×800, in both themes.
+  3. Sample these colours in both apps:
+     - the row hover wash, and a row's selected wash (gpui `wash(0.08)`)
+     - the check ring (`text_faint`) and its done fill (accent)
+     - the overdue red
+     - the New tag
+     - the column dots (To do, Working, Needs you, Done)
+     - the board card fill and edge
+     - the card's glass (gpui frost 24 radius)
+     - the Inbox tile fill (gpui `TILE_RADIUS` 16) and the banner's Open fill (accent 12 %)
+  4. Name each difference and fix ours where the cause is ours.
+- **U26-M3 quick capture's key from anywhere.**
+  1. On Dev 60, type in a chat's composer, then press ⌘⌥N. The capture should open with the keys in it.
+  2. Type a line and press Enter. The capture closes, the toast says "Added to To do: …", and the composer has the keys again with its draft intact.
+  3. Repeat with Escape: nothing is saved and the keys go back.
+  4. Check whether ⌘⌥N clashes with anything on macOS (it types "˜" with Option alone).
+  5. Time a keystroke to the open card.
+- **U26-M4 frames.** On Dev 60:
+  1. `zeron app frames` over 10 s idle on Tasks, the board and the Inbox. Each must be 0.
+  2. With 1,000 tasks (`ZERON_ZGX_MOCK_TASKS=1000`, fresh data dir), frames and p50/max frame time while scrolling the list to the end and back.
+  3. Compare with gpui Dev 72's Tasks at 1,000.
+- **U26-M5 card motion and feel.** Open and close the card by click, Escape and a press outside, 10 times. Compare its slide (200 ms in from 28 pt, 140 ms out) and glass with gpui's (`PANEL_SHIFT_IN` 28, out 20). Judge by hand whether the backdrop press feels right.
+- **U26-M6 images on a task.**
+  1. On Dev 60, open a task's card, press ＋ Add image and pick two PNGs and a JPG. They upload and their thumbs show on the card, the row and the board card.
+  2. The lightbox opens from each thumb, with ← → between them.
+  3. Remove one with ×.
+  4. A picture that fails to load shows the gallery glyph and "This image could not be loaded".
+  5. Picking a non-picture shows nothing in the filter. A failed upload toasts "Couldn't add …".
+- **U26-M7 Start and assign on a live mock engine.**
+  1. On Dev 60, which has the mock harness and no real model, create a task and press Start (⌘↩).
+  2. A new mock chat starts with the task, the row reads Working and then Ready for you, and nothing opens.
+  3. On another task, choose Thread, `@` a mock chat, and press Send task. The chat gets the task and the window stays on Tasks.
+  4. Link only links without sending. Unassign unlinks.
+  5. Read the chat's harness before Start: `mock` only.
+- **U26-M8 `@` task rows.**
+  1. In a chat's composer type `@`, `@ren`, and `@task ren`.
+  2. Shoot the Tasks heading, the row glyphs, and the column word with the project.
+  3. Pick a task. Shoot how `[title](zeron-task:<id>)` reads in the draft against gpui's title chip; zgx draws no inline chip.
+  4. Send it to a mock chat, and check that the agent sees the link.
+- **U26-M9 v2 bless.** Run `ZERON_V2_BLESS=1 cargo test --bin zeron-zgx zeron_v2_is_in_step` after reading the two v2 diffs below.
+
+After review:
+
+- **U26-M10: a press outside the card, real popups.**
+  1. On Dev 60, open a task's card.
+  2. Press the title bar's empty area. The card should close. The tests could not press there, because the drag region takes the press.
+  3. Open the card again, open Due and Project (real popup windows) and the ⋯ menu, and pick from each. The card should stay open.
+  4. Press a sidebar row. The card closes and the chat opens.
+- **U26-M11: the new toasts, both themes.**
+  1. On Dev 60 with `ZERON_ZGX_MOCK=1`, start a task on a project of another device to get the engine's refusal.
+  2. Add 13 images to a task.
+  3. Shoot both toasts in Dark and Light.
+
+## U27 remaining pages (from u27-report.md)
+
+### Part 1: Settings
+
+- **U27-M1: Chat and General against gpui.** Dev 60 (`zeron app launch --zgx --mock --n 60`) and gpui `Zeron Dev 72`, both themes, window 1200 x 900 and 760 x 900. Open Settings > Chat and Settings > General on each; save `shots/u27-chat-{zgx,gpui}-{dark,light}.png`, `u27-general-…`. Compare row order, section titles and the summary line; sample the card fill under "Composer" on both.
+- **U27-M2: Appshots page and Preview.** Dev 60, Settings > Appshots: shot `shots/u27-appshots-zgx.png` against gpui Dev 72's. Turn Capture Appshots on: the Enable row says "Listening: press ⌃⌥Space to snap"; change Destination: its reset glyph shows; Restore defaults returns all four. Press Preview: the capture sound plays once (hearing check), same sound as a real capture.
+- **U27-M3: Tools page.** Dev 60, Settings > Tools, against gpui's Settings > Tools: shot both, both themes. Name the hero art difference (no wires). Open Threads: mono tool names, switches; turn `read_thread` off and see `wait_thread` (or the real dependent) say "Off while read_thread is off"; turn it back on. Engine on the Dev only: this writes the Dev engine's tool settings.
+- **U27-M4: Experimental on a Mac.** Dev 60 on the Mac (the Jev source row shows only there): Settings > Experimental against gpui's Lab > Experimental. Pick Jev · TypeSafe, copy the dummy text `sk-dev-test` and press Paste key: "Key saved in the Keychain."; then Remove key. Dev engine only (its own Keychain account); never a real key. Shot both.
+- **U27-M5: Predictions rows.** Dev 60, Settings > General > Predictions against gpui: shot with predictions off and on (Agent, then Custom API). Do not type in a chat while predictions are on with a real harness (a prediction runs the agent's cheapest model); turn them off after the shot, or only use a mock chat.
+- **U27-M6: Pause animations in background, frames.** Dev 60 with a mock chat that is working (mock recipe), Pause animations in background on: focus another app, `zeron app frames --target "Beta Dev 60"` over 10 s must read 0 while the working row would animate; off, the same reads its animation's frames. Compare gpui Dev 72 with its switch on.
+- **U27-M7: carried settings.** A fresh `target/zgx-dev60` data folder whose engine `ui-settings.json` has `composerSendBehavior: "mod-enter"`, `followUpBehavior: "steer"`, `switcherWindow: "hours12"`, `filesAutosaveEnabled: true`, `soundCompletionEnabled: false`, `appshotDestination: "last-session"`, `transcriptWidth: 736`, `reduceMotion: "on"`, `pauseAnimationsInBackground: true`: first launch shows each on its page (Chat, General, Files, Notifications, Appshots, Appearance). Then change one here, relaunch, and see yours kept.
+- **U27-M8: the Mac's full run.** Rerun `cargo test --test archived_list` and the full UI suite on the Mac; `a_rows_wash_runs_edge_to_edge_in_its_card` is expected red until its row lookup is scoped (above). Also look at Settings' list at 900 tall: Archived and About now need a scroll to reach, which a gpui user doesn't (gpui folds its groups).
+
+### Part 1b: Settings, the rest
+
+- **U27-M9: scheme cards.** Dev 60, Settings > Appearance, both themes, 1200 x 900 and 760 x 900, against gpui Dev 72's Appearance: shot `shots/u27b-scheme-{zgx,gpui}-{dark,light}.png`. Choose Dracula for dark on Themes, back on Appearance: the Dark card's small window is Dracula's. Sample the card fill and the ring against gpui's.
+- **U27-M10: theme library.** Dev 60, Settings > Themes > Import theme: Browse… a copy of `apps/zgx/ui/tests/fixtures/themes/Harbor Night.json` in `~/Downloads`, Link to source, Import selected. Edit its `editor.background` on disk, ⋯ > Reload: the window changes. Break the file, Reload: "Using last known good · …", the colours stay. Reveal opens Finder at the file. Review mapping: shot the dialog against gpui's mapping review. Duplicate as editable: a file under the Dev's data `custom-themes/`. Shots of the dialog and the menu, both themes.
+- **U27-M11: Routing.** Dev 60 (mock engine), Settings > Routing against gpui Dev 72's Agents > Routing, both themes, 1200 x 900: shot both. Route worker to Codex, a model: the quota bar and line show what the Dev engine's PreviewRoutes says (no real run). Check the select menus' detail lines and the stepper.
+- **U27-M12: auto-resume, live.** Dev 60 against its engine: Settings > Providers shows the switch with the engine's value (`settings.auto_resume`'s stream read); flip it, quit, relaunch: kept. Pick another device: the row goes.
+- **U27-M13: Cloud on and off.** Only if Reina wants a switch: gpui's Cloud row turning Cloud off (deletes sandboxes) needs a real account; not to be run without Reina.
+- **U27-M14: updates.** On the Mac, gpui's Settings > Updates (Automatic updates, Update everything, Agent CLIs, Devices list) against zgx's About & updates and Providers' cards; Reina to say whether zgx should have the automatic switch (today off on purpose).
+
+### Part 2: Palette, shortcuts and menus
+
+- **U27-M15: the real keys.** Dev 60 (`zeron app launch --zgx --mock --n 60`), a mock chat open, its composer focused. ⌘K: the palette opens, its field focused; type "tidy", Esc once: closed, and a letter typed lands in the composer. Again with a sidebar row clicked first: Esc gives that row the keys. ⌘K then ⌘2: the Sessions scope, the window stays on its chat; palette closed, ⌘2 jumps to the second session. ⌘, twice: Settings, then back to the chat. Also ⌘U (a wallpaper), ⌘; (side chat on a browser tab), ⌃Tab held (the switcher), ⌘W (the tab cascade), each against gpui Dev 72. Rebind New chat to ⌘⇧Y in Settings → Shortcuts: ⌘K's New chat row shows ⌘⇧Y; rebind Search: the field's cap follows.
+- **U27-M16: palette drag.** Dev 60 with two mock chats A and B, A open. ⌘K, type B's title, drag its row: the palette goes, the row's preview under the pointer. Drop on A's composer: a chip for B, the palette stays closed. Again onto the split's edge: B opens beside A. Again, let go over the sidebar's empty foot, then again pressing Escape mid-drag: each time the palette is back with B's title typed and its field focused. Compare gpui Dev 72's palette drag (memory `zeron-palette-drag`); shot the preview against the sidebar row's, both themes.
+- **U27-M17: Edit menu.** Dev 60's menu bar: Edit after File with Undo, Redo, Cut, Copy, Paste, Select All, then Find. In the composer: type, ⌘A, ⌘X, ⌘V, ⌘Z, ⇧⌘Z work, and each menu item does the same; in a focused terminal ⌘C copies (no interrupt); in the code editor its own undo. Against gpui Dev 72's Edit menu. A test plugin asking `cmd+c`: its Plugins row says the key is Zeron's (Copy).
+- **U27-M18: palette looks.** Dev 60 and gpui Dev 72, both themes, 1200 x 900: ⌘K's field cap against gpui's; type "follow": the "In Settings" section with "Follow-up behavior" and its "Chat · Composer" hint; Enter lands on the row, lit. Shots `shots/u27c-palette-{zgx,gpui}-{dark,light}.png`; sample the cap's fill and the hint's ink against the Files rows'.
+
+### Part 2b: Mount cost and part 2's reds
+
+- **U27-M19: Settings and ⌘K open, cold.** Dev 60 just launched, a mock chat open. ⌘, : Settings shows General at once, no empty page first (record `zeron app frames` over the open, and a shot `shots/u27d-settings-cold.png`); click each page down the list once: each shows filled on its first frame. Quit, launch again, ⌘K at once: the open animation runs without a hitch (frames over 1 s against a second ⌘K after Esc); type "follow": "Follow-up behavior" under In Settings. Then 10 s idle: 0 frames.
+
+### Part 3: PR and Git
+
+- **U27-M20: the comment card.** Dev 60 (`zeron app launch --zgx --mock --n 60`), a mock chat in a scratch git folder with one modified file, its panel's Changes tab; gpui `Zeron Dev 72` on the same folder's Changes pane. Leave a comment on a line and one on a range (drag the +): a chip each on the composer, a card each under its last line. Shot `shots/u27e-card-{zgx,gpui}-{dark,light}.png` at 1200 x 900 and in a side pane. Compare: the card's band against gpui's (gpui: ink 0.05 wash and a 35% accent bar; zgx: hairlines, no wash), the location chip, the note's ink, Edit and Remove fading in under the pointer on both (gpui: a bare pen and close-circle at 12 px; zgx: the comment actions group's 24-point buttons on a chip fill): name the size difference. Edit: the writer opens with the words, Save changes the chip's words; Remove: chip and card go. Point at a chip: its lines light, as before.
+- **U27-M21: the board's head and refusals.** On the Mac with gh signed in as Reina (read-only calls only), Dev 60's Pull requests page on a project with open pull requests, beside gpui Dev 72's. Shot both heads: the count beside the title (size and ink against gpui's 13 px muted). Hover Refresh: "Loaded just now · Refresh pull requests"; wait two minutes: "Loaded 2m ago …". Press Refresh: the ring stands in the button while it asks. Wait 20 s, turn Wi-Fi off, press Refresh: the rows stay and the toast says "Couldn't refresh pull requests. Showing the last loaded results."; with Wi-Fi still off press Load N more (on a repository with more than 30): the rows stay and the button says Try again. Type a word: "N of M pull requests" under the card.
+- **U27-M22: the viewer's new parts.** Dev 60 on a pull request of a scratch repository Reina owns (never zeronsh/zeron: Reina has read only there, memory `zeron-pr-page`), against gpui Dev 72's detail. Copy link: the glyph turns to a check for 1.5 s, the clipboard holds the URL. Summary's Checkout section: shot it (the command is not mono yet: say whether it should be); Copy checkout command: the clipboard holds `gh pr checkout N --repo owner/name`. Merge button: the dialog, shot against gpui's `pr-merge-dialog`, both themes; Escape closes it, Cancel closes it; only on the scratch repository press the dialog's merge and see "Pull request merged". Approve on the scratch repository (another account's pull request): "Pull request approved".
+- **U27-M23: Git's toasts and keys.** Dev 60, a mock chat in a scratch git folder, Changes tab: stage a file, type a message, ⌘↵: the commit lands and "Committed abc1234 to <branch>" shows; pick another branch from the branch menu: "Checked out <branch>."; New branch: "Created <name> and checked it out."; a new untracked file's Discard: "Delete <name>?" with "It is untracked, so this can't be undone." and Delete. Compare the toasts' place and look with gpui Dev 72's Git page notices.
+- **U27-M24: the Code tab's file menu.** Dev 60 on a pull request in the side pane and at the window's width: secondary click on a file row, Copy path, then Copy diff; paste each into a text editor. Shot the menu against gpui's Code tab (Copy path in each file header, Copy diff in its toolbar).
+
+### Part 4: Pages
+
+- **U27-M25: the New chat headline.** Dev 60 (`zeron app launch --zgx --mock --n 60`) on a new chat in a project, beside gpui `Zeron Dev 72`'s, both themes, at 1200 x 900, 900 x 700 and 1512 x 949, with and without a wallpaper (Settings > Appearance). Shot `shots/u27f-headline-{zgx,gpui}-{dark,light}.png`. Compare: the words' size (30) and ink, their foot's gap to the pill (gpui 46 over the pill's top: 18 plus the 28 of chips), centring over the composer, the place as a long draft grows (its top stays); send a mock prompt: the headline goes as the composer slides (160 ms fade; gpui fades with the new-thread chrome). zh-Hans: "我们来做点什么？". 10 s idle on the new chat: 0 frames.
+- **U27-M26: the project picker's list.** Dev 60 with 12 or more projects (rpc seed), the project chip's list against gpui's: rows, search, None and New project under the rule, the list's height before it scrolls (gpui 152) and its scrollbar. Shot both.
+- **U27-M27: the wallpaper rows.** Dev 60 and gpui Dev 72, the same picture. (a) Appearance > Effect ASCII, light theme: shot `shots/u27f-ascii-light-{zgx,gpui}.png`, dark parts dense with glyphs over a light picture in both; then dark theme, the same. (b) Frost material on: sample the hero's mean colour on both (gpui 0.84 opacity). (c) Inset card on and off: the band under the tab strip, sampled at x = 600 top row. (d) Chat background on (Hero): send from a new chat, record `zeron app frames` over the send and a slowed look (FADE at 2 s in a scratch copy): the hero leaves as the chat's layer comes, no dark frame between. (e) Quit, launch cold onto a new chat: the picture is there on the first drawn frame (no pop).
+- **U27-M28: the Skills page and its dialog.** Dev 60 on the Mac, where `ListSkills` finds the real `~/.claude/skills`, `~/.agents/skills` and `~/.codex/skills`, beside gpui Dev 72's Skills page. Shot the page at 1200 x 900 (two columns) and 700 wide (one), both themes: `shots/u27f-skills-{zgx,gpui}-{dark,light}.png`; compare the card fill (gpui block fill wash 0.045, hover 0.08) and the tile's ink (#c4b4ff / #7f22fe), the filter row against gpui's sidebar list (the zgx default), counts per agent equal to gpui's. Click an agent: the grid fades (150 ms). Open a skill both load: badges, `~/…` path, SKILL.md rendered; shot the dialog against gpui's. More: Open opens SKILL.md in the default editor, Reveal in Finder shows its folder, Copy Markdown puts the file on the clipboard with the toast. Turn Use this skill off, type `$` in a mock chat's composer: it isn't offered; on again: it is. Uninstall only on a scratch skill folder made for the check (`mkdir -p ~/.claude/skills/zgx-scratch && printf -- '---\nname: zgx-scratch\ndescription: scratch\n---\n# Scratch\n' > ~/.claude/skills/zgx-scratch/SKILL.md`): Move to Trash puts it in the Trash, the card goes. Try now on a skill: a new chat on its agent with `$name` in the draft; do not press Enter (a real agent would run). Escape order: menu, question, dialog. 10 s idle on the page and with the dialog open: 0 frames each.
+- **U27-M29: the Usage page's summary and axis.** Dev 60, Settings > Usage, beside gpui Dev 72's Usage page, both themes, 30 days in dollars then tokens. Shot `shots/u27f-usage-{zgx,gpui}-{dark,light}.png`. Compare: the 36 headline, the caption, each agent's row (dot colour: Claude #d97757, Codex the text's, Grok grey; its mark; sessions; share line), the axis labels and gridlines against gpui's (the same round steps), the x labels (first, middle, last); press Refresh: the button dims while it reads. Name the remaining difference: bars against gpui's curves.
+- **U27-M30: usage asked again after a turn and at a reset.** Dev 60 with a Claude login present on the Mac (read-only usage probes; no model run): send one prompt in a mock chat; within 10 s the Dev engine's log shows `ListAgentAccounts` with `forceUsage: true` (5 s after the turn), and none for a second mock turn within the next 60 s; with an account whose 5-hour window resets in the next minutes, a forced `ListAgentAccounts` about 3 s after its `resetsAt`, the rail ring dropping as gpui's does.
+
+### Part 5: Dialogs, toasts, links, updates and intros
+
+- **U27-M31: Check for Updates… in the menu.** Dev 60 (`zeron app launch --zgx --mock --n 60`): File > Check for Updates… is there (under Settings); choose it: the dialog opens in Checking for updates…, Cancel puts it away. Give it a key in Settings → Shortcuts and press it. Compare with gpui Dev 72's Zeron > Check for Updates… and name the menu difference.
+- **U27-M32: the update prompt, look and flow.** Dev 60 and gpui Dev 72, both themes, 1200 x 900: the prompt in each state (seed `about` with the Dev's stub or a dev feed only; never a real download in a Dev): Checking, Couldn't check (network off), up to date, available. Shot `shots/u27g-update-{state}-{zgx,gpui}-{dark,light}.png`; compare the card width, the title and body sizes, the buttons' order and tones. Then on a Beta build only if Reina wants it: the live flow (available → Update → Hide → ready → Restart to update) against a scratch release, never the shipping app.
+- **U27-M33: Devices under About & updates.** Dev 60 signed in on an account with two or more devices (Reina's own, read only), Settings > About & updates > Devices beside gpui's Settings > Updates > Devices: rows, the status words and their colours (Up to date in the success ink), Cloud's left out. Shot both, both themes.
+- **U27-M34: the error chip's copy.** Dev 60 with a mock chat whose turn fails (mock recipe's error), the chip beside gpui's: the 20 pt glyph at the header's end, its hover wash, the tooltip "Copy message"; press it and paste. Shot both, both themes.
+- **U27-M35: deep links.** Dev 60 just launched: `open "zeron://open/chat/<a real chat id>?workspace=<this workspace's locator>"` as the window comes up: the chat opens once the chats are there; the same id with another workspace: the toast; a made-up id: "The linked conversation was not found"; `open "zeron://open/chat/x"`: "That link can't be opened · missing workspace locator". Compare gpui's toasts (Info).
+- **U27-M36: a file outside the folder.** Dev 60, a mock chat whose reply links `/etc/hosts` (and a tool row naming it): click it: the panel shows it with "Read-only: outside this chat's folder.", typing does nothing, Cmd+S says nothing to save. Shot beside gpui's read-only row.
+- **U27-M37: toasts behind another window.** Dev 60: copy a session's link (a toast), switch to another app for 6 s, come back: the toast is still there and goes 4 s later; compare gpui.
+- **U27-M38: types and cold opens with the lazy index.** On the Mac with luau-lsp: `cd apps/zgx && zgx check ui`: no new error against `f85f9dc` (ds/init's `typeof(all())`). Then Dev 60 (a release build, 50 ms calls) cold: open the panel (⌘R), a diff with review comments, Settings > each page, a Skills dialog, the model picker, within the first seconds after launch: no "script exceeded its time budget" in the Dev's log; `zeron app frames` over 10 s idle after launch: 0 (the warm-up draws nothing).
+
+### After review (u27-review.md)
+
+- **U27-M40: GitHub buttons keep the keys.** Dev 60 with the GitHub plugin on, a project with pull requests (mock `gh`). Board: Tab to Refresh, press Space. The ring shows inside the same button, and once it loads the focus ring is still on Refresh (`zeron app` tree: the button `focused` before and after). Rest the pointer on Refresh for over a minute: the tooltip changes "Loaded just now" to "Loaded 1 min ago" without flicker or missing a hover. Viewer: Tab to Copy link, press Space. It reads "Link copied" with a check, then "Copy link" again after 1.5 s, focused throughout. Shot the ring inside the button against the old 32-point ring, both themes.
+- **U27-M41: Themes on an old host.** Hot-load this tree's `ui/` onto a host built before part 1b (Dev 60 or 61 as NOTES has them). Settings > Themes > Import theme > Browse… a VS Code theme `.json`: it comes in as a copy and the dialog closes. Its menu has Rename and Remove, and no Review mapping, Duplicate, Reload, Reveal or Unlink. No runtime error in the Dev's log.
+- **U27-M42: a side chat's `zeron://` link.** Dev 60 with a mock chat that has a side chat: copy the side chat's link (its menu's Copy link), open it from another app. The parent opens with the side chat in its panel, and no "not found" toast. Compare gpui Dev 72.

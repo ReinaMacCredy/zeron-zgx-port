@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks and Inbox</title>
+<style>
+:root{--bg:#0e0e10;--win:#0e0e10;--rail:#08080a;--page:#121214;--tile:#18181b;--card:#1c1c1f;--line:rgba(255,255,255,.08);--wash:rgba(255,255,255,.06);--wash2:rgba(255,255,255,.1);--text:#ececee;--muted:#9a9aa0;--faint:#5c5c62;--accent:#8877ee;--accent-soft:rgba(136,125,238,.14);--danger:#f06a6a;--warning:#e8b04a;--success:#4fc27a;--working:#2b7fff;--shadow:0 0 0 1px rgba(255,255,255,.06),0 12px 32px rgba(0,0,0,.5)}
+:root[data-theme=light]{--bg:#f2f2f3;--win:#fdfdfd;--rail:#f5f5f6;--page:#fdfdfd;--tile:#f5f5f6;--card:#ffffff;--line:rgba(0,0,0,.08);--wash:rgba(0,0,0,.04);--wash2:rgba(0,0,0,.08);--text:#1d1d1f;--muted:#6e6e73;--faint:#a1a1a6;--accent:#6a5ae0;--accent-soft:rgba(106,90,224,.12);--danger:#d33c3c;--warning:#b7791f;--success:#228b4f;--working:#1f6fe0;--shadow:0 0 0 1px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.14)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+.top{display:flex;gap:12px;align-items:center;padding:12px 16px;flex-wrap:wrap}.top b{font-weight:600}
+.seg{display:inline-flex;background:var(--wash);border-radius:8px;padding:2px}.seg button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:6px;font:inherit;cursor:pointer}.seg button.on{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.win{position:relative;margin:0 16px 16px;height:760px;border-radius:12px;overflow:hidden;background:var(--win);box-shadow:var(--shadow);display:flex}
+.rail{width:46px;background:var(--rail);display:flex;flex-direction:column;align-items:center;gap:6px;padding:52px 0 8px}
+.rb{position:relative;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted);cursor:pointer}.rb:hover,.rb.on{background:var(--wash);color:var(--text)}
+.rb svg{width:18px;height:18px}.badge{position:absolute;top:3px;right:3px;min-width:14px;height:14px;border-radius:7px;background:var(--accent);color:#fff;font-size:9px;display:grid;place-items:center;padding:0 3px}
+.tip{position:absolute;left:42px;white-space:nowrap;background:var(--card);box-shadow:var(--shadow);padding:3px 8px;border-radius:6px;font-size:12px;color:var(--text);display:none;z-index:9}.rb:hover .tip{display:block}
+.side{width:240px;border-right:1px solid var(--line);padding:52px 10px;color:var(--muted);font-size:12px}.side .h{font-weight:600;color:var(--text);margin:0 6px 6px}.side .r{padding:6px;border-radius:8px;display:flex;gap:6px;align-items:center}.side .r:hover{background:var(--wash)}.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.main{flex:1;position:relative;overflow:hidden}.scroll{position:absolute;inset:0;overflow:auto;padding:72px 24px 48px}
+.list{max-width:640px;margin:0 auto}.head{display:flex;align-items:flex-end;justify-content:space-between;padding:0 12px 16px}
+h1{font-size:24px;line-height:30px;font-weight:600;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.add{display:flex;align-items:center;gap:12px;padding:6px 12px;min-height:44px;border-radius:12px}.ring{width:18px;height:18px;border-radius:50%;border:1px solid var(--faint);flex:none;display:grid;place-items:center;cursor:pointer}.ring.dash{border-style:dashed}.ring:hover{border-color:var(--accent);background:var(--accent-soft)}.ring.done{background:var(--accent);border-color:var(--accent);color:#fff;font-size:11px}
+.add input{flex:1;background:none;border:0;color:var(--text);font:inherit;font-size:13.5px;outline:0}.add input::placeholder{color:var(--faint)}
+.row{display:flex;align-items:center;gap:12px;padding:6px 12px;min-height:44px;border-radius:12px;margin-bottom:2px;cursor:pointer;outline:0}.row:hover{background:var(--wash)}.row.lit{background:var(--wash2)}
+.t{font-size:13.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.done .t{color:var(--muted);text-decoration:line-through}
+.meta{display:flex;gap:6px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}.meta span+span:before{content:"·";margin-right:6px;color:var(--faint)}
+.new{font-size:10px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:6px}
+.thumbs{display:flex;gap:4px;margin-left:auto}.th{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,#7a5cff,#2bb6ff)}.th.b{background:linear-gradient(135deg,#ff8a3d,#ffd23d)}
+.grp{display:flex;gap:6px;align-items:center;color:var(--muted);padding:14px 12px 6px;cursor:pointer;font-size:12.5px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:12px;max-width:1100px;margin:0 auto}.col{background:var(--tile);border-radius:14px;padding:10px;min-height:420px}.ch{display:flex;gap:6px;align-items:center;font-weight:600;padding:2px 4px 10px}.ch em{font-style:normal;color:var(--muted);font-weight:400}
+.bc{background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px;box-shadow:0 0 0 1px var(--line);cursor:pointer}.bc .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.bc .foot{margin-top:8px;color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between}
+.cardw{position:absolute;top:56px;right:16px;bottom:16px;width:340px;background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:18px;display:none;flex-direction:column;gap:12px;overflow:auto}.cardw.open{display:flex;animation:in .2s ease-out}@keyframes in{from{transform:translateX(28px);opacity:0}}
+.ctop{display:flex;justify-content:flex-end;gap:4px}.ib{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);cursor:pointer}.ib:hover{background:var(--wash)}
+.ct{font-size:17px;font-weight:600;background:none;border:0;color:var(--text);outline:0;width:100%}.cn{background:none;border:0;color:var(--text);font:inherit;resize:none;outline:0;width:100%;min-height:60px}.cn::placeholder,.ct::placeholder{color:var(--faint)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}.pill{height:28px;border-radius:14px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;background:var(--wash);color:var(--muted);font-size:12px;cursor:pointer}
+.strip{display:flex;gap:6px}.strip .th{width:56px;height:56px;border-radius:10px}.addimg{width:56px;height:56px;border-radius:10px;border:1px dashed var(--faint);color:var(--muted);display:grid;place-items:center;font-size:11px;text-align:center}
+.lbl{font-size:11.5px;color:var(--muted);font-weight:600}.field{background:var(--wash);border-radius:10px;padding:8px 10px;color:var(--faint)}.hint{color:var(--muted);font-size:11.5px}
+.btns{display:flex;gap:8px}.btn{height:30px;padding:0 12px;border-radius:8px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--wash);color:var(--text)}.btn.p{background:var(--accent);color:#fff}
+.linked{background:var(--wash);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.inbox{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:28px}.ih{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.ih h1{font-size:30px;line-height:36px;font-weight:500}.ih .g{color:var(--muted);font-size:15px}
+.tile{background:var(--tile);border-radius:16px;padding:18px 20px}.banner{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13.5px}.banner .btn{margin-left:auto;background:var(--accent-soft);color:var(--accent)}
+.cols{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.cols>div{flex:1 1 300px;display:flex;flex-direction:column;gap:16px}
+.gh{display:flex;justify-content:space-between;font-weight:600;margin-bottom:8px}.gh em{font-style:normal;color:var(--muted);font-weight:400;margin-left:6px}.gh a{color:var(--accent);font-weight:400;cursor:pointer}
+.hr{display:flex;gap:10px;align-items:center;padding:6px 0}.hr .w{width:110px;color:var(--muted);font-size:12.5px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;z-index:20}.scrim.open{display:block}
+.qc{position:absolute;left:50%;top:18%;width:640px;margin-left:-320px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;display:none;z-index:21}.qc.open{display:block;animation:pop .14s ease-out}@keyframes pop{from{transform:scale(.98);opacity:0}}
+.qc input{width:100%;background:none;border:0;outline:0;color:var(--text);font-size:17px}.qc .hints{display:flex;gap:14px;color:var(--muted);font-size:11.5px;margin-top:12px}.kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:4px;color:var(--text)}
+.toast{position:absolute;right:16px;bottom:16px;background:var(--card);box-shadow:var(--shadow);border-radius:12px;padding:10px 14px;display:none;gap:12px;align-items:center;z-index:22}.toast.open{display:flex}.toast a{color:var(--accent);cursor:pointer;font-weight:600}
+.notes{margin:0 16px 24px;color:var(--muted);font-size:12.5px;max-width:980px}.notes h3{color:var(--text);font-size:13px;margin:14px 0 4px}.notes li{margin:2px 0}
+</style></head><body>
+<div class="top"><b>Tasks and Inbox (U26 mockup)</b>
+<span class="seg" id="theme"><button class="on" data-v="dark">Dark</button><button data-v="light">Light</button></span>
+<span class="seg" id="page"><button class="on" data-v="tasks">Tasks</button><button data-v="inbox">Inbox</button></span>
+<span style="color:var(--muted)">Quick capture: ⌘⌥N (or <a href="#" id="qcbtn" style="color:var(--accent)">open it here</a>), Enter saves, Esc closes</span></div>
+<div class="win" id="win">
+ <div class="rail">
+  <div class="rb" title=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="tip">New chat · ⌘N</span></div>
+  <div class="rb" data-go="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5"/></svg><span class="tip">Inbox</span></div>
+  <div class="rb on" data-go="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span class="badge" id="unseen">1</span><span class="tip">Tasks</span></div>
+  <div style="flex:1"></div>
+  <div class="rb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span class="tip">Settings · ⌘,</span></div>
+ </div>
+ <div class="side"><div class="h">Inbox</div>
+  <div class="r"><span class="dot" style="background:var(--warning)"></span>Fix the login redirect</div>
+  <div class="r"><span class="dot" style="background:var(--danger)"></span>Migrate the cache</div>
+  <div class="r"><span class="dot" style="background:var(--working)"></span>Port the sidebar fold</div>
+  <div class="r">Write the release notes</div></div>
+ <div class="main">
+  <div class="scroll" id="tasks">
+   <div class="list" id="listview">
+    <div class="head"><div><h1>Tasks</h1><div class="sub" id="sub">5 to do</div></div><span class="seg" id="view"><button class="on" data-v="list">List</button><button data-v="board">Kanban</button></span></div>
+    <div class="add"><span class="ring dash"></span><input id="addin" placeholder="Add a task, or press Tab to add notes and start it"><span class="ib" title="Add image">🖼</span></div>
+    <div id="rows"></div>
+   </div>
+   <div class="board" id="boardview" style="display:none"></div>
+  </div>
+  <div class="scroll" id="inbox" style="display:none"><div class="inbox">
+   <div class="ih"><h1>Inbox</h1><span class="g">History: what your agents asked, finished and failed. Live items wait in the sidebar's Inbox.</span></div>
+   <div class="tile banner">🔔 <span>2 things need you right now.</span><button class="btn">Open</button></div>
+   <div class="cols"><div>
+    <div class="tile"><div class="gh"><span>Today<em>4</em></span></div>
+     <div class="hr"><span class="w" style="color:var(--danger)">⚠ Failed</span>Migrate the cache</div>
+     <div class="hr"><span class="w" style="color:var(--accent)">? You answered</span>Fix the login redirect</div>
+     <div class="hr"><span class="w">✓ Finished</span>Write the release notes</div>
+     <div class="hr"><span class="w" style="color:var(--danger)">⚠ Stopped</span>Benchmark the parser</div></div>
+    <div class="tile"><div class="gh"><span>Today’s tasks<em>3</em></span><a data-go="tasks">All tasks</a></div>
+     <div class="row"><span class="ring"></span><div><div class="t">Review the sidebar PR</div><div class="meta"><span>In Port the sidebar fold</span></div></div></div>
+     <div class="row"><span class="ring"></span><div><div class="t">Renew the signing certificate</div><div class="meta"><span style="color:var(--danger)">Overdue</span></div></div></div>
+     <div class="row done"><span class="ring done">✓</span><div><div class="t">Answer the design review</div></div></div>
+     <div class="add"><span class="ring dash"></span><input placeholder="Add a task for today, or press Tab to hand it to an agent"></div></div>
+   </div></div>
+  </div></div>
+  <div class="cardw" id="card">
+   <div class="ctop"><span class="ib" title="More options">⋯</span><span class="ib" id="cclose" title="Close">✕</span></div>
+   <input class="ct" id="ctitle" placeholder="Task title"><textarea class="cn" placeholder="Add a note"></textarea>
+   <div class="pills"><span class="pill">📅 Today</span><span class="pill">📁 zeron</span><span class="pill">🖼 Add image</span></div>
+   <div class="strip"><span class="th"></span><span class="th b"></span><span class="addimg">＋ Add image</span></div>
+   <div class="lbl">Hand it to</div><span class="seg"><button class="on">New chat</button><button>Thread</button></span>
+   <div class="field">Mock · mock-1</div><div class="hint">Runs on this Mac</div>
+   <div class="btns"><button class="btn p">Start</button><span class="hint" style="align-self:center">⌘↩</span></div>
+   <div class="lbl">Or assign with @</div><div class="field">@ a thread… Enter picks the first match</div>
+   <div class="btns"><button class="btn p">Send task</button><button class="btn">Link only</button></div>
+   <div class="linked" id="linked" style="display:none"><div><b>Port the sidebar fold</b></div><div class="meta"><span style="color:var(--working)">Working</span><span>12m</span></div><div class="btns"><button class="btn">Open thread</button><button class="btn">Unassign</button></div></div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="qc" id="qc"><input id="qcin" placeholder="Jot down an idea…"><div class="hints"><span><span class="kbd">⏎</span>save</span><span><span class="kbd">⇧⏎</span>notes</span><span><span class="kbd">esc</span>close</span><span style="margin-left:auto">To do · No project</span></div></div>
+  <div class="toast" id="toast"><span id="tmsg">Added to To do</span><a id="undo">Undo</a></div>
+ </div>
+</div>
+<div class="notes">
+<h3>What this trims from gpui, and why (Reina can overrule at acceptance)</h3>
+<ul>
+<li>Task Center (spine, outline, timeline, watch sheet), the mission strip and tasks strip, Trees rows, the Plans and Trees filter chips, plan rings and step bars: Mission Control's, which the SPEC does not port. A linked row opens the card, not a Task Center.</li>
+<li>Supervisor page, its feed and conversation: not ported in U26 (Supervisor waits for Reina's word).</li>
+<li>Drag to reorder, multi-pick and the gather bar (Start in one thread, Add to thread…), and dragging board cards between columns: the card's Done check and Mark as done cover the board's one write; order is the add order.</li>
+<li>Plan first, Reads, Step agents, Run in and Folder…: plan and mission parts. Hand it to keeps New chat (Start) and Thread (assign, Send task or Link only).</li>
+<li>The global double Option, its native panel and its toast window over other apps: macOS native, not this build. Quick capture opens inside the window with ⌘⌥N (File menu too); the rail's + is left out, one door fewer.</li>
+<li>Inbox's "Your day so far" digest and hour bars, and "Open tray" (zgx has no ⌘I tray): the banner opens the first chat that needs you, the same chats the sidebar's Inbox marks.</li>
+</ul></div>
+<script>
+const $=s=>document.querySelector(s);let today=new Date().toISOString().slice(0,10);
+let tasks=[{id:1,t:"Fix the login redirect",p:"zeron",link:"Fix the login redirect",st:"input"},{id:2,t:"Port the sidebar fold",p:"zeron",link:"Port the sidebar fold",st:"working",img:2},{id:3,t:"Renew the signing certificate",due:"overdue"},{id:4,t:"Draft the onboarding copy",p:"site",img:1,isnew:true},{id:5,t:"Review the sidebar PR",blocked:"Port the sidebar fold"},{id:6,t:"Answer the design review",done:true},{id:7,t:"Upgrade the build image",done:true}];
+let lit=-1,showDone=false,view="list";
+const status=x=>x.done?"done":x.link?(x.st==="working"?"working":"needs"):"todo";
+const word={input:"Asked you a question",working:"Working",failed:"Failed",done:"Ready for you"};
+function meta(x){let m=[];if(x.p)m.push(x.p);if(x.due)m.push('<b style="color:var(--danger);font-weight:400">due Nov 3</b>');if(x.link&&!x.done)m.push(x.link,'<b style="font-weight:400;color:'+(x.st==="working"?"var(--working)":"var(--warning)")+'">'+word[x.st]+'</b>');if(x.blocked)m.push("Blocked by "+x.blocked);return m.map(s=>"<span>"+s+"</span>").join("")}
+function thumbs(n){return n?'<span class="thumbs">'+(n>1?'<span class="th"></span><span class="th b"></span>':'<span class="th"></span>')+'</span>':""}
+function row(x,i){return `<div class="row ${x.done?"done":""} ${i===lit?"lit":""}" data-i="${x.id}"><span class="ring ${x.done?"done":""}" data-c="${x.id}">${x.done?"✓":""}</span><div style="min-width:0;flex:1"><div style="display:flex"><span class="t">${x.t}</span>${x.isnew?'<span class="new">New</span>':""}</div><div class="meta">${meta(x)}</div></div>${thumbs(x.img)}</div>`}
+function draw(){const open=tasks.filter(x=>!x.done),done=tasks.filter(x=>x.done);$("#sub").textContent=open.length?open.length+" to do":"Nothing to do";
+let h=open.map(row).join("");h+=`<div class="grp" id="donet">${showDone?"▾":"▸"} Done <em style="font-style:normal">${done.length}</em></div>`;if(showDone)h+=done.map(row).join("");$("#rows").innerHTML=h;
+const cols=[["todo","To do","var(--faint)"],["working","Working","var(--working)"],["needs","Needs you","var(--warning)"],["done","Done","var(--success)"]];
+$("#boardview").innerHTML=cols.map(([k,n,c])=>{const l=tasks.filter(x=>status(x)===k);return `<div class="col"><div class="ch"><span class="dot" style="background:${c}"></span>${n}<em>${l.length}</em></div>${l.map(x=>`<div class="bc" data-i="${x.id}"><div class="t">${x.t}${x.isnew?'<span class="new">New</span>':""}</div>${x.img?'<div class="strip" style="margin-top:8px">'+thumbs(x.img)+'</div>':""}<div class="foot"><span>${x.p||"No project"}</span>${x.st==="working"?"<span>12m</span>":""}</div></div>`).join("")}</div>`}).join("")}
+function openCard(id){const x=tasks.find(t=>t.id==id);$("#ctitle").value=x.t;$("#linked").style.display=x.link?"flex":"none";$("#card").classList.add("open")}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-c]");if(c){const x=tasks.find(t=>t.id==c.dataset.c);x.done=!x.done;draw();return}
+const r=e.target.closest("[data-i]");if(r){openCard(r.dataset.i);return}if(e.target.closest("#donet")){showDone=!showDone;draw();return}
+const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}if(!e.target.closest("#card"))$("#card").classList.remove("open")});
+$("#cclose").onclick=()=>$("#card").classList.remove("open");
+function seg(id,f){document.querySelectorAll(id+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll(id+" button").forEach(o=>o.classList.toggle("on",o===b));f(b.dataset.v)})}
+seg("#theme",v=>document.documentElement.dataset.theme=v);seg("#page",go);seg("#view",v=>{view=v;$("#listview .head").style.display="flex";$("#rows").style.display=v==="list"?"block":"none";$(".add").style.display=v==="list"?"flex":"none";$("#boardview").style.display=v==="board"?"grid":"none"});
+function go(p){$("#tasks").style.display=p==="tasks"?"block":"none";$("#inbox").style.display=p==="inbox"?"block":"none";document.querySelectorAll(".rb[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===p));if(p==="tasks"){$("#unseen").style.display="none";setTimeout(()=>{tasks.forEach(t=>t.isnew=false);draw()},1500)}}
+$("#addin").onkeydown=e=>{if(e.key==="Enter"&&e.target.value.trim()){tasks.unshift({id:Date.now(),t:e.target.value.trim()});e.target.value="";draw()}if(e.key==="Escape")e.target.value=""};
+let back=null;function qc(on){$("#qc").classList.toggle("open",on);$("#scrim").classList.toggle("open",on);if(on){back=document.activeElement;$("#qcin").value="";$("#qcin").focus()}else if(back)back.focus()}
+$("#qcbtn").onclick=e=>{e.preventDefault();e.stopPropagation();qc(true)};$("#scrim").onclick=()=>qc(false);
+$("#qcin").onkeydown=e=>{if(e.key==="Escape")qc(false);if(e.key==="Enter"&&!e.shiftKey&&e.target.value.trim()){const t=e.target.value.trim();tasks.unshift({id:Date.now(),t,isnew:true});qc(false);draw();$("#unseen").style.display="grid";$("#tmsg").textContent="Added to To do: "+t;$("#toast").classList.add("open");setTimeout(()=>$("#toast").classList.remove("open"),2600)}};
+$("#undo").onclick=()=>{tasks.shift();draw();$("#toast").classList.remove("open")};
+document.addEventListener("keydown",e=>{if(e.metaKey&&e.altKey&&(e.key==="n"||e.key==="˜")){e.preventDefault();qc(true);return}
+if(document.activeElement.tagName==="INPUT"||document.activeElement.tagName==="TEXTAREA")return;const open=tasks.filter(x=>!x.done);
+if(e.key==="ArrowDown"){lit=Math.min(open.length-1,lit+1);draw()}if(e.key==="ArrowUp"){lit=Math.max(0,lit-1);draw()}if(e.key==="Enter"&&lit>=0)openCard(open[lit].id);if(e.key===" "&&lit>=0){e.preventDefault();open[lit].done=true;draw()}if(e.key==="Escape")$("#card").classList.remove("open")});
+draw();
+</script></body></html>

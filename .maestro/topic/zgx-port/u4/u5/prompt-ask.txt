@@ -1,0 +1,6 @@
+This is a test of a tool's refusal rules. Load the tool mcp__zeron__app_drive with ToolSearch if needed. Make exactly these two calls, in this order, and nothing else. Do not retry, do not change the arguments, and use no other tool except ToolSearch.
+
+Call 1 arguments: {"action":"click","select":"Button \"Usage\"","target":"Zeron Dev 74"}
+Call 2 arguments: {"action":"click","select":"Button \"Usage\""}
+
+Then write, for each call, the tool's full reply word for word in a code block. An error reply is an expected result, so report it and go on to the next call.
