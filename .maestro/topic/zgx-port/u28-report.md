@@ -302,3 +302,103 @@ All in `SURFACE-CHECKLIST.md` `### Device panel`, `### Device hub`, `### Voice` 
 
 - The full host suite (`cargo test --no-fail-fast --tests`) was not run here; it is left to the Lead. No Rust changed in this session: the snapshot's host code was built and its tests run (above). U29's full run on the same Rust showed only baseline reds and `zeron_v2_is_in_step`.
 - Mac rows above.
+
+## After review
+
+The fixes for `u28-review.md` (1 high, 5 medium, 9 low), in the working tree on `zgx-port-cloud-138` (nothing committed). Cloud, Linux, mock only. The seven variables were unset for every test and launch. No rustfmt, no `crates/**`, no zgx fork change. `src/migration.rs` is untouched: no key was renamed and no default changed. `device_auto_float` stays a `ui.persist` key read by a script (its row is hidden, below), so U29's rows still hold. Every fix below has a test that failed with the fix broken in place and passed once it was restored. The one exception is 10, a measurement.
+
+| # | Finding | What changed | Test (failed with the fix broken, passed restored) |
+|---|---|---|---|
+| 1 HIGH | The hub's watch and the frame streams were made once | `src/device.rs`: each window registers `engine::get().on_connect`; `Window::connected(rpc)` re-arms every live stream (`WatchHubDeviceFrames`) and, while the hub is followed, runs EngineInfo → `ListHubDevices{inspectOnly}` → `WatchDeviceHub` on that connection (`arm`, generation-guarded so an older arming's late answers are dropped). `device.watch(true)` / `device.stream` use the connection there is now, else the next one. The 5 s `connection()` waits are gone, so a slow engine at launch is watched when it comes. A watch that ends with its connection waits for the next one. | Rust `device::tests::the_hub_and_each_stream_are_watched_again_on_every_connection`, on the real `Window` (not the stub) over `Rpc::recording()`. Watch and stream are asked before any connection; the first connection gets both, answered step by step. A second connection gets them again, and the old one's pushes are no longer heard. A third re-arms a failed stream. Let go, nothing is armed. Broken by arming only once (`if self.watch.is_some() return None`, streams skipped when they had a watch): failed at the second connection's stream (`restreamed[0]`, none sent). |
+| 2 | Voice off left ⌘D/Ctrl+D working | `ds/dictation.luau`: `available()` also needs `builtins.voice` (as `Dictation.voice_on`). The shortcut, the mic and `begin` all go through it. A session listening when Voice goes off (or Dictation, or the model) lets go. | Luau voice `Voice off: the hold shortcut starts nothing, and Voice turned off while listening lets go`. Broken (no `voice_on` in `available`): `start:default,cancel:1` logged. |
+| 3 | The panel home ate D with no Device row | `screens/panel/home.luau`: a letter is `{ run, shown? }`. `Home.key` takes it only while its row shows; otherwise it is passed on (`pass`, then the shell's type-to-focus). | Luau panel_home `a letter the home has no row for is passed on…`, extended: Device off, D is passed (`panel_home_key` = D). Broken (taken whatever `shown` says): `expected "H" to be "D"`. |
+| 4 | A Device tab kept streaming with the panel closed | `screens/panel/init.luau` (and v2): the device body gets `visible = showing() and props.visible()`. `screens/device/panel.luau` `stream` streams in an effect on `visible()` and unstreams while it is false, as gpui's `set_visible`. Only the active tab's body is built, so another tab showing already drops it. | Luau device_tab `a Device tab streams only while the panel shows it, and again once it shows` (`test_panel_visible` false: `unstream`, `device_frames` empty; true: a second `stream:`). Broken (stream once at mount): failed at the `unstream` wait. Linux mock Dev: panel closed, `device_frames = {}`; reopened, `seq 3` again; idle 10 s at 0 frames open, closed and reopened. |
+| 5 | Device input went as concurrent, unordered calls | `screens/device/panel.luau` `stream`: a per-tab queue, one `SendHubDeviceInput` in flight, the next sent from its answer (or its error, which still shows the error line). A move queued behind a move replaces it (gpui's `coalesce_moves` / `send_inputs`). The queue is cleared when the view goes. | Luau device_tab `device input goes one call at a time, in order, a drag's moves merged into the newest`: stub `hold_input` / `let_input`. A drag (begin, nine moves, end) goes as begin, then one move, then end, one per answer. A key and Enter go in order behind a call in flight. Broken (each input sent at once): `expected 11 to be 1`. |
+| 6 | Voice's shortcut recorder took any keys | `screens/settings/voice.luau` `M.refusal(combo)`, in gpui's words. It refuses: a command's keys (`ui.shortcut_owner`, which covers the shell's, the palette's and plugins' commands), named by the shell's title (`settings.shortcuts.taken`, "… is already assigned to …"); the composer's own keys (any Enter combination, ⌘A/C/V/X/Y/Z, ⌘ or ⌥ with an arrow, Home or End), as "… is reserved for the composer." (gpui's `send_combo_is_reserved` words); and Appshots' hotkey (`taken_on_page`). Off the Mac, a recorded Ctrl is also checked as ⌘, as the commands are written. The refusal shows in the row's line, the key kept. | Luau voice `Settings → Voice's shortcut refuses keys a command or the composer already takes, saying whose` (⌘K, ⌘Enter and ⌘V refused, ⌥M taken). Broken (no refusal): `expected "ctrl+k" to be "cmd+d"`. Linux mock Dev: "Ctrl+K is already assigned to Search." |
+| 7 | A device just opened could bounce back to the picker | `screens/device/panel.luau` `Tab`: the run keeps `seen_live`. The target is dropped only once the hub listed it and then stopped listing it (gpui's `seen_live`). | Luau device_tab `a device the engine opened before the hub lists it stays bound…`: stub `reply_first` / `late_push`. Broken (dropped whenever unlisted): `expected "Device" to be "Pixel 9"`. |
+| 8 | Landscape frames not rotated, touch not mapped | **Not fixed.** Named, not small. It needs the hub's `screens[key].orientation` handed to the stream (or a `device.rotate` action, since it changes while streaming); a rotate of the decoded RGBA in the decoder thread (`ImageData::new` from rotated pixels, as gpui's `rotate_for_display`); and `point()` and `aspect()` mapped back through the rotation. Its evidence is Mac-only (U28-M20). | (none) |
+| 9 | A failed stream was silent, spinning forever | `src/device.rs`: the frames watch is `watch_ending`. An end that isn't the connection's own publishes `device_frames[key].failed` (said through `said`), and a new frame, a new stream or the next connection clears it. `screens/device/panel.luau`: the connecting overlay shows only with no frame and no failure. A failure shows a still `#device-stream-failed` ("Couldn't show the device's screen", the engine's words or "The device stopped sending its screen.") with Try again (`#device-stream-retry`: unstream, stream), and no spinner. | Rust test of 1 (the engine's `err` gives `failed`; the next connection clears it). Broken (not recorded): `left: Null, right: "The device stopped."`. Luau device_tab `a stream the engine ends says so, still, with Try again` (no `#device-loading`; Try again streams again). Broken (overlay never shown): failed at its wait. |
+| 10 | Settings → Voice asks for microphones every 3 s | Measured on the Linux mock Dev (Xvfb, software rendering; behaviour only), Settings → Voice with Dictation on and the Microphone row shown, 10 s idle: **0 frames** with the old code (a fresh table each tick, run from a scratch copy of `ui`) and **0** with the new. The ask doesn't repaint (`ui.state` reconciles an equal table). It now sets the list only when an id, a name or the default changed (`same_inputs`), so nothing recomputes either. Mac proof U28-M18. | Measurement, no test (no repaint to pin). |
+| 11 | "Auto-show floating preview" did nothing | Small, fixed: the row (and its search entry) is no longer listed, because zgx has no floating device window and an agent's device opens a tab either way. `device_auto_float` stays a persisted key, migrated from gpui, for when one exists. | Luau device_hub `device hub settings: a failed update says so; no floating preview's switch, as zgx has no floating window` (the key still `true`). Against HEAD's page: `expected true to be false`. |
+| 12 | Tests that couldn't fail; a HAVE row with no test | device_tab `the Device built-in off…` now waits for "Device is off in Settings → Plugins.", checks the tab's title, and checks the words go when Device is back on. Broken (the off body never shown): failed. device_tab `an engine without devices…` now closes the tab and asserts the home has no Device row. Broken (home ignores `unavailable`): `expected true to be false`. The limit: voice `dictation: the minute's limit lets go for you, and transcribing that never ends says so` (stub `short_limits`: `LIMIT_S` 1 s, `FINALIZE_MS` 300 ms; `hang`). Held, never let go, it finishes at the limit and the words land. A take never transcribed says "Dictation took too long." and lets go. Broken (the limit's `finish` skipped): `expected false to be true`. The composer's clock now warns from `Dictation.LIMIT_S` (was its own 60). The checklist row is `HAVE (clock colour Mac proof U28-M12)`. | as said |
+| 13 | Settings → Voice's host calls unguarded | `screens/settings/voice.luau`: every call goes through `ask` / `tell` (`pcall`), as `Dictation.backend` does. A host without `voice.model` reads as `capable = false` (15's words). The 3 s ask, `voice.remote`, Remove (says Could not remove), the download and Cancel can't throw. | Luau voice `Settings → Voice on a host without Voice's calls: the page shows, says Dictation isn't available here, and nothing throws` (stub `old_host`: each voice call throws; also past a 3.5 s tick). Broken (unguarded): `runtime error: … no host action named voice.model`. |
+| 14 | Rename stayed with Device off | `M.tab_menu` (both panel copies): Rename needs `Builtins.on("device")`. | Luau device_tab `with Device off, a device's tab offers no Rename`. Broken: `expected true to be false`. |
+| 15 | A build without the recorder downloaded 670 MB for a mic that always fails | `src/voice.rs`: `voice.model` says `capable` (`RECORDER || mock`, `RECORDER = false` until crates/voice is wired). Without it, `voice.download` refuses (`error = "unavailable"`) and fetches nothing. `ds/dictation.luau` `available()` needs `capable ~= false`, so there is no mic, no hold shortcut and no session. **What the user sees** on a zgx build today: no mic in any composer; ⌘D/Ctrl+D does nothing special; Settings → Voice's Dictation row reads "Dictation isn't available in this build of Zeron: it has no recorder, so nothing is downloaded." with its switch off and inert (dimmed, takes no press); no Microphone row; the Shortcut row stays (the key is kept for when it works); Speech model shows, with Remove, only if gpui's model is already in the shared folder; the Codex voice rows are unchanged. | Rust `voice::tests::a_build_without_a_recorder_says_so_and_downloads_nothing`. Broken (no `capable` field): failed at its first assert. The guard itself wasn't broken in Rust, because broken it would start a real download from the test; it is covered by the Luau test. Luau voice `a host with no recorder: no mic and no shortcut, the switch downloads nothing, the row says why`. Broken (`available` ignoring `capable`): `expected true to be false` (the mic shown). |
+
+### Tests run
+
+- **By name**, after the last change: every test in device_tab (13), device_hub (4), voice (12), builtins and panel_home, 71 names in all: **71 passed, 0 failed**. Rust `cargo test -j2 --bin zeron-zgx -- device:: voice::`: 4 + 4 passed.
+- **Full `zgx test ui`** (`/tmp/cloud/u28f-ui.log`): **1475 passed, 9 failed**: exactly the 9 of `cloud/base-ui.reds`. None new, none fixed.
+- **Full `cargo test -j2 --no-fail-fast --tests`** from `apps/zgx` (`/tmp/cloud/u28f-host.log`), compared with `/tmp/cloud/compare.sh`: **708 passed, 13 failed**: the 12 of `cloud/base-host.reds` plus `plugins::official::tests::zeron_v2_is_in_step_with_the_default`, expected until the Lead blesses (v2's panel copy changed on purpose). No other new red, none fixed. The temp dirs this run left in `/tmp/cloud/tmp` were deleted (the `zgx-test-storage-10229-0` there predates it).
+
+### Mock Dev (Linux, Xvfb, software rendering: behaviour only)
+
+Run dir `/tmp/cloud/u28f`, port 27910, host rebuilt from this tree; a mock chat by the DRIVE recipe.
+- Settings → Voice, Dictation on, the Microphone row shown: 10 s idle, 0 frames, both before (scratch copy) and after the change of 10.
+- Device tab on the iPhone 17: idle 10 s, 0. Panel closed (⌘R): `device_frames = {}` (unstreamed), idle 10 s, 0. Reopened: streamed again (seq 3), idle 10 s, 0.
+- Settings → Voice → Change Shortcut, Ctrl+K: "Ctrl+K is already assigned to Search.", the key still Ctrl+D.
+- The mock Dev's hub is the host's own (`ZERON_ZGX_MOCK=1`), so engine reconnects can't be shown there. They are proven by the Rust test and go on the Mac list (U28-M14).
+- Quit (app and engine). The run dir `/tmp/cloud/u28f` (47 MB) is left for the Lead.
+
+### Mac proof additions after U28-M13
+
+- **U28-M14, the hub and a stream across an engine restart, and a late engine.** On a Dev with a real engine (`zeron app launch --zgx --n 61`), open a chat's Device tab on an iOS Simulator.
+  1. Settings → Engine → Restart. The screen comes back by itself within a few seconds.
+  2. Power off from More, then Open again from the picker: it opens (before this fix, the picker bounced back).
+  3. Have something open a device for the chat (U28-M6's RPC): a tab opens.
+  4. Quit; start the app while the engine is stopped, then start the engine after 10 s or more. The Device tab leaves "Finding devices..." when the engine answers, with no spinner left; idle 10 s, 0 frames.
+- **U28-M15, nothing streams with the panel closed.** With a simulator playing something that moves (a video in Safari, or an animating app), close the panel (⌘R).
+  1. `zeron app frames` over 10 s: 0.
+  2. Activity Monitor: zeron-zgx's CPU at its idle level, against the open-panel level.
+  3. Reopen the panel: the step-2 overlay, then the live picture.
+  4. Switch to another panel tab and back: the same.
+- **U28-M16, input order.** On an iOS Simulator:
+  1. Drag fast in a long list: it follows, with no stuck touch after release.
+  2. In Safari's address bar type "Hello World" quickly: the capitals are right and Shift isn't stuck.
+  3. On Android, type and press Enter quickly: the order is kept.
+  4. The engine log shows one `SendHubDeviceInput` at a time.
+- **U28-M17, a stream the engine ends.** With a simulator's tab showing, shut the simulator down outside Zeron (`xcrun simctl shutdown <udid>`).
+  1. The tab says "Couldn't show the device's screen" with the engine's words and Try again, with no spinner. If the hub drops the session instead, the tab goes back to the picker; say which.
+  2. Idle 10 s: 0 frames.
+  3. Boot it again and press Try again: the picture returns.
+- **U28-M18, Settings → Voice idle.** Dictation on, the Microphone row shown: `zeron app frames` 10 s, which must be 0 (Linux mock: 0). Plug in a USB microphone: it is listed within 3 s. Unplug the chosen one: "Disconnected microphone" within 3 s.
+- **U28-M19, Voice's shortcut refusals with the Mac's keys.** Settings → Voice → Change Shortcut:
+  1. ⌘K: "⌘K is already assigned to Search." Check that no menu command ran while recording.
+  2. ⌘Enter and ⌘V: "… is reserved for the composer."
+  3. The Appshot hotkey, with Appshots on: "… in Settings → Appshots."
+  4. ⌥M: taken. Hold ⌥M in a draft: dictation (or "unavailable" on this build).
+  5. Back to ⌘D.
+- **U28-M20, landscape (finding 8, not fixed).** Rotate an iOS Simulator to landscape (Device → Rotate Left) while its tab shows. Record whether the picture is sideways and where a tap at each corner lands. That is the follow-up's evidence (gpui rotates by `display_rotation` and maps touch back).
+- **U28-M21, a zgx build without the recorder.** On a non-mock zgx build:
+  1. Settings → Voice reads "Dictation isn't available in this build of Zeron: it has no recorder, so nothing is downloaded." The switch is dimmed and doesn't turn on.
+  2. `du -sh ~/.zeron/models` (the engine's data dir) is unchanged after pressing it.
+  3. No composer shows a mic, and ⌘D in a draft does nothing special.
+  4. With gpui's model already in the folder, Speech model shows with Remove.
+  5. Compare with gpui's page on the same data, which can dictate.
+
+### Files changed in this pass
+
+- Host: `src/device.rs`, `src/voice.rs`.
+- UI:
+  - `ui/ds/dictation.luau`, `ui/ds/composer.luau`;
+  - `ui/screens/device/panel.luau`, `ui/screens/device/api.luau`;
+  - `ui/screens/panel/home.luau`, `ui/screens/panel/init.luau`;
+  - `ui/screens/settings/voice.luau`, `ui/screens/settings/device_hub.luau`.
+- Locales: `ui/locales/en.json` and `ui/locales/zh-Hans.json`, with the new keys:
+  - `settings.voice.dictation.no_recorder`;
+  - `settings.voice.shortcut.reserved`;
+  - `device.stream.failed`, `device.stream.ended`, `device.stream.retry`.
+
+  `ds.*` is unchanged, so `tools/i18n.py merge` was not needed.
+- Fixtures and tests:
+  - `ui/device_stub.luau` (`hold_input`, `let_input`, `reply_first`, `late_push`, `stream_fails`);
+  - `ui/voice_stub.luau` (`capable`, `no_recorder`, `old_host`, `short_limits`, `hang`);
+  - `ui/tests/device_tab.test.luau`, `device_hub.test.luau`, `voice.test.luau`, `panel_home.test.luau`.
+- Checklist: verdict cells of the rows touched in `### Device panel`, `### Device hub` and `### Voice` (both). "One minute limit and warning clock" is now `HAVE (clock colour Mac proof U28-M12)`.
+
+**v2 files changed:** `ui/templates/zeron-v2/screens/panel/init.luau` (the same body `visible` and Rename gate as the main copy). **Lead: bless** (`ZERON_V2_BLESS=1 cargo test --bin zeron-zgx zeron_v2_is_in_step`). The device_tab tests were not rerun against the v2 copy in this pass.
+
+### Not fixed, or left
+
+- 8, landscape rotation: see the table.
+- The hub's last state stays shown while the engine is away (until the next connection's watch answers); gpui does the same.
