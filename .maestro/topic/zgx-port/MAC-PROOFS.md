@@ -656,3 +656,80 @@ Run each on an isolated Dev bundle (`zeron app launch --zgx --mock --n 60`, or t
   4. On: it comes back on the next working tick.
   5. Read the Dev's engine `ui-settings.json` (never `~/.zeron`): `keepAwakeWhileWorking` follows the switch.
 - **U27c-M5 Frames while switching.** `zeron app frames` across a switch: the knob's slide only, then 0. Compare with the previous commit's idle on the same page.
+
+## U28 Device and Voice (from u28-report.md)
+
+- **U28-M1, PR #1223, to read on the Mac.** `gh pr view 1223 --repo zeronsh/zeron` and its diff. Look for anything it changes in `crates/ui/src/device_panel/**`, `shell/device_tabs.rs`, `settings/device_hub.rs`, `crates/ui/src/dictation/**`, `crates/voice*`, the hub's RPCs (`crates/proto/src/device_hub.rs`), or the dictation keys. Each change this port should follow goes to a follow-up.
+- **U28-M2, Device hub on a real engine.** A Dev (`zeron app launch --zgx --n 61`, its own data) with Xcode and the Android SDK.
+  1. Settings → Device hub → switch on. Watch Installing → Starting → Ready; the versions rows fill (Running, Required, Installed).
+  2. Check versions; Update when Required differs. A failed update says "Update failed".
+  3. Platform support reads Xcode and Android as gpui's on the same Mac. Refresh. Compare with gpui Dev 72's page.
+- **U28-M3, live stream, idle and rate.** On the Dev, open a chat → panel → Device → Open an iOS Simulator.
+  1. The screen shows within the loading's step 2.
+  2. `zeron app frames --target "Beta Dev 61"` over 10 s on the simulator's still home screen: must be 0 (the host shows a frame only when one arrives; check the engine sends none while still).
+  3. Scroll a list in the simulator's Settings app: record frames per second against gpui's tab on the same device.
+  4. Repeat on an Android emulator.
+- **U28-M4, touch and keys live.** On the open simulator:
+  1. Tap an app icon (opens), drag a list (scrolls).
+  2. Type "hello" in Safari's address bar (HID usages), Shift for capitals, Enter, Backspace, arrows.
+  3. On Android: text, Enter (66), Backspace (67), Home and Back.
+  4. Compare the pointer's place with what the device hits at the corners (fractions of the screen box).
+- **U28-M5, Save screenshot live.** Rail → Save screenshot. The toast names a path and the file exists. Memory note zeron-device-panel: hub 0.12.0's screenshot route returns 500 on Xcode 27, so check what the engine does there.
+- **U28-M6, agent-opened device.** In a chat whose tab isn't open, have something else open a device for that chat: the engine RPC `OpenHubDevice { chatId, deviceId, platform }` from `python3 -I apps/zgx/scripts/smoke_rpc.py <port> <data> OpenHubDevice '{…}'`, or a cheap-model agent with device access (Haiku; name its turns and tokens). A Device tab opens in that chat, once. With that chat shown, the panel opens.
+- **U28-M7, SSH device host.** Add host with a reachable Mac (name, `me@host`, identity file, port). Test connection lists its checks; the host's status shows in the picker's notes and its devices group as "<host> · iOS Simulators". Remove.
+- **U28-M8, model download.**
+  1. Settings → Voice → Dictation on. 670 MB downloads with progress (compare its rate with gpui's).
+  2. Cancel mid-way: "Download cancelled.", no `.part` left in `~/.zeron/models/parakeet-tdt-0.6b-v3-int8`.
+  3. Again to the end: Speech model shows; gpui's Voice page on the same data reads it as installed (one folder for both).
+  4. Remove: the folder is gone.
+- **U28-M9, mic and dictation live.**
+  1. With the model here the composer's mic shows. Holding it on the zgx host says "Dictation unavailable" until crates/voice is wired: confirm the words.
+  2. Once wired (follow-up): hold, speak, release; the words land at the draft's end.
+  3. A microphone unplugged while chosen reads "Disconnected microphone" within 3 s.
+  4. The macOS permission prompt and its refusal's line.
+- **U28-M10, Codex voice rows.** With another device of yours online that has remote voice: it's selectable; offline, disabled with "Offline"; an older build reads "Update". The style list matches gpui's.
+- **U28-M11, ⌘D held on a real keyboard.** In the composer, hold ⌘D: listening (or unavailable) at once, key repeat doesn't restart it; release finishes. Tap ⌘D: "Hold to dictate". A shell shortcut rebound to ⌘D is refused naming Voice.
+- **U28-M12, shots, both themes, gpui beside zgx.** Save under `shots/u28-*`:
+  - Settings → Device hub and Settings → Voice;
+  - the Device tab's wizard, picker, loading and screen;
+  - the composer's status line and its dot;
+  - the dictation track's clock in its last ten seconds.
+  Sample the card and text colours against gpui Dev 72 and name the differences.
+- **U28-M13, Settings list at Reina's window size.** The list scrolls with its fades, every page reachable, the open page's row visible after opening a page from the palette.
+
+## U29 cutover preparation (from u29-report.md)
+
+- **U29-M1: a migrated copy of Reina's real settings opens on a Dev.** Never `~/.zeron` itself; only copies.
+  1. `S=/tmp/u29-real; mkdir -p $S/data $S/home`; `cp ~/.zeron/ui-settings.json $S/data/`; `cp ~/.zeron/composer-drafts.json $S/data/ 2>/dev/null; cp -R ~/.zeron/composer-drafts $S/data/ 2>/dev/null` (read only).
+  2. Build debug: `cd apps/zgx && ZIG=/opt/homebrew/opt/zig@0.16/bin/zig cargo build` (debug: the switch is read only there). Engine: `cargo build -p zeron --bin zeron-engine` at the root, `cp target/debug/zeron-engine $S/`.
+  3. Launch as `scripts/run-zgx-dev.sh` does but with the debug binary and the switch: `env -u ZERON_APP -u ZERON_DATA_DIR -u ZERON_EDGE_URL -u ZERON_IPC_PORT -u ZERON_MANAGED_ENGINE -u ZERON_ORIGIN -u ZERON_WORKOS_CLIENT_ID HOME=$S/home ZERON_ZGX_SHELL_RUN_DIR=$HOME/.zeron/run ZERON_DEV_APP_NAME="Zeron Beta Dev 61" ZERON_ZGX_ENGINE_PORT=49861 ZERON_ZGX_ENGINE_DATA=$S/data ZERON_ZGX_ENGINE_HOME=$S/home ZERON_ZGX_ENGINE_BIN=$S/zeron-engine ZERON_ZGX_EDGE=http://127.0.0.1:9 ZERON_ZGX_NO_BROWSER=1 ZERON_ZGX_MOCK=1 ZERON_ZGX_MIGRATE=1 apps/zgx/target/debug/zeron-zgx main --inspect 2> $S/app.log`. Never sign in.
+  4. Check: `grep migration $S/app.log` (count carried); read `"$S/home/Library/Application Support/zeron-zgx/migrated-from-zeron.json"`: `written`, `no_home`, and `unknown` must be `[]` (an unknown key is a key gpui writes that the table lacks: add its row). Open Settings General, Chat, Appearance, Files, Shortcuts, Appshots, Voice, and compare each value with gpui's Settings (Zeron.app); save `shots/u29-M1-<page>.png` with `zeron app snapshot --target "Zeron Beta Dev 61" --path <abs>`. Confirm `diff ~/.zeron/ui-settings.json $S/data/ui-settings.json` is empty (nothing written back). Quit, relaunch with the same command: no `migration:` line.
+  5. With Reduce motion On in Reina's file: the rail shows (the fix above).
+- **U29-M2: the cutover feature's identity, a debug build against a scratch engine.** `cargo build --features cutover` (debug). Start an engine by hand on a scratch port and data: `HOME=$S/home ZERON_DATA_DIR=$S/data2 ZERON_IPC_PORT=49862 ZERON_EDGE_URL=http://127.0.0.1:9 ZERON_WORKOS_CLIENT_ID= $S/zeron-engine &` (with a copy of the settings in `$S/data2`). Launch `env HOME=$S/home ZERON_DATA_DIR=$S/data2 ZERON_IPC_PORT=49862 apps/zgx/target/debug/zeron-zgx` (no inspect: the beta reads no arguments). Expect: it attaches (a debug cutover never starts an engine), migrates without the switch (log line, marker under `$S/home/Library/Application Support/zeron/`), About says "Zeron updates itself" only if packaged (here it is not: dev wording) and Version info's Copy says `App: Zeron 0.2.132`. Never sign in; quit both.
+- **U29-M3: the packaged identity.** `apps/zgx/scripts/package-zgx-cutover.sh` (ad-hoc signed is enough; a release build: only with Reina's go). Check `plutil -p target/package-zgx/Zeron.app/Contents/Info.plist` (CFBundleIdentifier `sh.zeron.app`, name Zeron, URL scheme `zeron`, LSMinimumSystemVersion 13.0), Finder icon is Zeron's, `open zeron://…` reaches it, a second `open` focuses the one running (single instance), and it attaches to / starts the engine on 27654 with `~/.zeron`. Run it only with Zeron.app (gpui) quit, and only with Reina present: it is the real app and data.
+- **U29-M4: a real update.** On the packaged cutover app with an older version in place, Check for Updates… offers the fork's newest release, downloads, Restart to update installs and reopens on it; with `autoUpdate` true in ui-settings.json it downloads by itself and installs on quit; Release notes opens `github.com/ReinaMacCredy/zeron/releases/tag/v<newest>`. Reina's call (it installs over Zeron.app).
+- **U29-M5: shots and pixels.** Take U29-M1's Settings pages side by side with gpui's for the same file; sample accent and theme colours; idle `zeron app frames` 10 s on the Dev with a migrated file (expect 0 with nothing focused).
+- **U29-M6: the updater on today's feed, no install.**
+  1. Launch the packaged cutover app (U29-M3) with `ZERON_AUTO_UPDATE` unset and gpui's `autoUpdate: true`.
+  2. Open About & updates and press Check for Updates….
+  3. Note what is offered: today it is gpui's next release, which is why the feed must mark zgx builds.
+  4. Do not press Download. Wait 2 min: the log has no `updates: … staged` line and About's flow stays idle.
+  5. Quit: the log has no `installed … on quit` line.
+  6. Reina present; never sign in.
+- **U29-M7: the released cutover app owns its engine.** On the packaged app with Reina present (it is the real engine and account):
+  - (a) Signed out on a local workspace, sign in. The log says `signed in on a local workspace; starting it again to sync`, and the engine comes back synced.
+  - (b) With the app open and idle, replace `Zeron.app/Contents/MacOS/Zeron Engine` with a newer build. Within 60 s the log says `older than the one on disk`, and the idle engine restarts onto the new one. Compare `ps -o lstart -p $(cat ~/.zeron/engine.lock)` before and after.
+  - (c) Restart engine from the rail, on an engine the gpui app started: it restarts and is not refused.
+- **U29-M8: carried drafts across launches.**
+  1. Set up U29-M1 with a real `composer-drafts.json` copy holding at least two chats' drafts.
+  2. Launch with `ZERON_ZGX_MIGRATE=1`, then quit without sending. `migrated-drafts.json` lists them.
+  3. Relaunch (no `migration:` line): the drafts are back, each once.
+  4. Send one and clear another, then quit and relaunch: only the rest come back.
+  5. When the last is sent, `migrated-drafts.json` is gone.
+  6. Check the marker's `drafts_left` and `not_carried` against Reina's file.
+- **U29-M9: the package script's own target dir.**
+  1. Note the mtime of `apps/zgx/target/release/zeron-zgx`.
+  2. Run U29-M3.
+  3. The interface is built at `apps/zgx/target/package-zgx-cutover/release/zeron-zgx`, and `target/release/zeron-zgx`'s mtime is unchanged.
+  4. Note the new target dir's size.
+
