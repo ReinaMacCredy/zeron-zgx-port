@@ -1,6 +1,0 @@
-list before: 1 app(s)
-refused after 128 ECONNREFUSED
-list while the app is stopped and the queue full:  app(s)
-process alive: 58860
-list after continue:  app(s)
-socket still answers: {"data":[{"height":949,"id":"main","popups":[],"title":"","width":1512}],"ok":tr

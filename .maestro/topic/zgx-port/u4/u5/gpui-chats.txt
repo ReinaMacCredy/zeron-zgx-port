@@ -1,2 +1,0 @@
-000a u5 full (absent: default full-access) claude-code haiku
-000b u5 ask supervised claude-code haiku

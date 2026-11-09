@@ -1,5 +1,0 @@
-crates/ui/src/agent_profiles.rs
-crates/ui/src/pickers.rs
-crates/ui/src/pickers/compact.rs
-crates/ui/src/pickers/level_slider.rs
-crates/ui/src/pickers/profiles.rs

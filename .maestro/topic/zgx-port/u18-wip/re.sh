@@ -1,2 +1,0 @@
-#!/bin/bash
-cd /private/tmp/claude-501/-Users-reinamaccredy-Code-zeron-fork/e1e8f0cb-9248-4500-9fd3-98322f7a1570/scratchpad/u18; ./z.sh quit >/dev/null 2>&1; python3 -c "import time;time.sleep(1.5)"; ./launch.sh /private/tmp/claude-501/-Users-reinamaccredy-Code-zeron-fork/e1e8f0cb-9248-4500-9fd3-98322f7a1570/scratchpad/u18/tree/ui ZERON_ZGX_MOCK_CATALOG=/private/tmp/claude-501/-Users-reinamaccredy-Code-zeron-fork/e1e8f0cb-9248-4500-9fd3-98322f7a1570/scratchpad/u18/catalog.json "$@"; python3 -c "import time;time.sleep(3)"

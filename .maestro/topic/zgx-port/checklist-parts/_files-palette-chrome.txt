@@ -1,7 +1,0 @@
-crates/ui/src/app_menus.rs
-crates/ui/src/notice.rs
-crates/ui/src/popover.rs
-crates/ui/src/popover/contained.rs
-crates/ui/src/popover/hover_intent.rs
-crates/ui/src/shell/command_palette.rs
-crates/ui/src/toast.rs

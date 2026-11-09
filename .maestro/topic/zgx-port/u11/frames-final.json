@@ -1,8 +1,0 @@
-{
- "tab_switch_8": "29 frames, every 17.56 ms (median), longest gap 257.32 ms, 9 over 1.5 frames; work 10.99 ms median, 32.06 ms p95, 35.99 ms most (frame 1343)",
- "tab_switch_again_8": "14 frames, every 29.26 ms (median), longest gap 263.43 ms, 6 over 1.5 frames; work 14.52 ms median, 29.03 ms p95, 29.03 ms most (frame 1378)",
- "tab_close_3": "49 frames, every 8.49 ms (median), longest gap 276.82 ms, 13 over 1.5 frames; work 6.40 ms median, 11.28 ms p95, 12.74 ms most (frame 1396)",
- "tab_open_3": "60 frames, every 9.35 ms (median), longest gap 543.65 ms, 11 over 1.5 frames; work 7.51 ms median, 15.61 ms p95, 30.71 ms most (frame 1475)",
- "tab_drag": "89 frames, every 10.90 ms (median), longest gap 37.28 ms, 21 over 1.5 frames; work 6.74 ms median, 12.28 ms p95, 17.09 ms most (frame 1496)",
- "idle_10s": "0 frames: nothing to pace (did anything change there? a target that doesn't scroll or move draws nothing new)"
-}

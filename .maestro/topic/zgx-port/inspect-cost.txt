@@ -1,6 +1,0 @@
-plain pid=20520 rss15s=258MB rss45s=257MB cpu15s=  0:01.98 cpu45s=  0:01.99
-inspect pid=23223 rss15s=259MB rss45s=259MB cpu15s=  0:01.90 cpu45s=  0:01.92
-plain pid=25927 rss15s=257MB rss45s=257MB cpu15s=  0:02.02 cpu45s=  0:02.05
-inspect pid=28468 rss15s=266MB rss45s=266MB cpu15s=  0:02.00 cpu45s=  0:02.00
-plain pid=30825 rss15s=273MB rss45s=273MB cpu15s=  0:02.04 cpu45s=  0:02.11
-inspect pid=32908 rss15s=273MB rss45s=273MB cpu15s=  0:01.53 cpu45s=  0:01.54

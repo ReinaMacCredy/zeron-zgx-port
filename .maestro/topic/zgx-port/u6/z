@@ -1,3 +1,0 @@
-#!/bin/bash
-# A private run folder holding only Dev 61's descriptor: something removed the shared one while the app kept running.
-HOME=/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev61/driver-home exec /Users/reinamaccredy/Code/zeron-fork/target/debug/zeron app "$@" --target "Beta Dev 61"
