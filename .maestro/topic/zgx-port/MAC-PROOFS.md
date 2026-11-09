@@ -629,3 +629,30 @@ Run each on an isolated Dev bundle (`zeron app launch --zgx --mock --n 60`, or t
   1. Type "hello world" in a1 and click before "world". Select in a1's reply and press Mention: the line lands at the caret in a1's draft, the window composer keeps a1, and a2's draft is untouched.
   2. Select in a2 and press Mention: a2 becomes focused, and the line lands in a2's draft, in the window composer.
   3. Switch back to a1: a1's draft is as left.
+
+## U27c built-in plugins (from u27c-report.md)
+
+- **U27c-M1 The list.**
+  1. Dev 60 (`zeron app launch --zgx --mock --n 60`), Settings → Plugins.
+  2. Shot dark and light: `shots/u27c-m1-plugins-{dark,light}.png`. Compare with `mock/after-merge.html` section 3: order, words, Built-in tag, switch.
+  3. Sample the tag's ink and outline against the version badge, and the row tiles against Git's.
+  4. Switch the language to 简体中文 and shoot `shots/u27c-m1-plugins-zh.png`.
+- **U27c-M2 Usage off and on.**
+  1. On Dev 60, `zeron app mark a`, then turn Usage off: the rail ring and Settings → Usage go.
+  2. `zeron app frames --since a` over 10 s idle: must be 0.
+  3. Turn it on: the ring is back with no reload (the inspector's `reloads`: none new).
+  4. Quit and relaunch Dev 60: an off switch stays off.
+  5. Shots `shots/u27c-m2-usage-{off,on}.png`.
+- **U27c-M3 Each door, by hand.**
+  1. **Review** (set Settings → Code review to Mock first): the header button goes and comes back.
+  2. **Appshots:** with Appshots' Enable on, turn the built-in off. ⌃⌥Space captures nothing, Settings → Appshots is gone, and Shortcuts has no Appshot row. On again: the shortcut captures.
+  3. **Predictions:** U15's fake local endpoint, with Show predictions on. A ghost text shows; built-in off, it goes, and the engine log shows no further prediction one-shot after a turn.
+  4. **Browser annotate:** a browser tab with a page. Off: no Annotate toggle, ⌘⇧I does nothing, the palette has no "Annotate Element", and the View menu item is inert.
+  5. **Voice:** off, no mic in a chat's composer and a side chat lane's.
+- **U27c-M4 Keep awake.**
+  1. Dev 60, with `ZERON_MOCK_DELAY_MS=20000` on its engine. Send on a mock chat.
+  2. While it works, `pgrep -fl caffeinate` shows the hold.
+  3. Turn Keep awake off: the hold goes within the engine's 30 s tick.
+  4. On: it comes back on the next working tick.
+  5. Read the Dev's engine `ui-settings.json` (never `~/.zeron`): `keepAwakeWhileWorking` follows the switch.
+- **U27c-M5 Frames while switching.** `zeron app frames` across a switch: the knob's slide only, then 0. Compare with the previous commit's idle on the same page.
