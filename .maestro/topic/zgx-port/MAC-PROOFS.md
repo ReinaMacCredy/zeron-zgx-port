@@ -733,3 +733,37 @@ Run each on an isolated Dev bundle (`zeron app launch --zgx --mock --n 60`, or t
   3. The interface is built at `apps/zgx/target/package-zgx-cutover/release/zeron-zgx`, and `target/release/zeron-zgx`'s mtime is unchanged.
   4. Note the new target dir's size.
 
+- **U28-M14, the hub and a stream across an engine restart, and a late engine.** On a Dev with a real engine (`zeron app launch --zgx --n 61`), open a chat's Device tab on an iOS Simulator.
+  1. Settings → Engine → Restart. The screen comes back by itself within a few seconds.
+  2. Power off from More, then Open again from the picker: it opens (before this fix, the picker bounced back).
+  3. Have something open a device for the chat (U28-M6's RPC): a tab opens.
+  4. Quit; start the app while the engine is stopped, then start the engine after 10 s or more. The Device tab leaves "Finding devices..." when the engine answers, with no spinner left; idle 10 s, 0 frames.
+- **U28-M15, nothing streams with the panel closed.** With a simulator playing something that moves (a video in Safari, or an animating app), close the panel (⌘R).
+  1. `zeron app frames` over 10 s: 0.
+  2. Activity Monitor: zeron-zgx's CPU at its idle level, against the open-panel level.
+  3. Reopen the panel: the step-2 overlay, then the live picture.
+  4. Switch to another panel tab and back: the same.
+- **U28-M16, input order.** On an iOS Simulator:
+  1. Drag fast in a long list: it follows, with no stuck touch after release.
+  2. In Safari's address bar type "Hello World" quickly: the capitals are right and Shift isn't stuck.
+  3. On Android, type and press Enter quickly: the order is kept.
+  4. The engine log shows one `SendHubDeviceInput` at a time.
+- **U28-M17, a stream the engine ends.** With a simulator's tab showing, shut the simulator down outside Zeron (`xcrun simctl shutdown <udid>`).
+  1. The tab says "Couldn't show the device's screen" with the engine's words and Try again, with no spinner. If the hub drops the session instead, the tab goes back to the picker; say which.
+  2. Idle 10 s: 0 frames.
+  3. Boot it again and press Try again: the picture returns.
+- **U28-M18, Settings → Voice idle.** Dictation on, the Microphone row shown: `zeron app frames` 10 s, which must be 0 (Linux mock: 0). Plug in a USB microphone: it is listed within 3 s. Unplug the chosen one: "Disconnected microphone" within 3 s.
+- **U28-M19, Voice's shortcut refusals with the Mac's keys.** Settings → Voice → Change Shortcut:
+  1. ⌘K: "⌘K is already assigned to Search." Check that no menu command ran while recording.
+  2. ⌘Enter and ⌘V: "… is reserved for the composer."
+  3. The Appshot hotkey, with Appshots on: "… in Settings → Appshots."
+  4. ⌥M: taken. Hold ⌥M in a draft: dictation (or "unavailable" on this build).
+  5. Back to ⌘D.
+- **U28-M20, landscape (finding 8, not fixed).** Rotate an iOS Simulator to landscape (Device → Rotate Left) while its tab shows. Record whether the picture is sideways and where a tap at each corner lands. That is the follow-up's evidence (gpui rotates by `display_rotation` and maps touch back).
+- **U28-M21, a zgx build without the recorder.** On a non-mock zgx build:
+  1. Settings → Voice reads "Dictation isn't available in this build of Zeron: it has no recorder, so nothing is downloaded." The switch is dimmed and doesn't turn on.
+  2. `du -sh ~/.zeron/models` (the engine's data dir) is unchanged after pressing it.
+  3. No composer shows a mic, and ⌘D in a draft does nothing special.
+  4. With gpui's model already in the folder, Speech model shows with Remove.
+  5. Compare with gpui's page on the same data, which can dictate.
+
