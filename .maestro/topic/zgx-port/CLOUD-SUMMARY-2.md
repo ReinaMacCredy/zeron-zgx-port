@@ -2,7 +2,7 @@
 
 Branch `zgx-port-cloud-138`, from `5e362b5` (Reina's main `5d6c083fa` plus the upstream v0.2.138 merge `225207d`). Linux cloud container, mock only: no real model, no sign-in, no zgx core change, no `crates/**` change. Each unit followed CLOUD-HANDOFF's loop (brief, fresh delegate, independent review where required, Lead's own full run, commit). Detail per unit in `NOTES.md` Current State and `uNN-report.md` / `uNN-review.md`.
 
-**Push: not done.** Every `git push origin zgx-port-cloud-138` from the first commit (`2d2636d`) on was refused by this session's auto mode classifier. Nothing was worked around. All commits below are local to the cloud container until Reina allows the push (a permission rule for that command) or pushes it.
+**Push: done.** The auto mode classifier refused `git push origin zgx-port-cloud-138` from the first commit (`2d2636d`) on; nothing was worked around. After Reina approved ("duyệt push"), the branch was pushed up to `5456695`.
 
 ## Machine
 
@@ -34,7 +34,7 @@ Notes commits: ed3f0f8, d1e1105, e08a301, 70c9dfe, bc8eb15.
 
 ## What the Mac must run (`MAC-PROOFS.md`)
 
-1. Bring the branch home with the AGENTS.md merge gate (after the push).
+1. Bring the branch home with the AGENTS.md merge gate.
 2. Both suites from `apps/zgx` against the Mac's own list (the Mac's main before the merge was 1396 / 4), M138-M12.
 3. The new sections of `MAC-PROOFS.md`, in order: M138-M1 to M12 and M138-S1 to S3 (composer, Work in, update stack, side chat, Organize Inbox, idle frames, iOS and Android builds, crates), U27a-M1 to M11, U27b-M1 to M11, U27d-M1 to M6, U27e-M1 to M5, U27f-M1 to M10, U27c-M1 to M5, U28-M1 to M21 (M1: read upstream #1223), U29-M1 to M9 (M1: the run against a copy of Reina's real `ui-settings.json`, never `~/.zeron` itself).
 4. Named changes outside `apps/zgx`, rows left PARTIAL until then:
@@ -64,7 +64,7 @@ Reina's one acceptance covers `NOTES.md` "Acceptance list"; this stretch added: 
 
 ## Incidents
 
-- **Push refused** by the auto mode classifier from the first commit on (above).
+- **Push refused** by the auto mode classifier from the first commit on, until Reina approved; then pushed (above).
 - **Container restart** (2026-11-09, exit 137) while U28 and U29 delegates both built and ran full suites: both lost their in-memory state; the Lead committed the tree as WIP `cad2f88` and fresh delegates resumed each unit from disk. Rule added: one full suite at a time.
 - **Disk**: about 30 GB at the start; `cargo test --tests` leaves a ~580 MB temp dir per run (`tests/cli.rs`), and the guard refused sweeping `/tmp`, so about 6 GB of those stay in `/tmp/zgx-cli-helper-*`; later runs used `TMPDIR=/tmp/cloud/tmp`. The Lead freed incremental dirs, stale test binaries and engmini's intermediates.
 - **A real reviewer was reachable from a mock chat** (U27b's delegate found it; the machine has a `claude` CLI): fixed in U27b's review pass, and a cloud rule says to set Code review to Mock on any cloud Dev.
