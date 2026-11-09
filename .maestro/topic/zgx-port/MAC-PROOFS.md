@@ -605,3 +605,27 @@ Run each on an isolated Dev bundle (`zeron app launch --zgx --mock --n 60`, or t
   2. Type `/` and click a sidebar row or a transcript button. Expect the menu to close, and the click to act.
 
   Both themes are not needed.
+
+## U27f transcript selection pill (from u27f-report.md)
+
+- **U27f-M1 pill look.** zgx Dev 60 (`zeron app launch --zgx --mock --n 60`), a mock chat with a reply ("hello mock"). Drag over the reply's first line from mid-word to near its end. Shots `shots/u27f-m1-pill-{dark,light}.png`. The pill should be 32 high, 6 under the selection's last line, its right edge at the selection's end, with words of 26 and a hair inset. Sample its fill and edge beside Jump to latest, which uses the same menu glass, and over busy text in both themes. Then turn Settings > Appearance transparency off: the pill turns solid. Name any part that is hard to read ("no hard-to-read transparency"). Then select at the bottom line above the composer: the pill moves over the first line. Then select in a narrow side chat (panel 360 wide): the pill stays 8 inside.
+- **U27f-M2 motion.** Same Dev. Run `zeron app frames` during a selection: the pill fades in and rises 4 over 160 ms. Scroll while it shows: it fades out in 90 ms where it stood, with no jump. Select again without clicking elsewhere: the old pill fades as the new one rises. Turn on Settings > Reduce motion: the pill fades with no rise. Record the frame counts beside the Linux numbers (12 for drag plus fade-in, 7 for fade-out). Report the feel to Reina against the mockup `mock/selection-merge.html`.
+- **U27f-M3 keys.** After a mouse drag, the pill shows no focus ring. Tab rings Mention, then Add to chat, then Ask in side chat. Enter on Add to chat opens the comment input, focused. Escape puts the pill away and leaves the selection highlighted. Type "a" with the pill showing: "a" lands in the composer, both on the chat page and in a side chat (Ctrl+;), with no character lost.
+- **U27f-M4 splits and preview.** Open a split (the tree split) with two chats. Select in the pane that does not have focus and press Mention: the line goes into that pane's chat's draft, its composer takes the keys, and the other chat's draft is untouched. Then press Add to chat there: the badge and chip go on that chat. Open a `.md` in the right pane (Files, rendered), select and press Mention: `> docs/<file>.md: …` lands in the chat's draft.
+- **U27f-M5 Mention end to end.** Type "Look at this: why?", click before "why?", select a long reply paragraph and press Mention. The line lands between, with the caret after it. Send on the mock chat. The bubble shows the quote block in full, and the engine's prompt (Dev engine log) has `> Mock 1:` and then the whole passage. Open the same chat in gpui Dev 72: the zgx message reads as a plain `>` quote.
+- **U27f-M6 idle.** `zeron app frames` over 10 s idle with a badge and nothing focused, over 10 s with the pill shown, and over 10 s after Escape with the selection kept. All must be 0. Baseline at `3ef8ebb`.
+- **U27f-M7 keys after the pill.** zgx Dev 60, a mock chat with a reply.
+  1. Chat page. Select in the reply, press Escape, then type "abc" at once: "abc" lands in the composer with no character lost. Do the same after a scroll dismissal, and after Tab to Mention then Escape.
+  2. Copy a passage (Cmd+C), select again, and press Cmd+V with the pill showing: it pastes into the composer at once. Do it again after Escape.
+  3. Tab to Add to chat and press Space: the comment input opens, and no space is typed in the composer.
+  4. Side chat (Ctrl+;): the same three steps; the letters land in the side chat's composer.
+  5. Split (two mock chats, a1 focused): select in a1 and press Escape; the focused pane stays a1. Tab to Mention, then Escape: still a1. Then press Add to chat in a1, type "why" and press Enter: the comment gets it, and a1's line gets badge 1.
+- **U27f-M8 input method's first key.** Same Dev, Vietnamese Telex.
+  1. Select in a reply and, with the pill showing, type "dd": the composer shows "đ".
+  2. Repeat after Escape.
+  3. Compare with no selection at all (base type to focus). Any difference between the three is the pill's. If all three lose it, that is type to focus's and pre-existing.
+- **U27f-M9 a streaming reply.** In a mock chat whose reply streams for a few seconds (the mock harness's long reply), select in an earlier message while the transcript follows the end. The pill goes at once: upstream's "a scroll takes it away", because the follow moves the offset. Show Reina and ask whether to keep this rule or change it to "only a person's scroll", with the pill riding the follow (the review's low 7). Record the choice in DECISIONS.
+- **U27f-M10 split Mention.** Split with two mock chats.
+  1. Type "hello world" in a1 and click before "world". Select in a1's reply and press Mention: the line lands at the caret in a1's draft, the window composer keeps a1, and a2's draft is untouched.
+  2. Select in a2 and press Mention: a2 becomes focused, and the line lands in a2's draft, in the window composer.
+  3. Switch back to a1: a1's draft is as left.
