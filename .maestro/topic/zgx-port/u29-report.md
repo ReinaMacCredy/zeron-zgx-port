@@ -30,7 +30,7 @@ Added or fixed this session:
 ### 1. Settings migration (`src/migration.rs`)
 
 - Runs once, at the main window's opening, when the build `migrates` (cutover) or a debug build has `ZERON_ZGX_MIGRATE=1`. Reads the engine data dir's `ui-settings.json` (the shipping app's), writes `ui.persist` files into this app's folder, writes the marker `migrated-from-zeron.json` there (what was written, the theme, draft count, every no-home key with its reason, and any unknown key).
-- `TABLE`: every key of crates/ui `UiSettings` (checked against `crates/ui/src/settings.rs:1794` struct, 132 fields plus the legacy `accentColor`) and the legacy keys it still reads, each with a `Persist` home, `InPlace` (zgx reads `ui-settings.json` itself: notifications, `autoUpdate`, `keepAwakeWhileWorking` per U27c, `onboardingCompleted`), `ThemeChoice` (engine's `theme-choice.json`), or `None(reason)`. 92 keys land from today's fixture; 39 have no home, each with a reason (e.g. `splitRatio`: a split's ratios are each tab's own here).
+- `TABLE`: every key of crates/ui `UiSettings` (checked against `crates/ui/src/settings.rs:1794` struct, 125 fields plus the legacy `accentColor`) and the legacy keys it still reads, each with a `Persist` home, `InPlace` (zgx reads `ui-settings.json` itself: notifications, `autoUpdate`, `keepAwakeWhileWorking` per U27c, `onboardingCompleted`), `ThemeChoice` (engine's `theme-choice.json`), or `None(reason)`. 92 keys land from today's fixture; 39 have no home, each with a reason (e.g. `splitRatio`: a split's ratios are each tab's own here).
 - Never overwrites a value zgx holds unless it equals zgx's default; a carried value equal to zgx's default is not written (so a later default follows). The beta's "a set touched is left whole" rule for the frame and the art is kept.
 - Older shapes, as crates/ui `load` and `migrated` read them: `filesEditorFontSize` → `codeFontSize`; `pullRequestDestination` → `pullRequestOpenIn`; `soundEnabled` → `appshotSoundEnabled`; `accentColor` names (violet/indigo/red/purple → zeron, teal → cyan) when `accent` is the theme's; keymaps from before Save File (Cmd+S / Cmd+B were defaults); `mathSize` non-numbers ignored; `skillsInSlashMenu` → every agent's completion.
 - Clamps: conversation width 560 to 1200 (carried_settings), frost tint 0.5–1, backdrop 0.1–1, math size to zgx's steps, text sizes to zgx's steps, right pane at least 360.
@@ -129,3 +129,248 @@ Host `cargo test -j2 --no-fail-fast --tests` (`/tmp/cloud/u29-host.log`) and UI 
 - **U29-M3: the packaged identity.** `apps/zgx/scripts/package-zgx-cutover.sh` (ad-hoc signed is enough; a release build: only with Reina's go). Check `plutil -p target/package-zgx/Zeron.app/Contents/Info.plist` (CFBundleIdentifier `sh.zeron.app`, name Zeron, URL scheme `zeron`, LSMinimumSystemVersion 13.0), Finder icon is Zeron's, `open zeron://…` reaches it, a second `open` focuses the one running (single instance), and it attaches to / starts the engine on 27654 with `~/.zeron`. Run it only with Zeron.app (gpui) quit, and only with Reina present: it is the real app and data.
 - **U29-M4: a real update.** On the packaged cutover app with an older version in place, Check for Updates… offers the fork's newest release, downloads, Restart to update installs and reopens on it; with `autoUpdate` true in ui-settings.json it downloads by itself and installs on quit; Release notes opens `github.com/ReinaMacCredy/zeron/releases/tag/v<newest>`. Reina's call (it installs over Zeron.app).
 - **U29-M5: shots and pixels.** Take U29-M1's Settings pages side by side with gpui's for the same file; sample accent and theme colours; idle `zeron app frames` 10 s on the Dev with a migrated file (expect 0 with nothing focused).
+
+## After review
+
+The fixes for the 11 findings in `u29-review.md`, following the Lead's rulings. Working tree only: nothing committed or pushed, no Dev launched, no full suite run (the Lead runs those), no release build, no version bump. Each fix has a test that went red with the fix broken and green with it restored (three rounds of breaks, listed under each finding). The section above is kept as it was, apart from the field count, which is now 125 fields plus `accentColor`. Where the two disagree, this section is the current one.
+
+Checks run from `apps/zgx`, with `TMPDIR=/tmp/cloud/tmp`, the seven `ZERON_*` variables unset, and `-j2`:
+
+- `cargo test --bin zeron-zgx -- migration identity about:: engine::manager engine_update dev:: carried_settings auth`: 47 passed.
+- The same with `--features cutover`: 47 passed.
+- `cargo check --bin zeron-zgx` with no feature, with `cutover` and with `beta`: OK, 16 warnings each, all pre-existing, none in a touched file. I used `check` instead of `build` so the `target/debug/zeron-zgx` binary that U28's Dev runs is never overwritten by a cutover binary.
+- No Luau file changed, so no `zgx test ui` was run. My runs left nothing in `/tmp/cloud/tmp`. The `zgx-test-storage-10229-0` there was already present before my runs.
+
+### 1. Quick capture and Appshot chords (medium)
+
+**What changed.** `src/migration.rs`:
+
+- `default_combo(field, mac)` now holds gpui's real defaults for each platform:
+  - Quick capture: `option-option` on the Mac, `none` elsewhere (crates/ui `default_quick_capture`).
+  - Appshot: `command-command` on the Mac, `mod-alt-space` elsewhere (`default_combo_on`).
+  - The older listed spellings stay. The invented `cmd-cmd` and `both-cmd` are gone.
+- `combo` returns none for a key that is only a modifier (as a double-tap chord is) and for `none`.
+- `keymap(map, mac)` returns `Keys { bound, appshot, left }`. A chord zgx can't bind is never written. It goes into the marker's new `not_carried` map as `keymap.<id>` with its value and the reason.
+- A Quick capture cleared to `none` (not the default on the Mac) is carried as zgx's `""`.
+- An Appshot shortcut set to `none` is named instead, because zgx's Appshots always have a shortcut (`appshots.configure` ignores `""`).
+- On the Mac, gpui reads a recorded pre-chord Appshot key as its default (crates/ui `migrated`), so the migration does the same.
+- The runtime uses `cfg!(target_os = "macos")`.
+- The fixture `v0.2.132.json` now carries the Mac's real defaults: `quickCapture: option-option` and `captureAppshot: command-command`.
+
+**Tests.**
+
+- `the_other_interface_s_defaults_on_each_platform_stay_defaults` (new): both platforms' defaults, the Mac's other chords, the pre-chord key, `none` for each, `saveFile` and `toggleTray`.
+- `combinations_read_as_this_app_writes_them`: now also checks chords and `none`.
+- `today_s_file_lands_whole`: no `shell.quick_capture` and no `appshots_shortcut` written.
+- Falsified both ways:
+  - With the old `combo`, `today_s_file_lands_whole` failed with `"shell.quick_capture": "alt+option"`, which is the reviewed bug, and the two other tests failed.
+  - With `option-option` dropped from the Mac's defaults, the defaults test failed.
+
+### 2. A debug cutover build migrates and updates itself (medium)
+
+**What changed.**
+
+- `src/identity.rs`: `updates_itself` and `migrates` follow `release`, as `starts` already did.
+- `src/migration.rs`: `asked(identity, switch)` means a debug build migrates only with `ZERON_ZGX_MIGRATE=1` (it read `!= "0"` before).
+- `src/about.rs`: `app_feed` gives a debug cutover build no app updater.
+- About still shows `App: Zeron` and the fork's release notes for any cutover build, because it now follows `build`.
+- `src/main.rs` (wiring): the beta's per-launch carry now runs only in the beta build. Before, `!migrates` would have made it run in a debug cutover build.
+
+**Tests.**
+
+- `identity::tests::each_build_is_the_app_it_says`: a debug cutover build neither updates itself nor migrates, and keeps the Zeron ids.
+- `migration::tests::a_debug_zeron_app_migrates_only_when_asked` (new): covers both cases, plus `0`, the beta and dev.
+- `about::update_tests::the_zeron_app_updates_itself_from_the_fork_s_releases`: a debug cutover build has no feed.
+- Falsified: with `migrates: true`, the identity test and the asked test failed.
+
+### 3. The updater could install gpui over itself (medium)
+
+**What changed.** `src/about.rs`:
+
+- `automatic` is now `updates_itself && ZERON_AUTO_UPDATE`. gpui's `autoUpdate` is not followed, because U27-M14 is still Reina's call, and `auto_update_setting` was removed.
+- A released cutover build checks and offers. It downloads only when asked, and it installs only on Restart to update.
+- The table row `autoUpdate` is now no-home with that reason, so the marker's no-home count is 40.
+
+**Test.** `the_zeron_app_updates_itself_from_the_fork_s_releases`. Falsified: with `forced.unwrap_or(true)`, it failed.
+
+**Left.** The cutover updater does not refuse an unmarked manifest. That needs a field in the release workflow's `manifest.json` or a distinct artifact name. Both are crates/update and release-script work outside this unit, so the requirement is on the Defaults list below.
+
+### 4. The cutover build refused engine work it owns (medium)
+
+**What changed.** `src/engine/manager.rs`:
+
+- Two new predicates on `Config`:
+  - `attach_only()`: the beta and a debug cutover build (`managed && !spawn`).
+  - `owns_every_engine()`: a released cutover build (`managed && spawn`).
+- `Config::judge`: in an owning build, a stale engine is always this app's to restart, whoever started it.
+- `Config::restart_refusal`: the attach-only refusal ("This engine is the Zeron app's…"); otherwise the restart needs a startable engine and an engine that is this app's.
+- `zeron_app` takes `starts` as a parameter, so tests can build both kinds.
+
+Callers:
+
+- `src/engine/mod.rs` `follow_session` returns early only when attach-only. A released cutover build restarts to sync after a sign-in on a local workspace, as gpui's `sync_flow_after_auth` switch does.
+- `src/engine_update.rs`: the stale check skips only attach-only builds and uses `config.judge`. `engine.restart` uses `restart_refusal`.
+- `about.rs`'s restart-to-update still stops the engine for any `follows_bundle` config, so the new bundle's engine starts.
+
+**Test.** `engine::manager::tests::the_released_zeron_app_owns_its_engine_and_the_rest_attach` (new, runs in every build). It checks:
+
+- the owner's predicates, its startable bundle engine, stale and ours (even for an engine with no build id), and a restart allowed for any build;
+- attach-only: no start, not ours, refused with the Zeron app's words;
+- a development config: only the build it started.
+
+Falsified: with `owns_every_engine` returning false, it failed.
+
+**Left.** The restart flows themselves (the sync restart, the idle stale restart, Restart engine) need a real production engine and a sign-in, so they are Mac proof U29-M7.
+
+### 5. Migrated drafts lasted one run (medium)
+
+**What changed.** `src/migration.rs`:
+
+- `migrate` writes the carried drafts to `migrated-drafts.json` in the app folder (`PENDING`) before the marker.
+- `at_launch` returns the drafts carried now, or at a later launch `pending(app)`.
+- `seed_drafts(cx, host, app_id, drafts)` (the `main.rs` call gained `cx` and `APP_ID`) seeds only chats where the composer holds no draft. Nothing is duplicated:
+  - The marker stops a second carry.
+  - A draft zgx holds wins.
+  - File copies are reused.
+- It then keeps an effect on `chat.composer.{here,text,cargo,drafts}`.
+- `held_in` reads screens/chat/shared.luau's shape. Once a carried chat's draft is empty or gone (sent or cleared), `prune` rewrites the file, and the file is removed when the last one goes.
+- The effect does nothing once nothing is pending.
+
+I built only the migrated-draft part, not zgx's general draft persistence. The limits:
+
+- Edits made to a carried draft aren't saved: the carried text comes back at the next launch until the draft is sent or cleared.
+- zgx's own new drafts still last the run.
+- A carried draft for a chat that no longer exists stays pending and is seeded harmlessly each launch.
+- Copied files in `migrated-drafts/` are never deleted.
+
+**Test.** `a_carried_draft_comes_back_each_launch_till_it_s_sent_or_cleared` (new): carried, then kept at a launch after the marker, then sent, cleared and held cases, the file rewritten only on a change, and the file gone when empty. Falsified with `keep_pending` skipped, and with `prune` keeping all: it failed both times.
+
+### 6. Code size 12.5 became 12 (low)
+
+**What changed.** `at_or_above` takes the first zgx step at or above gpui's size, else the largest step. So 12.5 becomes 13 (zgx's default, left unwritten), and a size never comes out smaller unless it is past zgx's 16.
+
+**Test.** `a_code_size_comes_out_no_smaller` (new). Falsified with `nearest`: it failed.
+
+### 7. Carried values that don't fit (low), done
+
+**What changed.**
+
+- Pictures use the composer's own list (png, jpg, jpeg, webp), so a GIF or HEIC is a file chip.
+- A chip with no mention of its own is numbered after the highest mention.
+- The marker's `not_carried` names more values:
+  - `uiFontFamily` and `codeFontFamily` this app doesn't offer (`system`);
+  - an unknown `mathFont`;
+  - `htmlOpenApp` set to another app;
+  - rebinds of `saveFile` and `toggleTray`;
+  - an unbindable dictation key.
+- A dictation shortcut cleared to `""` is now carried as zgx's `""` (none). That is one line in the dictation carry, `more()`'s `toggleDictation` filter. U28's six table rows and defaults are untouched.
+
+**Tests.**
+
+- `drafts_come_across_with_the_files_still_there`: the picture list.
+- `chips_are_numbered_past_their_mentions` (new): `[2, 1]`.
+- `the_other_interface_s_defaults_on_each_platform_stay_defaults`: the named values.
+- Falsified: with the old numbering the result was `[1, 1]`, and with the old extension list the picture assertion failed.
+
+### 8. Dropped drafts named (low)
+
+**What changed.** `drafts()` returns the drafts it left out, keyed by gpui's key:
+
+- an older new chat's draft;
+- another draft competing for the new chat's slot;
+- a draft whose files are all gone;
+- an unreadable `composer-drafts.json`.
+
+The marker keeps them as `drafts_left`, and the log line counts them. The keying itself is unchanged: the newest draft session, or `""` first.
+
+**Test.** `drafts_come_across_with_the_files_still_there` names `draft-old`. Falsified: it failed.
+
+### 9. Marker write failure (low)
+
+**What changed.**
+
+- A new `Refused::Marker` covers a failure to write the app folder, the pending file or the marker. Its log line says the settings were carried, the marker couldn't be written, and the run happens again next launch.
+- `keep_file` reuses an identical copy already in `migrated-drafts/`, so a retry makes no second copy.
+- An unreadable `composer-drafts.json` is now named in `drafts_left`. It still does not hold the marker back, so its drafts are not tried again.
+
+**Test.** `a_marker_that_can_t_be_written_says_so_and_copies_nothing_twice` (new). The marker is a dangling symlink, because root ignores permission bits. Falsified with `Broken` and with the reuse removed: it failed both times.
+
+### 10. Tests that couldn't catch regressions (low)
+
+**What changed.**
+
+- `every_key_the_other_interface_writes_has_a_row` now parses `UiSettings` from `crates/ui/src/settings.rs` at test time: each field camelCased, or its `rename`, including the non-`pub` `legacy_accent_color` (`accentColor`). That gives 126 keys.
+  - Every struct key needs a row.
+  - Every row is a struct key or a legacy key (`filesEditorFontSize`, `pullRequestDestination`).
+  - The fixture's keys are still checked as well.
+- `about.rs` `offer_of` now uses the checker's real channel: `fetch_latest` reads the fork's one feed as Stable, and `current_offer` passes `manifest.channel`. The invented "beta chosen" case is gone, and so is its fixture, `tests/fixtures/updates/beta-newer.json`. The two leaving-beta cases, which are real, stay.
+
+**Tests and falsifications.**
+
+- Completeness: I removed the `homeWidgets` row and the key from the fixture, simulating a new gpui field that the fixture lacks. The old test would pass; the new one failed with "homeWidgets has no row".
+- Updater: with `Channel::Beta`, it failed.
+
+### 11. The package script built into the Dev's binary (low)
+
+**What changed.** `scripts/package-zgx-cutover.sh` builds the interface in its own `--target-dir`, `apps/zgx/target/package-zgx-cutover`, by default. Its header says why.
+
+**Test.** `identity::tests::this_build_is_the_one_its_features_name` checks the default. Falsified with the old `$ZGX/target`: it failed. `bash -n` is clean.
+
+**Cost.** The first run is a full release build in a new target dir, which takes more time and disk.
+
+### Files touched in this pass
+
+- `apps/zgx/src/migration.rs`: outside U28's six table rows and defaults, plus the one `toggleDictation` filter line in `more()`.
+- `src/identity.rs`, `src/about.rs`, `src/engine/manager.rs`, `src/engine/mod.rs`, `src/engine_update.rs`.
+- `src/main.rs`: two wiring lines.
+- `scripts/package-zgx-cutover.sh`.
+- `tests/fixtures/migration/v0.2.132.json` (two keymap values).
+- `tests/fixtures/updates/beta-newer.json`: deleted.
+- `SURFACE-CHECKLIST.md`: the cells for Automatic updates switch (App updates), Check for Updates… (Updates) and Draft saved to disk.
+- No v2 copies changed.
+
+### Mac proof additions (after U29-M5)
+
+- **U29-M2, amended.** A debug cutover build no longer migrates by itself. Run it once as written and expect no `migration:` line and no marker under `$S/home/Library/Application Support/zeron/`. Then add `ZERON_ZGX_MIGRATE=1`: the line and the marker appear. About shows the engine's updater (no app updater in a debug build), and Version info still says `App: Zeron 0.2.132`.
+- **U29-M4, amended.** Run it only after U29-M6 shows the fork's feed marks zgx builds. Until then, Download would install gpui over the cutover app.
+  1. With `ZERON_AUTO_UPDATE` unset, a found release is offered and downloads only on Download; with `autoUpdate: true` in ui-settings.json, nothing downloads by itself.
+  2. With `ZERON_AUTO_UPDATE=1` set, it downloads by itself and installs on quit.
+- **U29-M6: the updater on today's feed, no install.**
+  1. Launch the packaged cutover app (U29-M3) with `ZERON_AUTO_UPDATE` unset and gpui's `autoUpdate: true`.
+  2. Open About & updates and press Check for Updates….
+  3. Note what is offered: today it is gpui's next release, which is why the feed must mark zgx builds.
+  4. Do not press Download. Wait 2 min: the log has no `updates: … staged` line and About's flow stays idle.
+  5. Quit: the log has no `installed … on quit` line.
+  6. Reina present; never sign in.
+- **U29-M7: the released cutover app owns its engine.** On the packaged app with Reina present (it is the real engine and account):
+  - (a) Signed out on a local workspace, sign in. The log says `signed in on a local workspace; starting it again to sync`, and the engine comes back synced.
+  - (b) With the app open and idle, replace `Zeron.app/Contents/MacOS/Zeron Engine` with a newer build. Within 60 s the log says `older than the one on disk`, and the idle engine restarts onto the new one. Compare `ps -o lstart -p $(cat ~/.zeron/engine.lock)` before and after.
+  - (c) Restart engine from the rail, on an engine the gpui app started: it restarts and is not refused.
+- **U29-M8: carried drafts across launches.**
+  1. Set up U29-M1 with a real `composer-drafts.json` copy holding at least two chats' drafts.
+  2. Launch with `ZERON_ZGX_MIGRATE=1`, then quit without sending. `migrated-drafts.json` lists them.
+  3. Relaunch (no `migration:` line): the drafts are back, each once.
+  4. Send one and clear another, then quit and relaunch: only the rest come back.
+  5. When the last is sent, `migrated-drafts.json` is gone.
+  6. Check the marker's `drafts_left` and `not_carried` against Reina's file.
+- **U29-M9: the package script's own target dir.**
+  1. Note the mtime of `apps/zgx/target/release/zeron-zgx`.
+  2. Run U29-M3.
+  3. The interface is built at `apps/zgx/target/package-zgx-cutover/release/zeron-zgx`, and `target/release/zeron-zgx`'s mtime is unchanged.
+  4. Note the new target dir's size.
+
+### Defaults Reina should see
+
+- **Automatic install is off in every build unless `ZERON_AUTO_UPDATE` is set.** gpui's `autoUpdate` is not followed, so U27-M14 is still Reina's call.
+- **The fork's release feed must mark zgx builds before cutover ships.** This can be a manifest field or a distinct artifact name, with the cutover updater refusing an unmarked manifest. Until then, a released cutover app's Check for Updates… offers gpui's release, and pressing Download would install gpui over it.
+- **A debug cutover build** carries nothing over unless `ZERON_ZGX_MIGRATE=1` is set, has no app updater, and only attaches to its engine.
+- **The released cutover app owns its engine** as Zeron.app does. It restarts it to sync after a sign-in, restarts a stale idle one by itself, and allows Restart engine whoever started the engine.
+- **Code size rounds up** to zgx's next step: gpui's 12.5 becomes 13.
+- **Shortcuts:** a gpui double-tap chord that is not the default, and an Appshot shortcut set to "none", are not carried and are named in the marker. A Quick capture or dictation shortcut cleared in gpui is cleared here too.
+- **Carried drafts:**
+  - Each comes back at every launch until it is sent or cleared.
+  - Edits to one aren't kept.
+  - One for a chat that no longer exists stays pending.
+  - Copied files stay in `migrated-drafts/`.
+  - Older new-chat drafts are dropped, as before, and are now named in the marker.
+- **The package script builds in a target dir of its own**, so its first run is a full release build.
