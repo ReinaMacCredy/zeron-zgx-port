@@ -1,0 +1,24 @@
+{
+  "id": "zeron-wallpaper",
+  "name": "Wallpaper shuffle",
+  "version": "1.0.0",
+  "description": "A new chat opens on pictures you pick, another at random on Command-U.",
+  "icon": "icon.svg",
+  "entry": "init.luau",
+  "permissions": [
+    "ui.change",
+    "files"
+  ],
+  "ui": {
+    "change": [
+      "#new-chat-background"
+    ]
+  },
+  "settings_description": "Pictures you pick (View → Choose wallpapers), another at random on Command-U. Picks last until Zeron quits.",
+  "settings": [
+    {
+      "kind": "wallpaper",
+      "section": "Wallpaper"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "ctrl_tab_hold_step2_release": "6 frames, every 212.97 ms (median), longest gap 371.87 ms, 1 over 1.5 frames; work 8.81 ms median, 35.59 ms p95, 35.59 ms most (frame 1584)",
+ "ctrl_tab_again": "5 frames, every 233.09 ms (median), longest gap 384.23 ms, 1 over 1.5 frames; work 15.21 ms median, 34.86 ms p95, 34.86 ms most (frame 1593)",
+ "swipe_over_top_band_moves_the_strip_no_commit": "15 frames, every 16.86 ms (median), longest gap 651.75 ms, 4 over 1.5 frames; work 5.71 ms median, 9.17 ms p95, 9.17 ms most (frame 1600)",
+ "idle_10s_composer_focused_caret_blink": "21 frames, every 646.79 ms (median), longest gap 653.44 ms, 0 over 1.5 frames; work 5.48 ms median, 7.42 ms p95, 7.68 ms most (frame 1624)"
+}

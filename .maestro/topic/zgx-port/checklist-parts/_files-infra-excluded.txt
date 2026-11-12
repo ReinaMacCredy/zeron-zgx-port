@@ -1,0 +1,15 @@
+crates/ui/src/asset_http.rs
+crates/ui/src/file-icons.json
+crates/ui/src/file_icons.rs
+crates/ui/src/icons.rs
+crates/ui/src/lib.rs
+crates/ui/src/motion.rs
+crates/ui/src/motion/fold.rs
+crates/ui/src/motion/windows_pulse.rs
+crates/ui/src/overscroll.rs
+crates/ui/src/smooth_scroll.rs
+crates/ui/src/state.rs
+crates/ui/src/syntax_cache.rs
+crates/ui/src/theme.rs
+crates/ui/src/theme_library.rs
+crates/ui/src/typography.rs

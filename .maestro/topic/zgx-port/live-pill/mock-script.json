@@ -1,0 +1,289 @@
+[
+ {
+  "match": "Refactor billing",
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "Reading the invoice code."
+   },
+   {
+    "type": "toolCall",
+    "id": "rb1",
+    "call": {
+     "kind": "readFile",
+     "path": "src/invoice.rs"
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "rb1",
+    "isError": false
+   },
+   {
+    "type": "toolCall",
+    "id": "rb2",
+    "call": {
+     "kind": "exec",
+     "command": "cargo test -p billing"
+    }
+   },
+   {
+    "sleep": 900000
+   },
+   {
+    "type": "toolResult",
+    "id": "rb2",
+    "isError": false
+   },
+   {
+    "type": "textDelta",
+    "text": "Done."
+   }
+  ]
+ },
+ {
+  "match": "Ship the shop",
+  "steps": [
+   {
+    "type": "toolCall",
+    "id": "ss0",
+    "call": {
+     "kind": "unknown",
+     "name": "Agent: Check styles",
+     "input": {
+      "description": "Check styles",
+      "prompt": "Check the styles.",
+      "run_in_background": true
+     }
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "ss0",
+    "event": {
+     "type": "userMessage",
+     "text": "Check the styles."
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "ss0",
+    "isError": false
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "ss0",
+    "event": {
+     "type": "toolCall",
+     "id": "ss0a",
+     "call": {
+      "kind": "exec",
+      "command": "pnpm lint"
+     }
+    }
+   },
+   {
+    "type": "toolCall",
+    "id": "ss1",
+    "call": {
+     "kind": "exec",
+     "command": "pnpm build"
+    }
+   },
+   {
+    "sleep": 900000
+   },
+   {
+    "type": "toolResult",
+    "id": "ss1",
+    "isError": false
+   },
+   {
+    "type": "textDelta",
+    "text": "Built."
+   }
+  ]
+ },
+ {
+  "match": "Docs for the new API",
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "One question first."
+   },
+   {
+    "ask": [
+     {
+      "id": "q1",
+      "header": "Version",
+      "question": "Use OpenAPI 3.1 or keep 3.0?",
+      "options": [
+       "3.1",
+       "3.0"
+      ]
+     }
+    ]
+   },
+   {
+    "echoAnswers": "You chose: "
+   },
+   {
+    "type": "toolCall",
+    "id": "d1",
+    "call": {
+     "kind": "exec",
+     "command": "redocly lint"
+    }
+   },
+   {
+    "sleep": 900000
+   },
+   {
+    "type": "toolResult",
+    "id": "d1",
+    "isError": false
+   }
+  ]
+ },
+ {
+  "match": "Migrate DB schema",
+  "steps": [
+   {
+    "type": "toolCall",
+    "id": "p1",
+    "call": {
+     "kind": "unknown",
+     "name": "ExitPlanMode",
+     "input": {
+      "plan": "# Plan\n1. Add the new columns\n2. Backfill them\n3. Switch reads\n4. Drop the old columns\n"
+     }
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "p1",
+    "isError": false
+   },
+   {
+    "ask": [
+     {
+      "id": "q",
+      "header": "Approve plan",
+      "question": "Approve this plan?",
+      "options": [
+       "Yes",
+       "No"
+      ],
+      "approval": true
+     }
+    ]
+   },
+   {
+    "type": "textDelta",
+    "text": "Approved, starting."
+   },
+   {
+    "type": "toolCall",
+    "id": "p2",
+    "call": {
+     "kind": "exec",
+     "command": "sqlx migrate run"
+    }
+   },
+   {
+    "sleep": 900000
+   },
+   {
+    "type": "toolResult",
+    "id": "p2",
+    "isError": false
+   }
+  ]
+ },
+ {
+  "match": "Nightly import",
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "Importing."
+   },
+   {
+    "type": "error",
+    "message": "Usage limit reached for this account"
+   },
+   {
+    "type": "done",
+    "status": "errored",
+    "result": null,
+    "error": "Usage limit reached for this account"
+   }
+  ]
+ },
+ {
+  "match": "Fix flaky test",
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "Found a race in git_service; 3 of 3 runs green now."
+   }
+  ]
+ },
+ {
+  "match": "Finish soon",
+  "steps": [
+   {
+    "type": "toolCall",
+    "id": "f1",
+    "call": {
+     "kind": "exec",
+     "command": "cargo build"
+    }
+   },
+   {
+    "sleep": 25000
+   },
+   {
+    "type": "toolResult",
+    "id": "f1",
+    "isError": false
+   },
+   {
+    "type": "textDelta",
+    "text": "Build green."
+   }
+  ]
+ },
+ {
+  "match": "Resume without asking",
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "Resuming the import."
+   },
+   {
+    "type": "toolCall",
+    "id": "r1",
+    "call": {
+     "kind": "exec",
+     "command": "import --resume"
+    }
+   },
+   {
+    "sleep": 900000
+   },
+   {
+    "type": "toolResult",
+    "id": "r1",
+    "isError": false
+   }
+  ]
+ },
+ {
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "Mock reply."
+   }
+  ]
+ }
+]

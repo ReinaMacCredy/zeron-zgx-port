@@ -1,0 +1,151 @@
+@6 dialog "Zeron" 0,0 1512x949
+  @7 #host-toasts 1496,933 0x0
+@832 #shell 0,0 1512x949
+  @833 #shell-chats 0,0 1512x949
+    @835 #app-rail toolbar "App rail" 0,0 46x949
+      @708 #rail-new-chat button "New chat" 6,52 34x34
+        @660 img 14,60 18x18
+      @612 #open-pull-requests button "Pull requests" 6,92 34x34
+        @649 img 14,100 18x18
+      @659 #rail-usage button "Usage: Claude Code · 5h 30%, Weekly 15%, Fable 0%" 6,827 34x34
+        @333 img 16,837 14x14
+      @694 #rail-help button "Help" 6,867 34x34
+        @702 img 14,875 18x18
+      @682 #settings-trigger button "Settings" 6,907 34x34
+        @657 img 14,915 18x18
+    @557 #shell-sidebar 46,0 261x949
+      @642 #sidebar-actions 59,50 240x32
+        @648 button "Search" 59,50 240x30
+          @645 img 66,57 16x16
+          @488 text "⌘K" 274,57 17x16
+      @464 #sidebar 59,98 240x798
+        @418 scroll 59,98 240x798
+          @793 button "Sessions" 59,98 240x24
+          @752 button "u8 computer" 59,124 240x30
+            @1407 text "P" 93,131 7x16
+            @28 text "15m" 268,131 23x16
+            @19 img 89,150 11x11 hidden
+            @726 text "proj · ReinaMacCredy’s MacBook Pro · main" 104,147 217x16 hidden
+      @641 button "Local" 59,906 240x30
+      @518 #sidebar-drag 51,0 256x42
+      @426 button "Sidebar view options" 178,9 24x24
+        @495 img 182,13 16x16
+      @483 "Resize sidebar" 301,42 10x902
+    @692 #shell-drag 307,0 1205x38
+    @570 #split-pane-b8000000-0000-4000-8000-00000000000a 311,42 1196x902
+    @683 #shell-page 311,42 1196x902
+      @681 #shell-page-card 311,42 1196x902
+      @200 #chat-session 312,43 1194x900
+        @54 document 312,43 1194x860
+          @52 #transcript scroll 312,43 1194x860
+            @820 #cde1f938-a93c-42f8-ab8d-b7cfc8e1f03a article "You" 567,59 684x44
+              @1387 text "go" 1218,69 17x24
+            @66 article "Reply" 567,151 684x248
+              @1408 button "Used Notes · 2 actions" 567,151 684x26
+              @14 button "Sign in to Notes" 567,177 684x28
+                @1358 img 591,183 16x16
+              @1345 text "App: Notes" 627,213 612x14
+              @295 scroll 616,248 634x42
+                @1374 text "Typed text in Notes⏎Set a value in Notes⏎Pressed key in Note…" 628,248 132x42
+              @84 button "Read the clipboard" 567,303 684x28 focused
+                @1341 img 591,309 16x16
+              @1425 text "Done." 567,343 39x24
+              @1428 text "Nov 5, 7:33 PM" 567,379 83x17
+              @1403 button "Copy message" 658,375 24x24
+                @12 img 663,380 14x14
+        @132 #transcript-rail 1496,43 10x860 hidden
+      @585 #chat-composer-dock 312,854 1194x81
+        @620 #chat-composer 579,854 660x81
+          @353 text "\u{200b}" 596,855 626x22 hidden
+          @147 text "Ask anything, @ to mention…" 626,868 531x22
+          @494 textbox "Message" ="" 626,868 531x22
+          @528 button "Attach" 590,865 28x28
+            @181 img 595,870 18x18
+          @164 button "Dictate" 1165,865 28x28
+            @293 img 1170,870 18x18
+          @283 button "Send message" 1201,865 28x28 disabled
+            @138 img 1208,872 14x14
+          @574 #composer-toolbar 579,911 660x24
+            @617 button "Access" 589,911 93x24
+              @437 img 595,917 12x12
+              @256 text "Full access" 613,914 63x17
+            @319 "Branch main" 686,911 100x24
+              @317 text "proj" 579,854 22x17 hidden
+              @379 text "main" 579,854 27x17 hidden
+              @221 #composer-place-lead 692,917 12x12
+                @199 img 692,917 12x12
+              @195 #composer-place-project 710,914 22x17
+                @527 #composer-place-project 710,914 22x17
+                  @430 #composer-place-project "proj" 710,914 22x17
+              @57 img 738,918 10x10
+              @160 #composer-place-branch 752,914 28x17
+                @157 #composer-place-branch 752,914 27x17
+                  @428 #composer-place-branch "main" 752,914 27x17
+            @336 button "Model" 1109,911 120x24
+              @175 img 1115,917 12x12
+              @124 text "Mock 1" 1133,914 39x17
+              @270 text "Medium" 1178,914 45x17
+      @638 img 311,42 0x0 hidden
+      @602 #session-header 328,43 1114x40
+        @325 #page-title "u8 computer" 328,43 0x0 hidden
+    @583 #shell-files 1507,42 0x902 hidden
+      @296 #panel 1507,42 0x902 hidden
+        @599 #panel-strip tablist "Panel tabs" 1507,42 0x0 hidden
+          @579 scroll 1507,42 0x0 hidden
+        @300 #panel-empty "Session home" 1507,42 0x0 hidden
+          @315 #panel-home-info 1507,42 0x0 hidden
+            @313 #panel-home-device "ReinaMacCredy’s MacBook Pro" 1507,42 0x0 hidden
+              @196 img 1507,42 0x0 hidden
+            @159 #panel-home-project "proj" 1507,42 0x0 hidden
+              @103 text "P" 1507,42 0x0 hidden
+            @136 #panel-home-branch "main" 1507,42 0x0 hidden
+              @273 img 1507,42 0x0 hidden
+              @254 #panel-home-branch-slot 1507,42 0x0 hidden
+            @286 #panel-home-details 1507,42 0x0 hidden
+          @151 #panel-home-actions 1507,42 0x0 hidden
+            @126 text "Actions" 1507,42 0x0 hidden
+            @251 text "Loading actions…" 1507,42 0x0 hidden
+            @263 #panel-home-add-action button "Add action" 1507,42 0x0 hidden
+              @434 img 1507,42 0x0 hidden
+          @291 #panel-home-open 1507,42 0x0 hidden
+            @145 text "Open" 1507,42 0x0 hidden
+            @449 #panel-open-browser button "Browser" 1507,42 0x0 hidden
+              @442 img 1507,42 0x0 hidden
+              @345 img "B" 1507,42 0x0 hidden
+            @259 #panel-open-files button "File viewer" 1507,42 0x0 hidden
+              @243 img 1507,42 0x0 hidden
+              @230 img "F" 1507,42 0x0 hidden
+            @225 #panel-open-terminal button "Terminal" 1507,42 0x0 hidden
+              @214 img 1507,42 0x0 hidden
+              @207 img "T" 1507,42 0x0 hidden
+            @169 #panel-open-side-chat button "Side chat" 1507,42 0x0 hidden
+              @290 img 1507,42 0x0 hidden
+              @453 img "S" 1507,42 0x0 hidden
+            @441 #panel-open-fork button "Fork chat" 1507,42 0x0 hidden
+              @439 img 1507,42 0x0 hidden
+              @244 img "K" 1507,42 0x0 hidden
+            @228 #git-empty-rows 1507,42 0x0 hidden
+              @226 #git-open-changes button "Changes" 1507,42 0x0 hidden
+                @213 img 1507,42 0x0 hidden
+                @206 img "C" 1507,42 0x0 hidden
+              @307 #git-open-history button "History" 1507,42 0x0 hidden
+                @304 img 1507,42 0x0 hidden
+                @529 img "H" 1507,42 0x0 hidden
+          @289 #panel-home-lanes 1507,42 0x0 hidden
+    @672 slider "Resize files" ="0 points wide" 307,0 0x0 hidden
+    @654 #session-tabs tablist "Open chats" 210,4 1302x34
+      @510 #session-tabs-scroll scroll 210,7 1260x28
+        @565 #session-tab-b8000000-0000-4000-8000-00000000000a tab "u8 computer" 210,7 132x28
+          @549 #session-tab-b8000000-0000-4000-8000-00000000000a-tile-1 "P" 214,11 20x20
+    @359 #titlebar 0,0 1512x0
+      @509 button "Toggle sidebar" 88,9 24x24
+      @368 button "Back" 120,9 24x24 disabled
+        @670 img 124,13 16x16
+      @361 button "Forward" 146,9 24x24 disabled
+        @365 img 150,13 16x16
+      @669 #titlebar-actions-island 1474,7 32x28 hidden
+      @506 #titlebar-actions 1478,9 24x24
+        @387 button "Panel" 1478,9 24x24
+  @422 #shell-palette 0,0 0x0
+  @502 #shell-add-project 0,0 0x0
+

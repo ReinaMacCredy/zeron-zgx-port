@@ -1,0 +1,330 @@
+   Compiling tokio v1.53.1
+   Compiling loro-rle v1.6.0
+   Compiling quick_cache v0.6.24
+   Compiling indexmap v2.14.0
+   Compiling rustix v1.1.4
+   Compiling tungstenite v0.24.0
+   Compiling zeron-proto v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/proto)
+   Compiling rusqlite v0.32.1
+   Compiling rtc-sctp v0.20.5
+   Compiling rtc-mdns v0.20.5
+   Compiling rtc-interceptor v0.20.5
+   Compiling loro-common v1.17.0
+   Compiling rtc-dtls v0.20.5
+   Compiling rtc-turn v0.20.5
+   Compiling objc2-core-foundation v0.3.2
+   Compiling toml_edit v0.22.27
+   Compiling tokio-rustls v0.26.4
+   Compiling loro-kv-store v1.17.0
+   Compiling hyper v1.11.0
+   Compiling loro-internal v1.17.1
+   Compiling tokio-util v0.7.19
+   Compiling tokio-tungstenite v0.24.0
+   Compiling hyper-util v0.1.20
+   Compiling tower v0.5.3
+   Compiling tower-http v0.6.11
+   Compiling rtc-datachannel v0.20.5
+   Compiling rtc-ice v0.20.5
+   Compiling hyper-rustls v0.27.9
+   Compiling objc2-core-services v0.3.2
+   Compiling async-channel v2.5.0
+   Compiling reqwest v0.12.28
+   Compiling quinn-udp v0.6.2
+   Compiling heed-types v0.21.0
+   Compiling rtc v0.20.5
+   Compiling tracing-subscriber v0.3.23
+   Compiling notify v9.0.0-rc.5
+   Compiling image v0.25.10
+   Compiling toml v0.8.23
+   Compiling zeron-update v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/update)
+   Compiling xattr v1.6.1
+   Compiling globset v0.4.20
+   Compiling instant v0.1.13
+   Compiling serde_yaml_ng v0.10.0
+   Compiling ignore v0.4.33
+   Compiling webrtc v0.20.5
+   Compiling gltf v1.4.1
+   Compiling zip v7.2.0
+   Compiling tiny-skia-path v0.11.4
+   Compiling naga v29.0.4
+   Compiling vte v0.15.0
+   Compiling fff-notify-debouncer-full v0.9.4
+   Compiling tracing-appender v0.2.5
+   Compiling notify-types v1.0.1
+   Compiling plist v1.10.0
+   Compiling heed v0.22.1
+   Compiling tar v0.4.46
+   Compiling zeron-docs v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/docs)
+   Compiling loro v1.17.1
+   Compiling git2 v0.21.0
+   Compiling rustix-openpty v0.2.0
+   Compiling zeron-preview v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/preview)
+   Compiling zeron-doc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/doc)
+   Compiling polling v3.11.0
+warning: unused import: `IpAddr`
+ --> crates/preview/src/discovery.rs:7:11
+  |
+7 |     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+  |           ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling simplecss v0.2.2
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/preview/src/mux.rs:368:34
+    |
+368 | ...                   .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |                        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+368 -                                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+368 +                                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |
+
+   Compiling portable-pty v0.8.1
+   Compiling fff-search v0.11.0
+   Compiling alacritty_terminal v0.26.0
+   Compiling usvg v0.46.0
+   Compiling zeron-sync v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/sync)
+   Compiling tempfile v3.27.0
+   Compiling notify v7.0.0
+   Compiling zeron-theme v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/theme)
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-preview` (lib) generated 2 warnings (run `cargo fix --lib -p zeron-preview` to apply 2 suggestions)
+   Compiling zeron-visual v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/visual)
+   Compiling zeron-rpc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/rpc)
+warning: `zeron-sync` (lib) generated 2 warnings
+   Compiling gethostname v1.1.0
+   Compiling zeron-plugin-guard v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/plugin-guard)
+   Compiling dunce v1.0.5
+   Compiling zeron-voice-session v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/voice-session)
+   Compiling zeron-mcp v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/mcp)
+   Compiling zeron-term-link v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/term-link)
+   Compiling zeron-voice-media v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/voice-media)
+   Compiling zeron-harness v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/harness)
+   Compiling zeron-engine v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/engine)
+warning: unused doc comment
+    --> crates/engine/src/sessions.rs:7414:1
+     |
+7414 | / /// Test-only instrumentation: how often `drive_run`'s coalesced commit branch
+7415 | | /// fires. The sink-dirty regression test proves the branch ticks once per
+7416 | | /// commit window instead of spinning on a deadline left in the past.
+7417 | | /// Thread-local so parallel tests' runs can't bleed into the count: the
+7418 | | /// test's current-thread runtime runs its spawned `drive_run` on its own
+7419 | | /// thread.
+     | |_----------^
+     |   |
+     |   rustdoc does not generate documentation for macro invocations
+     |
+     = help: to document an item produced by a macro, the macro must produce the documentation as part of its expansion
+     = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/engine/src/computer/frame_route.rs:41:14
+   |
+41 |             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+41 -             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+41 +             .try_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/engine/src/computer/tools/tests/ref_tokens.rs:385:18
+    |
+385 |                 .fetch_update(
+    |                  ^^^^^^^^^^^^
+    |
+help: replace the use of the deprecated method
+    |
+385 -                 .fetch_update(
+385 +                 .try_update(
+    |
+
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `zeron-engine` (lib test) generated 4 warnings (run `cargo fix --lib -p zeron-engine --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6m 19s
+     Running unittests src/lib.rs (target/debug/deps/zeron_engine-1a5266fe7a3f41a0)
+
+running 128 tests
+test device_hub::actions::tests::android_detail_parses_real_adb_output ... ok
+test device_hub::actions::tests::android_rejects_ios_only_actions_bad_ids_and_bad_serials ... ok
+test device_hub::actions::tests::android_urls_reach_the_device_shell_as_one_quoted_word ... ok
+test device_hub::actions::tests::detail_parses_real_simctl_and_helper_output ... ok
+test device_hub::actions::tests::every_android_action_maps_to_its_adb_argv_sequence ... ok
+test device_hub::actions::tests::every_ios_action_maps_to_its_simctl_or_helper_argv ... ok
+test device_hub::actions::tests::helpers_resolve_from_the_installed_hub_entry ... ok
+test device_hub::actions::tests::hub_feeds_parse_appstate_and_event_log_payloads ... ok
+test device_hub::actions::tests::invalid_inputs_are_rejected_before_any_command ... ok
+test device_hub::actions::tests::open_url_passes_the_parsed_url_and_refuses_local_schemes ... ok
+test device_hub::actions::tests::screenshots_are_saved_under_a_fresh_name_and_never_through_a_symlink ... ok
+test device_hub::actions::tests::unsupported_actions_are_device_action_unavailable ... ok
+test device_hub::actions::hub_tests::command_output_past_the_cap_is_refused_without_waiting_for_the_command ... ok
+test device_hub::agent::tests::a_daemon_zeron_did_not_start_is_stopped_and_replaced_on_the_lifeline ... ok
+test device_hub::actions::hub_tests::the_hub_reads_go_through_the_allowlisted_routes_only ... ok
+test device_hub::actions::hub_tests::a_push_payload_reaches_simctl_through_a_private_file ... ok
+test device_hub::actions::hub_tests::unknown_devices_failures_and_disabled_hubs_are_refused ... ok
+test device_hub::actions::hub_tests::android_multi_step_actions_name_the_failed_step_and_permissions_fail_only_when_all_do ... ok
+test device_hub::actions::hub_tests::an_oversized_ax_body_is_refused ... ok
+test device_hub::agent::tests::access_turning_off_never_leaves_an_agent_failure ... ok
+test device_hub::actions::hub_tests::actions_are_serialized_per_device_and_return_the_refreshed_detail ... ok
+test device_hub::agent::tests::every_device_tool_is_refused_while_agent_access_is_off ... ok
+test device_hub::agent::tests::opening_without_a_platform_while_both_platforms_are_present_is_refused ... ok
+test device_hub::agent::tests::screenshots_are_scaled_to_1568_on_the_long_side ... ok
+test device_hub::agent::tests::the_daemon_env_drops_every_inherited_agent_device_variable ... ok
+test device_hub::actions::hub_tests::a_stuck_app_state_feed_never_holds_the_device_lock ... ok
+test device_hub::agent::tests::the_session_name_and_png_size_match_t3code ... ok
+test device_hub::agent::tests::a_host_stuck_connecting_never_holds_up_local_devices_or_its_removal ... ok
+test device_hub::hub_client::tests::ax_nodes_keep_the_tree_and_stop_at_five_hundred ... ok
+test device_hub::hub_client::tests::bodies_past_the_cap_are_refused_before_parsing ... ok
+test device_hub::hub_client::tests::device_ids_are_udids_serials_or_avd_names_and_never_paths_or_flags ... ok
+test device_hub::hub_client::tests::oversized_list_and_action_replies_are_refused ... ok
+test device_hub::hub_client::tests::sse_drops_overlong_lines_and_oversized_events_and_recovers ... ok
+test device_hub::hub_client::tests::sse_events_survive_chunk_splits_crlf_and_keepalives ... ok
+test device_hub::agent::tests::the_launcher_refuses_commands_without_the_device_open_flags ... ok
+test device_hub::hub_process::tests::a_hub_dropped_before_it_is_ready_takes_its_whole_group_down ... ok
+test device_hub::actions::hub_tests::an_emulator_rotation_the_display_ignores_is_undone_and_auto_rotate_comes_back ... ok
+test device_hub::hub_process::tests::a_stale_hub_group_is_stopped_only_when_entry_and_port_match ... ok
+test device_hub::hub_process::tests::adb_runs_drop_inherited_adb_targets_and_serve_emu_variables ... ok
+test device_hub::hub_process::tests::hub_env_drops_every_expo_device_hub_variable ... ok
+test device_hub::hub_process::tests::restarts_back_off_from_zero_to_thirty_seconds_and_reset_after_a_stable_minute ... ok
+test device_hub::hub_process::tests::stale_records_with_unsafe_pids_or_partial_matches_are_refused ... ok
+test device_hub::hub_process::tests::stop_signals_the_group_after_the_leader_was_reaped ... ok
+test device_hub::hub_process::tests::the_hub_group_dies_when_the_engine_side_of_its_lifeline_closes ... ok
+test device_hub::hub_process::tests::the_hub_guard_refuses_foreign_hosts_and_browser_origins_and_passes_the_engine ... ok
+test device_hub::hub_process::tests::a_hub_that_answers_readyz_after_a_delay_is_detected_within_the_cap ... ok
+test device_hub::input::tests::a_failed_send_fails_its_request_including_a_disconnect_while_draining_queued_motion ... ok
+test device_hub::input::tests::a_hinge_angle_outside_0_to_180_degrees_never_leaves ... ok
+test device_hub::input::tests::a_refused_orientation_on_a_cold_socket_fails_on_the_short_budget ... ok
+test device_hub::input::tests::a_timeout_sends_the_next_command_and_failure_or_disconnect_drops_the_queue ... ok
+test device_hub::input::tests::an_orientation_is_acknowledged_by_the_first_screen_config_that_shows_it ... ok
+test device_hub::input::tests::an_orientation_that_never_shows_reads_as_a_refused_rotation ... ok
+test device_hub::input::tests::android_control_messages_are_serve_emu_json ... ok
+test device_hub::input::tests::buttons_keys_and_orientation_use_the_serve_sim_tags ... ok
+test device_hub::input::tests::hardware_keyboard_off_uses_tag_fourteen ... ok
+test device_hub::input::tests::hinge_commands_go_out_as_tag_0x10_or_0x07_and_replies_come_back_as_tag_0x90 ... ok
+test device_hub::input::tests::hinge_edits_coalesce_behind_replies_and_a_preset_replaces_queued_edits ... ok
+test device_hub::input::tests::hinge_replies_resolve_their_own_request_and_a_closed_socket_fails_the_rest ... ok
+test device_hub::input::tests::only_angles_coalesce_a_pose_replaces_a_queued_angle_and_other_commands_queue_in_order ... ok
+test device_hub::input::tests::screen_config_reads_only_tag_0x82 ... ok
+test device_hub::input::tests::the_first_request_waits_longer_and_a_timeout_sends_the_queued_request ... ok
+test device_hub::input::tests::touch_begin_is_tag_three_then_json ... ok
+test device_hub::mjpeg::tests::a_short_final_chunk_yields_nothing ... ok
+test device_hub::mjpeg::tests::parts_split_at_any_point_yield_exactly_their_bodies ... ok
+test device_hub::platform::tests::android_reasons_follow_the_sdk_root_rules ... ok
+test device_hub::platform::tests::simctl_is_probed_only_once_a_developer_dir_exists ... ok
+test device_hub::platform::tests::the_hub_env_points_at_the_sdk_and_prefixes_its_tools_on_path ... ok
+test device_hub::agent::tests::a_remote_device_pins_agent_device_to_the_hosts_forwarded_daemon ... ok
+test device_hub::input::tests::a_dropped_socket_reports_failed_and_reconnects ... ok
+test device_hub::agent::tests::agent_access_on_at_start_provisions_in_the_background ... ok
+test device_hub::hub_process::tests::a_lifeline_without_path_lives_until_its_engine_pid_is_gone ... ok
+test device_hub::ssh_host::tests::ssh_argv_is_batch_mode_with_the_destination_after_a_double_dash ... ok
+test device_hub::ssh_host::tests::remote_arguments_keep_shell_metacharacters_and_the_env_finds_studio_java ... ok
+test device_hub::ssh_host::tests::host_commands_reach_the_remote_shell_as_quoted_words ... ok
+test device_hub::ssh_host::tests::stopping_cancels_an_install_in_flight_and_kills_its_ssh ... ok
+test device_hub::ssh_host::tests::a_failed_agent_start_restores_the_plain_hub_and_a_stopped_host_never_restarts ... ok
+test device_hub::ssh_host::tests::the_script_carries_the_owner_mode_pins_and_guard_as_json_literals ... ok
+test device_hub::stream::tests::a_hub_pause_forgets_every_cached_description ... ok
+test device_hub::stream::tests::a_lagging_avcc_batch_stream_resyncs_from_the_cached_gop ... ok
+test device_hub::stream::tests::a_new_connection_drops_deltas_until_its_keyframe_and_joiners_get_the_gop ... ok
+test device_hub::stream::tests::a_release_from_before_a_clear_leaves_the_replacement_entry_alone ... ok
+test device_hub::stream::tests::a_released_main_feed_ignores_a_late_status_while_a_panel_keeps_the_entry ... ok
+test device_hub::stream::tests::a_released_or_replaced_feed_cannot_overwrite_the_status_of_the_feed_after_it ... ok
+test device_hub::stream::tests::a_scoped_pause_and_clear_leave_other_hosts_streams_alone ... ok
+test device_hub::ssh_host::tests::aliases_resolving_to_this_machine_are_local_and_proxies_or_forwards_are_not ... ok
+test device_hub::agent::tests::an_unsafe_tool_directory_is_refused_and_strays_are_removed ... ok
+test device_hub::stream::tests::avcc_items_stay_under_the_rpc_frame_limit ... ok
+test device_hub::stream::tests::the_last_description_outlives_its_feed_until_the_streams_clear ... ok
+test device_hub::stream::tests::link_status_follows_subscribers_and_ignores_stale_generations ... ok
+test device_hub::tests::a_cancelled_open_clears_its_booting_entry ... ok
+test device_hub::agent::tests::device_open_registers_the_session_and_pins_agent_device_to_it ... FAILED
+test device_hub::stream::tests::a_slow_subscriber_sees_only_the_newest_frame ... ok
+test device_hub::tests::a_device_on_a_missing_host_is_never_captured_on_this_machine ... ok
+test device_hub::ssh_host::tests::test_connection_reports_each_check_and_skips_this_machine ... ok
+test device_hub::tests::a_failed_android_listing_keeps_running_emulators_and_never_counts_as_powered_off ... ok
+test device_hub::tests::a_hub_exit_seen_after_disable_or_shutdown_schedules_no_restart ... ok
+test device_hub::tests::a_duo_hinge_pose_goes_out_as_0x10_and_waits_for_its_0x90_reply ... ok
+test device_hub::agent::tests::device_open_needs_a_platform_once_simulators_and_emulators_are_both_listed ... ok
+test device_hub::tests::a_lost_host_drops_its_devices_from_the_list ... ok
+test device_hub::tests::a_serial_reused_by_another_avd_drops_the_sessions_opened_on_the_old_one ... ok
+test device_hub::tests::a_slow_remote_refresh_never_holds_up_the_local_list ... ok
+test device_hub::agent::tests::a_foreign_daemon_that_will_not_stop_fails_the_agent_status_not_the_hub ... ok
+test device_hub::tests::a_saved_host_with_a_missing_key_is_kept_and_reported_failed ... ok
+test device_hub::tests::android_list_errors_stay_out_of_host_diagnostics_while_android_is_unavailable ... ok
+test device_hub::tests::android_fold_reads_and_sets_the_posture_through_serve_emu ... ok
+test device_hub::agent::tests::the_shim_exists_only_while_agent_access_is_on ... ok
+test device_hub::tests::an_avd_boots_under_its_serial_and_streams_semu_video_with_input_on_the_same_socket ... ok
+test device_hub::stream::tests::two_subscribers_share_one_hub_read_and_dropping_both_stops_it ... ok
+test device_hub::tests::disable_and_shutdown_do_not_wait_behind_a_start_that_is_reattaching ... ok
+test device_hub::tests::concurrent_configures_never_lose_an_update ... ok
+test device_hub::tests::disabling_stops_the_hub_and_publishes_disabled ... ok
+test device_hub::tests::frames_and_input_refuse_ids_that_are_not_a_known_device ... ok
+test device_hub::tests::duo_panel_watches_request_their_panel_path_and_coexist_with_the_main_feed ... ok
+test device_hub::tests::h264_watchers_share_one_avcc_read_late_joiners_get_the_gop_and_input_opens ... ok
+test device_hub::tests::inspect_only_reads_versions_and_platforms_and_starts_nothing ... ok
+test device_hub::tests::duo_angle_physical_and_orientation_commands_go_out_one_at_a_time ... ok
+test device_hub::tests::a_restarted_hub_reattaches_its_sessions_and_the_frame_stream_resumes ... ok
+test device_hub::tests::signal_stop_terminates_the_hub_group_without_waiting ... ok
+test device_hub::tests::open_registers_a_session_and_the_watch_sees_the_revision_bump ... FAILED
+test device_hub::tests::hub_errors_never_carry_the_hub_origin ... ok
+test device_hub::tests::the_published_subscriber_count_follows_frame_watchers_down_to_none ... ok
+test device_hub::tests::close_keeps_the_simulator_and_power_off_shuts_it_down ... ok
+test device_hub::ssh_host::tests::the_forward_retries_reconnects_after_it_dies_and_stops_the_remote_helpers ... ok
+test device_hub::tests::power_off_ends_sessions_only_once_the_simulator_is_off ... ok
+test device_hub::tests::hosts_stay_independent_when_ids_collide_and_one_host_is_offline ... ok
+test device_hub::tests::a_hub_that_dies_while_reattaching_is_neither_resumed_nor_reported_ready ... ok
+test device_hub::tests::a_hub_that_cannot_come_back_ends_failed_after_repeated_attempts ... ok
+test device_hub::ssh_host::tests::the_remote_script_runs_a_guarded_hub_per_owner_and_stops_only_its_own ... ok
+
+failures:
+
+---- device_hub::agent::tests::device_open_registers_the_session_and_pins_agent_device_to_it stdout ----
+
+thread 'device_hub::agent::tests::device_open_registers_the_session_and_pins_agent_device_to_it' (1645811) panicked at crates/engine/src/device_hub/agent.rs:1767:14:
+called `Result::unwrap()` on an `Err` value: "Both iOS and Android devices are available; pass platform or deviceId."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- device_hub::tests::open_registers_a_session_and_the_watch_sees_the_revision_bump stdout ----
+
+thread 'device_hub::tests::open_registers_a_session_and_the_watch_sees_the_revision_bump' (1648900) panicked at crates/engine/src/device_hub/mod.rs:2525:9:
+assertion `left == right` failed
+  left: 2
+ right: 1
+
+
+failures:
+    device_hub::agent::tests::device_open_registers_the_session_and_pins_agent_device_to_it
+    device_hub::tests::open_registers_a_session_and_the_watch_sees_the_revision_bump
+
+test result: FAILED. 126 passed; 2 failed; 0 ignored; 0 measured; 2431 filtered out; finished in 13.55s
+
+error: test failed, to rerun pass `-p zeron-engine --lib`

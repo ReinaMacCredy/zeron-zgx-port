@@ -1,0 +1,16 @@
+launch: building and opening Zeron Beta Dev 74 (port 49874); log /Users/reinamaccredy/Code/zeron-fork/target/zgx-dev74/launch.log
+launch: Zeron Beta Dev 74 15s: 
+launch: Zeron Beta Dev 74 30s: 
+launch: Zeron Beta Dev 74 45s: 
+launch: Zeron Beta Dev 74 60s: 
+launch: Zeron Beta Dev 74 75s: 
+launch: Zeron Beta Dev 74 90s: 
+launch: Zeron Beta Dev 74 105s: gc: no crate over 8G in /Users/reinamaccredy/Code/zeron-fork/target/debug
+{
+  "label": "Zeron Beta Dev 74",
+  "pid": 83850,
+  "port": 49874,
+  "root": "/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev74",
+  "log": "/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev74/launch.log",
+  "bundleId": null
+}

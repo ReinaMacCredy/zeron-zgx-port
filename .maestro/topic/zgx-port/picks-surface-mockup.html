@@ -1,0 +1,318 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:var(--background,#141416);--fg:var(--foreground,#ececee);--mut:var(--muted-foreground,#9a9aa2);
+  --faint:var(--faint-foreground,#6b6b73);--bd:var(--border,#2a2a2f);--pop:var(--popover,#1d1d21);
+  --hv:var(--hover,rgba(255,255,255,.06));--acc:var(--accent,#ec83b7);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:var(--font-sans,-apple-system,system-ui,sans-serif);font-size:13px;color:var(--fg);background:var(--bg)}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.seg{border:1px solid var(--bd);background:transparent;color:var(--mut);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.seg.on{color:var(--fg);background:var(--hv);border-color:var(--faint)}
+.sep{width:1px;height:18px;background:var(--bd);margin:0 4px}
+.note{color:var(--mut);font-size:12px;line-height:1.5;margin:0 0 10px;min-height:36px}
+.stage{border:1px solid var(--bd);border-radius:10px;padding:14px 16px 12px;height:470px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;overflow:hidden;position:relative}
+.stage.att{height:390px}
+
+/* transcript page card */
+.card{border:1px solid var(--bd);border-radius:10px;overflow:hidden;position:relative;flex:none}
+.card .hd{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;color:var(--mut);font-size:12px;border-bottom:1px solid var(--bd)}
+.card .body{height:150px;padding:10px 12px;position:relative;overflow:hidden}
+.card .body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(transparent,var(--bg))}
+.blk{height:10px;border-radius:4px;background:rgba(127,127,127,.13);margin-bottom:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cols div{height:56px;border-radius:7px;background:rgba(127,127,127,.09)}
+.below{position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--faint);z-index:2;display:flex;gap:4px;align-items:center}
+.flash{animation:flash 1.1s var(--ease)}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 0%,transparent)}25%{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 70%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* composer */
+.cwrap{display:flex;flex-direction:column;flex:none}
+.pill{border:1px solid var(--bd);border-radius:14px;padding:8px 10px;background:rgba(255,255,255,.025);position:relative;z-index:2}
+.txt{font-size:14px;line-height:24px;min-height:48px}
+.ph{color:var(--faint)}
+.caret{display:inline-block;width:1.5px;height:16px;background:var(--fg);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.round{width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.send{width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
+.send:disabled{opacity:.35;cursor:default}
+
+/* inline tokens (RPB) */
+.tok{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 2px 0 3px;border-radius:5px;background:color-mix(in srgb,var(--acc) 16%,transparent);font-size:12.5px;vertical-align:1px;margin:0 2px;white-space:nowrap;animation:tokin .22s var(--ease)}
+.tok .c{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:4px;background:color-mix(in srgb,var(--acc) 40%,transparent);line-height:15px}
+.tok .x{width:15px;height:15px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--faint);cursor:pointer}
+.tok .x:hover{background:var(--hv);color:var(--fg)}
+@keyframes tokin{from{opacity:0;transform:translateY(3px) scale(.96)}to{opacity:1;transform:none}}
+
+/* A: pick bar docked on the composer's top edge */
+.dock{margin:0 10px -1px;border:1px solid var(--bd);border-bottom:0;border-radius:11px 11px 0 0;background:var(--pop);padding:5px 6px 6px 8px;display:flex;flex-direction:column;gap:3px;transform-origin:bottom;transition:transform .22s var(--ease),opacity .18s var(--ease),margin .22s var(--ease)}
+.dock.hide{opacity:0;transform:translateY(12px);pointer-events:none;height:0;padding:0;margin-top:-1px;border:0;overflow:hidden}
+.dock .h{display:flex;align-items:center;gap:6px;height:22px;font-size:11.5px;color:var(--mut)}
+.dock .h .src{display:flex;align-items:center;gap:5px;cursor:pointer;border-radius:5px;padding:0 4px;margin-left:-4px}
+.dock .h .src:hover{background:var(--hv);color:var(--fg)}
+.dock .h .n{color:var(--faint)}
+.dock .h .sp{flex:1}
+.ib{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--faint);cursor:pointer}
+.ib:hover{background:var(--hv);color:var(--fg)}
+.grow{display:flex;align-items:center;gap:6px;height:28px}
+.grow .g{width:56px;flex:none;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o{height:24px;display:inline-flex;align-items:center;gap:5px;padding:0 8px 0 4px;border-radius:6px;border:1px solid var(--bd);background:transparent;color:var(--fg);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.o:hover{background:var(--hv)}
+.o .c{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:4px;background:rgba(127,127,127,.18);line-height:15px;color:var(--mut)}
+.o.on{border-color:color-mix(in srgb,var(--acc) 70%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.o.on .c{background:var(--acc);color:#1a0b12}
+
+/* B: pill above composer + card */
+.pills{display:flex;gap:6px;padding:0 4px 6px}
+.ppill{height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 10px 0 8px;border-radius:13px;border:1px solid var(--bd);background:var(--pop);font-size:12px;cursor:pointer;color:var(--fg)}
+.ppill .dot{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.ppill .n{color:var(--faint)}
+.ppill.hide{display:none}
+.pcard{position:absolute;left:16px;right:16px;bottom:162px;border:1px solid var(--bd);border-radius:12px;background:var(--pop);box-shadow:0 12px 32px rgba(0,0,0,.35);padding:8px;z-index:5;transform-origin:bottom left;transition:transform .2s var(--ease),opacity .16s var(--ease)}
+.pcard.hide{opacity:0;transform:translateY(6px) scale(.98);pointer-events:none}
+.pcard .h{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);padding:2px 4px 6px}
+.pcard .h .sp{flex:1}
+.pcard .gh{font-size:11px;color:var(--faint);padding:6px 4px 3px}
+.row{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px;border-radius:7px;cursor:pointer}
+.row:hover{background:var(--hv)}
+.row .c{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:4px;background:rgba(127,127,127,.18);line-height:15px;color:var(--mut);width:24px;text-align:center}
+.row .d{color:var(--faint);font-size:11.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ck{width:14px;color:var(--acc);opacity:0}
+.row.on .ck{opacity:1}
+.row.on .c{background:var(--acc);color:#1a0b12}
+
+/* sent */
+.msg{align-self:flex-end;max-width:86%;background:var(--hv);border-radius:12px;padding:6px 10px;font-size:13.5px;line-height:24px;animation:tokin .26s var(--ease)}
+.msg .tok{animation:none}
+.msg .tok .x{display:none}
+.msg .tok{padding-right:6px}
+.agent{font-size:11.5px;color:var(--faint);align-self:flex-end;font-family:ui-monospace,Menlo,monospace;white-space:pre;line-height:1.5;max-width:86%}
+
+/* attachments */
+.tiles{display:flex;gap:6px;margin-bottom:6px}
+.tile{width:52px;height:52px;border-radius:8px;position:relative;overflow:hidden;border:1px solid var(--bd);animation:tokin .22s var(--ease);transition:box-shadow .15s}
+.tile.file{width:auto;padding:0 10px 0 8px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.tile .lb{position:absolute;left:3px;bottom:3px;font-size:9.5px;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;line-height:14px}
+.tile.hl,.tok.hl{box-shadow:0 0 0 1.5px var(--acc)}
+.img1{background:linear-gradient(135deg,#3a6ea5,#8fb8de 60%,#e8d9a8)}
+.img2{background:linear-gradient(160deg,#5b3b6e,#c0347a 55%,#f0a37a)}
+.th{width:16px;height:16px;border-radius:3px;flex:none}
+.atok{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 2px 0 3px;border-radius:5px;background:rgba(127,127,127,.16);font-size:12.5px;vertical-align:1px;margin:0 2px;white-space:nowrap;animation:tokin .22s var(--ease);cursor:default;transition:box-shadow .15s}
+.atok .x{width:15px;height:15px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--faint);cursor:pointer}
+.atok .x:hover{background:var(--hv);color:var(--fg)}
+.atok.plain{padding-left:5px}
+.atok .fi{color:var(--mut);display:inline-flex}
+.acts{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.act{border:1px dashed var(--bd);background:transparent;color:var(--mut);border-radius:6px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}
+.act:hover{color:var(--fg);border-color:var(--faint)}
+.pickrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;align-items:center}
+.pickrow .lbl{color:var(--faint);font-size:12px;margin-right:auto}
+.pick{border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.pick[data-zeron-chosen]{border-color:var(--acc);color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.12s!important;transition-duration:.12s!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="seg on" data-tab="p">1 · Nút chọn trên composer</button>
+  <button class="seg" data-tab="a">2 · Đính kèm thành chip trong chữ</button>
+</div>
+
+<div id="tp">
+  <div class="top">
+    <button class="seg" data-opt="now">Hiện tại</button>
+    <button class="seg on" data-opt="A">A · Thanh chọn dính trên composer</button>
+    <button class="seg" data-opt="B">B · Pill + thẻ</button>
+    <span class="sep"></span>
+    <button class="seg" id="psend">Gửi</button>
+    <button class="seg" id="preset">Làm lại</button>
+  </div>
+  <p class="note" id="pnote"></p>
+  <div class="stage" id="pst">
+    <div class="card" id="page">
+      <div class="hd"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12"/></svg>Trang mẫu</div>
+      <div class="body"><div class="blk" style="width:40%"></div><div class="blk" style="width:72%"></div><div class="cols"><div></div><div></div></div><div class="cols"><div></div><div></div></div></div>
+      <div class="below" id="below"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"/></svg>nút chọn ở cuối trang, phải cuộn mới thấy</div>
+    </div>
+    <div id="sent" style="display:contents"></div>
+    <div class="cwrap">
+      <div class="pills" id="pills"><button class="ppill" id="ppill"><span class="dot"></span>Trang mẫu<span class="n">· 2 nhóm cần chọn</span></button></div>
+      <div class="dock" id="dock"></div>
+      <div class="pill">
+        <div class="txt" id="ptxt"></div>
+        <div class="bar"><div class="round">+</div><button class="send" id="psend2"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></div>
+      </div>
+    </div>
+    <div class="pcard hide" id="pcard"></div>
+  </div>
+</div>
+
+<div id="ta" style="display:none">
+  <div class="top">
+    <button class="seg on" data-att="A">A · Chip có ảnh nhỏ</button>
+    <button class="seg" data-att="B">B · Chip chỉ có tên</button>
+    <span class="sep"></span>
+    <button class="seg" id="asend">Gửi</button>
+    <button class="seg" id="areset">Làm lại</button>
+  </div>
+  <p class="note" id="anote"></p>
+  <div class="acts">
+      <button class="act" id="paste1">Dán ảnh 1</button>
+      <button class="act" id="paste2">Dán ảnh 2</button>
+      <button class="act" id="paste3">Kéo vào log.txt</button>
+    </div>
+  <div class="stage att">
+    <div id="asent" style="display:contents"></div>
+    <div class="pill">
+      <div class="tiles" id="tiles"></div>
+      <div class="txt" id="atxt"></div>
+      <div class="bar"><div class="round">+</div><button class="send" id="asend2"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></div>
+    </div>
+  </div>
+</div>
+
+<div class="pickrow" data-zeron-group-label="Chỗ hiện nút chọn">
+  <span class="lbl">Mục 1:</span>
+  <button class="pick" data-zeron-pick="RQA" data-zeron-group="RQ" data-zeron-label="A: thanh chọn dính trên composer">Chọn A</button>
+  <button class="pick" data-zeron-pick="RQB" data-zeron-group="RQ" data-zeron-label="B: pill + thẻ">Chọn B</button>
+</div>
+<div class="pickrow" data-zeron-group-label="Chip đính kèm trong chữ">
+  <span class="lbl">Mục 2:</span>
+  <button class="pick" data-zeron-pick="RFA" data-zeron-group="RF" data-zeron-label="A: chip có ảnh nhỏ">Chọn A</button>
+  <button class="pick" data-zeron-pick="RFB" data-zeron-group="RF" data-zeron-label="B: chip chỉ có tên">Chọn B</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const X='<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+const CK='<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3 3 7-7"/></svg>';
+const PAGE='<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12"/></svg>';
+const GROUPS=[
+  {code:'L',name:'Bố cục',opts:[['L1','Một cột','Đọc từ trên xuống, hợp màn hẹp'],['L2','Hai cột','Danh sách trái, chi tiết phải'],['L3','Lưới thẻ','Nhiều mục cùng lúc']]},
+  {code:'M',name:'Màu',opts:[['M1','Trung tính','Xám, nhấn bằng chữ đậm'],['M2','Hồng','Màu nhấn của app']]}
+];
+const NOTES={
+  now:'Hiện tại: nút chọn chỉ nằm trong trang, thường ở cuối. Trang dài thì phải cuộn trong khung mới thấy, nên dễ bỏ sót.',
+  A:'A: khi tin mới nhất có trang với nút chọn, một thanh dính lên mép trên composer, mỗi nhóm một hàng. Bấm một ô là chữ (mã + tên) chèn vào nháp, ô đó sáng trong cả thanh lẫn trang. Đổi ý trong cùng nhóm thì chip trong nháp đổi theo. Bấm "Trang mẫu" để cuộn tới trang, × để ẩn thanh. Gửi xong thanh tự rút đi. Từ 4 nhóm trở lên thì thanh chỉ hiện dòng đầu và thành nút mở thẻ như B.',
+  B:'B: một pill nhỏ phía trên composer ("Trang mẫu · 2 nhóm cần chọn"). Bấm mở thẻ liệt kê đủ nhóm và ô, có cả dòng mô tả. Gọn hơn A nhưng phải bấm thêm một lần mới thấy ô.'
+};
+let opt='A',chosen={},sent=false,cardOpen=false;
+
+function tok(code,label,x=true){return `<span class="tok" data-g="${code[0]}"><span class="c">${code}</span>${label}${x?`<span class="x" data-rm="${code[0]}">${X}</span>`:''}</span>`}
+function draft(){
+  const t=Object.keys(chosen).map(g=>{const o=GROUPS.find(G=>G.code===g).opts.find(o=>o[0]===chosen[g]);return tok(o[0],o[1])}).join(' ');
+  return t?`Làm theo ${t} <span class="caret"></span>`:'<span class="ph">Nhắn cho agent…</span><span class="caret"></span>';
+}
+function renderP(){
+  $('#pnote').textContent=NOTES[opt];
+  $$('[data-opt]').forEach(b=>b.classList.toggle('on',b.dataset.opt===opt));
+  $('#ptxt').innerHTML=sent?'<span class="ph">Nhắn cho agent…</span><span class="caret"></span>':draft();
+  const dock=$('#dock');
+  dock.classList.toggle('hide',opt!=='A'||sent);
+  dock.innerHTML=`<div class="h"><span class="src" id="jump">${PAGE}Trang mẫu</span><span class="n">· ${Object.keys(chosen).length}/${GROUPS.length} nhóm</span><span class="sp"></span><span class="ib" id="hide" title="Ẩn">${X}</span></div>`+
+    GROUPS.map(G=>`<div class="grow"><span class="g">${G.name}</span>${G.opts.map(o=>`<button class="o${chosen[G.code]===o[0]?' on':''}" data-pk="${G.code}:${o[0]}"><span class="c">${o[0]}</span>${o[1]}</button>`).join('')}</div>`).join('');
+  $('#pills').style.display=opt==='B'&&!sent?'flex':'none';
+  $('#ppill .n').textContent=Object.keys(chosen).length?`· ${Object.keys(chosen).length}/${GROUPS.length} đã chọn`:`· ${GROUPS.length} nhóm cần chọn`;
+  const card=$('#pcard');
+  card.classList.toggle('hide',!(opt==='B'&&cardOpen&&!sent));
+  card.innerHTML=`<div class="h">${PAGE}Trang mẫu<span class="sp"></span><span class="ib" id="cclose">${X}</span></div>`+
+    GROUPS.map(G=>`<div class="gh">${G.name}</div>`+G.opts.map(o=>`<div class="row${chosen[G.code]===o[0]?' on':''}" data-pk="${G.code}:${o[0]}"><span class="c">${o[0]}</span>${o[1]}<span class="d">${o[2]}</span><span class="ck">${CK}</span></div>`).join('')).join('');
+  $('#below').style.display=opt==='now'?'flex':'none';
+  $('#psend2').disabled=!Object.keys(chosen).length&&!sent;
+}
+function pick(g,c){chosen[g]=c;renderP()}
+document.addEventListener('click',e=>{
+  const pk=e.target.closest('[data-pk]');
+  if(pk){const[g,c]=pk.dataset.pk.split(':');pick(g,c);return}
+  const rm=e.target.closest('[data-rm]');
+  if(rm&&rm.closest('#ptxt')){delete chosen[rm.dataset.rm];renderP();return}
+  if(e.target.closest('#jump')){const p=$('#page');p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');return}
+  if(e.target.closest('#hide')){$('#dock').classList.add('hide');return}
+  if(e.target.closest('#ppill')){cardOpen=!cardOpen;renderP();return}
+  if(e.target.closest('#cclose')){cardOpen=false;renderP();return}
+  if(cardOpen&&!e.target.closest('#pcard')){cardOpen=false;renderP()}
+});
+$$('[data-opt]').forEach(b=>b.onclick=()=>{opt=b.dataset.opt;resetP()});
+function sendP(){
+  if(sent||!Object.keys(chosen).length)return;
+  const words=Object.keys(chosen).map(g=>{const G=GROUPS.find(G=>G.code===g),o=G.opts.find(o=>o[0]===chosen[g]);return[G,o]});
+  $('#sent').innerHTML=`<div class="msg">Làm theo ${words.map(([G,o])=>tok(o[0],o[1],false)).join(' ')}</div><div class="agent">agent nhận: Làm theo ${words.map(([G,o])=>`${o[0]} (${G.name}: ${o[1]})`).join(' ')}</div>`;
+  $('#page').style.display='none';sent=true;cardOpen=false;renderP();
+}
+$('#psend').onclick=sendP;$('#psend2').onclick=sendP;
+function resetP(){chosen={};sent=false;cardOpen=false;$('#sent').innerHTML='';$('#page').style.display='';renderP()}
+$('#preset').onclick=resetP;
+
+/* attachments */
+let att='A',items=[],asent=false,txt=['Xem '];
+const ANOTES={
+  A:'A: dán ảnh thì ô xem trước vẫn hiện trên đầu, đồng thời một chip "Image 1" có ảnh nhỏ 16px chèn ngay chỗ con trỏ. Rê chuột vào chip thì ô xem trước sáng lên (và ngược lại). Xoá chip thì ảnh vẫn ở lại (ô xem trước là chỗ giữ ảnh, như gpui); xoá ô xem trước thì chip mất theo. Tệp không phải ảnh thì chip mang tên tệp. Agent nhận chữ "[Image 1]" khớp với tệp tải lên tên "Image 1.png".',
+  B:'B: như A nhưng chip chỉ có biểu tượng và tên ("Image1.png"), không có ảnh nhỏ. Gọn hơn, nhưng có nhiều ảnh thì khó phân biệt nếu không nhìn lên hàng xem trước.'
+};
+const FI='<span class="fi"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></svg></span>';
+const II='<span class="fi"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="2"/><circle cx="6" cy="7" r="1.2"/><path d="M3 12l3.5-3 2.5 2 2-1.5 2.5 2.5"/></svg></span>';
+function chip(it,x=true){
+  const label=it.img?(att==='B'?`Image${it.n}.png`:`Image ${it.n}`):it.name;
+  const lead=it.img?(att==='A'?`<span class="th ${it.cls}"></span>`:II):FI;
+  return `<span class="atok${att==='B'||!it.img?' plain':''}" data-i="${it.id}">${lead}${label}${x?`<span class="x" data-rmc="${it.id}">${X}</span>`:''}</span>`;
+}
+function renderA(){
+  $('#anote').textContent=ANOTES[att];
+  $$('[data-att]').forEach(b=>b.classList.toggle('on',b.dataset.att===att));
+  if(asent){$('#tiles').innerHTML='';$('#atxt').innerHTML='<span class="ph">Nhắn cho agent…</span><span class="caret"></span>';return}
+  $('#tiles').innerHTML=items.map(it=>it.img?`<div class="tile ${it.cls}" data-i="${it.id}"><span class="lb">Image ${it.n}</span></div>`:`<div class="tile file" data-i="${it.id}">${FI}${it.name}</div>`).join('');
+  const parts=txt.map(p=>typeof p==='string'?p:(p.chip?chip(items.find(i=>i.id===p.id)):'')).join('');
+  $('#atxt').innerHTML=(parts.trim()?parts:'<span class="ph">Nhắn cho agent…</span>')+'<span class="caret"></span>';
+}
+let nid=0;
+function add(img,cls,name){
+  if(asent)return;
+  const n=img?items.filter(i=>i.img).length+1:0;
+  if(img&&items.some(i=>i.cls===cls))return;
+  if(!img&&items.some(i=>i.name===name))return;
+  const it={id:++nid,img,cls,name,n};items.push(it);
+  txt.push({chip:true,id:it.id});txt.push(items.length===1?' và ':' ');
+  renderA();
+}
+$('#paste1').onclick=()=>add(true,'img1');
+$('#paste2').onclick=()=>add(true,'img2');
+$('#paste3').onclick=()=>add(false,null,'log.txt');
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-rmc]');if(!r)return;
+  const id=+r.dataset.rmc,it=items.find(i=>i.id===id);
+  txt=txt.filter(p=>!(p.chip&&p.id===id));
+  if(!it.img)items=items.filter(i=>i.id!==id);
+  renderA();
+});
+document.addEventListener('mouseover',e=>{
+  const t=e.target.closest('#ta [data-i]');
+  $$('#ta [data-i]').forEach(n=>n.classList.toggle('hl',!!t&&n.dataset.i===t.dataset.i));
+});
+function sendA(){
+  if(asent||!items.length)return;
+  const body=txt.map(p=>typeof p==='string'?p:chip(items.find(i=>i.id===p.id),false)).join('');
+  const plain=txt.map(p=>typeof p==='string'?p:(()=>{const it=items.find(i=>i.id===p.id);return it.img?`[Image ${it.n}]`:`[${it.name}]`})()).join('');
+  const files=items.map(it=>it.img?`Image ${it.n}.png`:it.name).join(', ');
+  $('#asent').innerHTML=`<div class="msg">${body}</div><div class="agent">agent nhận: ${plain.trim()}\n+ tệp: ${files}</div>`;
+  asent=true;renderA();
+}
+$('#asend').onclick=sendA;$('#asend2').onclick=sendA;
+function resetA(){items=[];txt=['Xem '];asent=false;nid=0;$('#asent').innerHTML='';renderA()}
+$('#areset').onclick=resetA;
+$$('[data-att]').forEach(b=>b.onclick=()=>{att=b.dataset.att;resetA()});
+
+$$('[data-tab]').forEach(b=>b.onclick=()=>{
+  $$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  $('#tp').style.display=b.dataset.tab==='p'?'':'none';
+  $('#ta').style.display=b.dataset.tab==='a'?'':'none';
+});
+renderP();renderA();
+</script>
+</body>
+</html>

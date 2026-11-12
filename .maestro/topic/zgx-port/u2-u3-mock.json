@@ -1,0 +1,151 @@
+[
+ {
+  "match": "control shape",
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "## Streaming pipeline\n\nEvery turn flows through the same path:\n\n1. **Doc command** \u2014 the composer queues a durable `run` entry\n2. **Host executor** \u2014 the chat's host device marks it processed, then dispatches\n3. **Fold** \u2014 events fold into parts and diff into the Loro doc every 120ms\n\n"
+   },
+   {
+    "type": "toolCall",
+    "id": "x1",
+    "call": {
+     "command": "cargo test --workspace",
+     "kind": "exec"
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "x1",
+    "isError": false,
+    "output": "ok"
+   },
+   {
+    "type": "toolCall",
+    "id": "x2",
+    "call": {
+     "command": "git log -5 --oneline --decorate && git merge-base HEAD origin/main",
+     "kind": "exec"
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "x2",
+    "isError": false,
+    "output": "ok"
+   },
+   {
+    "type": "textDelta",
+    "text": "The `SegmentWriter` appends into `LoroText` so the oplog stays RLE-merged:\n\n```rust\nfolded = fold_event_into_parts(&folded, &event);\nwriter.sync(&folded)?; // 120ms coalesced commits\n```\n\nSynced to every device through the session room. *Mock harness reporting in.*"
+   }
+  ]
+ },
+ {
+  "match": "control filler",
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "Short filler reply."
+   }
+  ]
+ },
+ {
+  "match": "control long",
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "## Streaming pipeline\n\nEvery turn flows through the same path:\n\n1. **Doc command** \u2014 the composer queues a durable `run` entry\n2. **Host executor** \u2014 the chat's host device marks it processed, then dispatches\n3. **Fold** \u2014 events fold into parts and diff into the Loro doc every 120ms\n\n\n\nThe `SegmentWriter` appends into `LoroText` so the oplog stays RLE-merged:\n\n```rust\nfolded = fold_event_into_parts(&folded, &event);\nwriter.sync(&folded)?; // 120ms coalesced commits\n```\n\nSynced to every device through the session room. *Mock harness reporting in.*"
+   }
+  ]
+ },
+ {
+  "match": "computer",
+  "steps": [
+   {
+    "type": "toolCall",
+    "id": "c1",
+    "call": {
+     "kind": "mcp",
+     "server": "zeron",
+     "tool": "computer_type_text",
+     "input": {
+      "text": "hunter2-secret",
+      "label": "Password",
+      "app_name": "Notes"
+     }
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "c1",
+    "isError": false,
+    "output": "{\"action\": \"computer_type_text\", \"appName\": \"Notes\", \"typed\": \"hunter2-secret\"}"
+   },
+   {
+    "type": "toolCall",
+    "id": "c2",
+    "call": {
+     "kind": "mcp",
+     "server": "zeron",
+     "tool": "computer_read_clipboard",
+     "input": {}
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "c2",
+    "isError": false,
+    "output": "hunter2-secret"
+   },
+   {
+    "type": "toolCall",
+    "id": "c3",
+    "call": {
+     "kind": "mcp",
+     "server": "zeron",
+     "tool": "computer",
+     "input": {
+      "title": "Sign in to Notes",
+      "code": "await cua.type('hunter2-secret')"
+     }
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "c3",
+    "isError": false,
+    "output": "{\"appName\": \"Notes\", \"actions\": [{\"tool\": \"type_text\", \"detail\": \"hunter2-secret\"}, {\"tool\": \"click\", \"n\": 2}]}"
+   },
+   {
+    "type": "textDelta",
+    "text": "Done with the computer."
+   }
+  ]
+ },
+ {
+  "match": "squeeze",
+  "steps": [
+   {
+    "type": "compacting",
+    "active": true
+   },
+   {
+    "type": "compacted",
+    "preTokens": 212000,
+    "postTokens": 40000
+   },
+   {
+    "type": "textDelta",
+    "text": "Compacted."
+   }
+  ]
+ },
+ {
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "Hello from the mock."
+   }
+  ]
+ }
+]

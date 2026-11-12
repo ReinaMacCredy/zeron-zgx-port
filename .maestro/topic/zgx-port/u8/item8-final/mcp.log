@@ -1,0 +1,51 @@
+   Compiling zeron-doc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/doc)
+   Compiling zeron-sync v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/sync)
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling zeron-rpc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/rpc)
+warning: `zeron-sync` (lib) generated 2 warnings
+   Compiling zeron-mcp v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/mcp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.70s
+     Running unittests src/lib.rs (target/debug/deps/zeron_mcp-cbf473d6d0633dd7)
+
+running 17 tests
+test ui_driver::tests::an_omitted_target_outside_a_chat_needs_a_single_app ... ok
+test ui_driver::launch::tests::a_number_is_taken_by_the_stable_port_the_callers_port_or_a_live_label ... ok
+test ui_driver::tests::an_exact_label_beats_substrings_and_a_shared_substring_is_ambiguous ... ok
+test ui_driver::tests::a_pid_or_socket_path_names_one_app ... ok
+test ui_driver::launch::tests::launch_arguments_are_checked_before_anything_spawns ... ok
+test ui_driver::tests::no_match_lists_the_live_targets ... ok
+test ui_driver::tests::self_is_the_app_on_the_callers_port_preferring_release_then_the_earliest ... ok
+test ui_driver::zgx::tests::our_fields_become_the_wire_s_and_extra_args_pass_through ... ok
+test ui_driver::zgx::tests::what_a_zgx_app_would_not_understand_is_refused_rather_than_sent ... ok
+test ui_driver::tests::the_reply_timeout_covers_waits_drags_typing_and_a_nested_during ... ok
+test ui_driver::tests::a_live_app_whose_socket_refuses_stays_listed ... ok
+test ui_driver::tests::a_loopback_app_is_alive_while_it_listens_and_gets_its_token_before_each_request ... ok
+test ui_driver::tests::the_observe_tool_refuses_input_and_the_drive_tool_takes_only_input ... ok
+test ui_driver::tests::a_zgx_app_gets_its_own_wire_and_the_drive_tool_still_refuses_the_callers_engine ... ok
+test tests::the_ui_driver_stays_off_while_tool_settings_cannot_be_read ... ok
+test ui_driver::tests::request_turns_each_reply_into_its_value_or_an_error ... ok
+test ui_driver::tests::list_prunes_dead_apps_and_the_drive_tool_never_reaches_the_callers_own_app ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.01s
+

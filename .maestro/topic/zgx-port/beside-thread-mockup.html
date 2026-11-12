@@ -1,0 +1,167 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:var(--background,#141416);--fg:var(--foreground,#ececee);--mut:var(--muted-foreground,#9a9aa2);
+  --faint:var(--faint-foreground,#6b6b73);--bd:var(--border,#2a2a2f);--pop:var(--popover,#1d1d21);
+  --hv:var(--hover,rgba(255,255,255,.06));--acc:var(--accent,#ec83b7);
+  --work:#4a9eff;--ask:#e3a43a;--fail:var(--danger,#e5484d);--done:#46a758;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font-sans,-apple-system,system-ui,sans-serif);font-size:13px;color:var(--fg);background:var(--bg)}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.seg{border:1px solid var(--bd);background:transparent;color:var(--mut);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.seg.on{color:var(--fg);background:var(--hv);border-color:var(--faint)}
+.wrap{display:flex;gap:18px;align-items:flex-start}
+.side{width:292px;flex:none;border:1px solid var(--bd);border-radius:12px;padding:8px 6px 10px;background:rgba(127,127,127,.04);height:560px;overflow:auto;scrollbar-width:none}
+.notes{flex:1;min-width:0;color:var(--mut);font-size:12.5px;line-height:1.55}
+.notes h4{margin:0 0 6px;color:var(--fg);font-size:13px}
+.notes ul{margin:0 0 10px;padding-left:18px}
+.notes li{margin-bottom:4px}
+.notes .bad{color:var(--fail)}
+.hd{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;font-size:12px;color:var(--mut)}
+.hd .t{font-weight:600;color:var(--fg)}
+.hd .sp{flex:1}
+.hd .n{color:var(--faint);font-size:11.5px}
+.grp{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding:10px 8px 3px;display:flex;align-items:center;gap:6px}
+.grp .c{letter-spacing:0;text-transform:none;font-size:11px}
+.row{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:7px;cursor:pointer;position:relative}
+.row:hover{background:var(--hv)}
+.row .ic{width:16px;height:16px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.row .l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .v{flex:none;display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.dot{width:6px;height:6px;border-radius:50%;flex:none}
+.row .stop{display:none;width:18px;height:18px;border-radius:4px;align-items:center;justify-content:center;color:var(--faint)}
+.row:hover .stop{display:flex}
+.row:hover .stop+.v{display:none}
+.row .sub{color:var(--faint);font-size:11.5px;margin-left:4px}
+.row.dim .l{color:var(--mut)}
+.claude{color:#d97757}
+.fold{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:7px;cursor:pointer;color:var(--mut);font-size:12.5px}
+.fold:hover{background:var(--hv)}
+.fold .sp{flex:1}
+.fold .f{color:var(--fail);font-size:11.5px}
+.fold svg.ch{transition:transform .2s var(--ease)}
+.fold.open svg.ch{transform:rotate(180deg)}
+.body{overflow:hidden;transition:height .22s var(--ease),opacity .18s var(--ease)}
+.tabs{display:flex;gap:2px;padding:2px;margin:4px 6px 6px;border-radius:8px;background:rgba(127,127,127,.09)}
+.tab{flex:1;height:24px;border:0;background:transparent;color:var(--mut);border-radius:6px;font:inherit;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.tab.on{background:var(--pop);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tab .k{color:var(--faint);font-size:11px}
+.foot{margin-top:6px;border-top:1px solid var(--bd);padding-top:6px}
+.pick{border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.pick[data-zeron-chosen]{border-color:var(--acc);color:var(--acc)}
+.pickrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="seg" data-o="now">Hiện tại</button>
+  <button class="seg on" data-o="A">A · Nhóm theo trạng thái</button>
+  <button class="seg" data-o="B">B · Tab theo loại</button>
+</div>
+<div class="wrap">
+  <div class="side" id="side"></div>
+  <div class="notes" id="notes"></div>
+</div>
+<div class="pickrow" data-zeron-group-label="Beside this thread">
+  <button class="pick" data-zeron-pick="BTA" data-zeron-group="BT" data-zeron-label="A: nhóm theo trạng thái">Chọn A</button>
+  <button class="pick" data-zeron-pick="BTB" data-zeron-group="BT" data-zeron-label="B: tab theo loại">Chọn B</button>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const I={
+  claude:'<svg class="claude" width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1l1.2 4.6L13.5 3 10.6 7l4.6.9-4.6 1.2 2.9 4-4.3-2.6L8 15l-1.2-4.5L2.5 13l2.9-4-4.6-1.1L5.4 7 2.5 3l4.3 2.6z"/></svg>',
+  gpt:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M3.2 5.2l9.6 5.6M3.2 10.8l9.6-5.6"/></svg>',
+  chat:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 3.5h10v7H7l-3 2.5v-2.5H3z"/></svg>',
+  term:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5l3.5 3.5L3 11.5M8 12h5"/></svg>',
+  more:'<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><circle cx="4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12" cy="8" r="1.2"/></svg>',
+  stop:'<svg width="11" height="11" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></svg>',
+  ch:'<svg class="ch" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"/></svg>',
+  ask:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M6.5 6.3a1.6 1.6 0 113 .7c-.6.4-1.5.7-1.5 1.6M8 11v.2"/></svg>'
+};
+const lanes=[['Lane G draft to new thread',12],['Lane F html frame scroll',12],['Lane E subagent effort + brand icon',20],['Lane D transcript tools icons',27],['Lane C shell gaps',27],['Lane B tasks motion',27],['Lane A composer fixes',27]];
+const shells=[['Launch Dev 82 with mock usage','EXTRA_ENV="ZERON_MOCK_USAGE=1" …/dev82.sh',20],['Run composer place fixture','/private/tmp/…/fix82.sh composer_place_fixture.luau',4],['Launch Dev 86','/private/tmp/…/dev86/launch.sh',3],['Rebuild CLI and run UI test','REUSE=1 …',1]];
+const threads=[['New side chat','chat','4 ngày'],['Terra review: merge U27','gpt','3 ngày'],['Terra review: merge U26','gpt','3 ngày'],['Terra review: settle','gpt','3 ngày'],['Terra review: U27a + U27b','gpt','3 ngày'],['Terra review: U27b + U27c','gpt','3 ngày'],['Terra review: U27d + U27e','gpt','3 ngày'],['Terra review: U28','gpt','3 ngày']];
+const asking=[['Terra review: U29 hỏi: giữ hay bỏ flag?','gpt']];
+const prevAgents=[['Lane P predict t3','2 giờ',0],['Explore Beside this thread','3 giờ',0],['Lane Q quick capture','5 giờ',1],['Mac proof P2','1 ngày',0],['Mac proof U27','1 ngày',1]];
+let opt='A',prevOpen=false,moreLanes=false,tab='agent';
+const NOTES={
+now:`<h4>Hiện tại (zgx chép y gpui)</h4><ul>
+<li class="bad">Mọi thread con không bị lưu trữ đều nằm trong danh sách chính, cũ nhất lên trước. Side chat 4 ngày, 7 Terra review 3 ngày, cộng "21 more" chen giữa 7 lane đang chạy và 4 shell đang chạy.</li>
+<li class="bad">Tiêu đề nói "7 running" nhưng danh sách bên dưới phần lớn là đồ đã xong.</li>
+<li class="bad">"Previous agents (57)" chỉ gom sub agent; thread con đã xong không bao giờ vào đó.</li>
+<li class="bad">Shell hiện nguyên câu lệnh (EXTRA_ENV="ZER…, /private/tmp/…), không đọc được. Engine có sẵn mô tả agent viết cho lệnh (description) mà không dùng.</li>
+<li>Không có chỗ riêng cho thread con đang hỏi bạn.</li></ul>`,
+A:`<h4>A · Nhóm theo trạng thái (mình chọn)</h4><ul>
+<li><b>Cần bạn</b> ở trên cùng: thread con đang hỏi, chờ duyệt, có kế hoạch. Màu vàng.</li>
+<li><b>Đang chạy</b>: sub agent, thread con đang làm và shell, trộn chung, mới nhất lên trước, mỗi loại có icon riêng. Tối đa 5 hàng, còn lại gom vào "N nữa". Shell hiện mô tả ("Launch Dev 86"), rê chuột thấy câu lệnh, nút dừng hiện khi rê.</li>
+<li><b>Gần đây</b>: thứ xong trong 24 giờ, tối đa 3 hàng, mới nhất lên trước.</li>
+<li><b>Trước đó (N)</b> gập sẵn: mọi sub agent và thread con cũ hơn, chung một danh sách, mới nhất lên trước, kèm số lỗi.</li>
+<li>Con số trên tiêu đề luôn khớp với nhóm Đang chạy.</li></ul>`,
+B:`<h4>B · Tab theo loại</h4><ul>
+<li>Ba tab: Agent, Thread, Shell, mỗi tab có số đang chạy.</li>
+<li>Trong mỗi tab: đang chạy lên trên, xong rồi gập vào "Trước đó".</li>
+<li>Gọn khi có nhiều loại, nhưng phải đổi tab mới thấy hết cái đang chạy, và thread đang hỏi bạn có thể nằm ở tab khác.</li></ul>`
+};
+function row(ic,label,v,{dot,sub,stop,dim,hint}={}){return `<div class="row${dim?' dim':''}" title="${hint||label}"><span class="ic">${ic}</span><span class="l">${label}${sub?`<span class="sub">${sub}</span>`:''}</span>${stop?`<span class="stop">${I.stop}</span>`:''}<span class="v">${dot?`<span class="dot" style="background:${dot}"></span>`:''}${v}</span></div>`}
+function fold(label,f,open,id){return `<div class="fold${open?' open':''}" data-f="${id}">${label}<span class="sp"></span>${f?`<span class="f">${f}</span>`:''}${I.ch}</div>`}
+function render(){
+  $$('[data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o===opt));
+  $('#notes').innerHTML=NOTES[opt];
+  let h='';
+  if(opt==='now'){
+    h+=`<div class="hd"><span class="t">Beside this thread</span><span class="sp"></span><span class="n">7 running</span></div>`;
+    h+=lanes.map(([l,m])=>row(I.claude,l,m+'m',{dot:'var(--work)'})).join('');
+    h+=row(I.chat,'New side chat','4d ago',{dot:'var(--faint)'});
+    h+=threads.slice(1,7).map(([l,i,a])=>row(I[i],l,'3d ago',{dot:'var(--faint)'})).join('');
+    h+=row(I.more,'21 more','');
+    h+=shells.map(([d,c,m])=>row(I.term,c,m+'m',{dot:'var(--work)'})).join('');
+    h+=fold('Previous agents (57)','2 failed',prevOpen,'prev');
+    if(prevOpen)h+=prevAgents.map(([l,a,f])=>row(I.claude,l,f?'Failed':'Done',{dot:f?'var(--fail)':'var(--done)'})).join('');
+    h+=row(I.stop,'Stop all','');
+  }else if(opt==='A'){
+    h+=`<div class="hd"><span class="t">Beside this thread</span><span class="sp"></span><span class="n">11 đang chạy · 1 cần bạn</span></div>`;
+    h+=`<div class="grp" style="color:var(--ask)">Cần bạn</div>`;
+    h+=asking.map(([l,i])=>row(I[i],l,'Đang hỏi',{dot:'var(--ask)'})).join('');
+    h+=`<div class="grp">Đang chạy <span class="c">11</span></div>`;
+    const live=[...lanes.map(([l,m])=>({ic:I.claude,l,m})),...shells.map(([d,c,m])=>({ic:I.term,l:d,m,hint:c,stop:1}))].sort((a,b)=>a.m-b.m);
+    const shown=moreLanes?live:live.slice(0,5);
+    h+=shown.map(x=>row(x.ic,x.l,x.m+'m',{dot:'var(--work)',stop:x.stop,hint:x.hint})).join('');
+    if(live.length>5)h+=`<div class="row" data-f="more"><span class="ic">${I.more}</span><span class="l" style="color:var(--mut)">${moreLanes?'Thu gọn':(live.length-5)+' nữa'}</span></div>`;
+    h+=`<div class="grp">Gần đây <span class="c">24 giờ</span></div>`;
+    h+=prevAgents.filter(p=>p[1].includes('giờ')).slice(0,3).map(([l,a,f])=>row(I.claude,l,a,{dot:f?'var(--fail)':'var(--done)',dim:1})).join('');
+    h+=`<div class="foot"></div>`;
+    h+=fold('Trước đó (85)','2 lỗi',prevOpen,'prev');
+    if(prevOpen)h+=[...prevAgents.filter(p=>!p[1].includes('giờ')).map(([l,a,f])=>row(I.claude,l,a,{dot:f?'var(--fail)':'var(--faint)',dim:1})),...threads.map(([l,i,a])=>row(I[i],l,a,{dot:'var(--faint)',dim:1}))].join('');
+    h+=row(I.stop,'Dừng tất cả','');
+  }else{
+    h+=`<div class="hd"><span class="t">Beside this thread</span><span class="sp"></span><span class="n">11 đang chạy</span></div>`;
+    h+=`<div class="tabs">${[['agent','Agent',7],['thread','Thread',0],['shell','Shell',4]].map(([k,n,c])=>`<button class="tab${tab===k?' on':''}" data-t="${k}">${n}<span class="k">${c||''}</span></button>`).join('')}</div>`;
+    if(tab==='agent'){
+      h+=lanes.map(([l,m])=>row(I.claude,l,m+'m',{dot:'var(--work)'})).join('');
+      h+=fold('Trước đó (57)','2 lỗi',prevOpen,'prev');
+      if(prevOpen)h+=prevAgents.map(([l,a,f])=>row(I.claude,l,a,{dot:f?'var(--fail)':'var(--faint)',dim:1})).join('');
+    }else if(tab==='thread'){
+      h+=asking.map(([l,i])=>row(I[i],l,'Đang hỏi',{dot:'var(--ask)'})).join('');
+      h+=fold('Trước đó (28)','',prevOpen,'prev');
+      if(prevOpen)h+=threads.map(([l,i,a])=>row(I[i],l,a,{dot:'var(--faint)',dim:1})).join('');
+    }else{
+      h+=shells.map(([d,c,m])=>row(I.term,d,m+'m',{dot:'var(--work)',stop:1,hint:c})).join('');
+    }
+    h+=`<div class="foot"></div>`+row(I.stop,'Dừng tất cả','');
+  }
+  $('#side').innerHTML=h;
+}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-o]');if(o){opt=o.dataset.o;prevOpen=false;moreLanes=false;render();return}
+  const f=e.target.closest('[data-f]');if(f){if(f.dataset.f==='prev')prevOpen=!prevOpen;else moreLanes=!moreLanes;render();return}
+  const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;prevOpen=false;render()}
+});
+render();
+</script>
+</body>
+</html>

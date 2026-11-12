@@ -1,0 +1,164 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:var(--background,#141416);--fg:var(--foreground,#ececee);--mut:var(--muted-foreground,#9a9aa2);
+  --faint:var(--faint-foreground,#6b6b73);--bd:var(--border,#2a2a2f);--card-bg:var(--popover,#1d1d21);
+  --hv:var(--hover,rgba(255,255,255,.06));--acc:var(--accent,#7c8cff);--warn:var(--warning,#e0a23a);--dang:var(--danger,#e5534b);
+}
+body{font-family:var(--font-sans,-apple-system,system-ui,sans-serif);font-size:13px;color:var(--fg);background:var(--bg)}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.hint{color:var(--mut);font-size:12px;margin-bottom:10px;line-height:1.5}
+.seg{border:1px solid var(--bd);background:transparent;color:var(--mut);border-radius:6px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}
+.seg.on{color:var(--fg);background:var(--hv);border-color:var(--faint)}
+.opt{border:1px solid var(--bd);border-radius:10px;padding:12px 12px 10px;margin-bottom:10px}
+.opt h3{margin:0 0 2px;font-size:13px;font-weight:600}
+.opt .cost{color:var(--mut);font-size:12px;margin:0 0 10px}
+.mine{color:var(--acc);font-size:11px;margin-left:6px;font-weight:500}
+.pill{border:1px solid var(--bd);border-radius:14px;padding:10px 10px 8px;background:rgba(255,255,255,.02)}
+.draft{color:var(--mut);padding:0 4px 12px}
+.bar{display:flex;align-items:center;justify-content:space-between}
+.round{width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.send{width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center}
+.foot{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 0;color:var(--mut);font-size:12px}
+.left{display:flex;gap:14px;align-items:center;min-width:0}
+.right{display:flex;align-items:center;gap:2px;position:relative}
+.chip{display:flex;align-items:center;gap:5px;height:24px;padding:0 6px;border-radius:6px;cursor:default;white-space:nowrap}
+.chip:hover,.chip.open{background:var(--hv)}
+.model b{color:var(--fg);font-weight:500}
+.dot{opacity:.5}
+.tab{font-variant-numeric:tabular-nums}
+.card{position:absolute;bottom:32px;right:0;width:256px;background:var(--card-bg);border:1px solid var(--bd);border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);padding:4px;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .14s ease,transform .14s ease;z-index:5}
+.card.show{opacity:1;transform:none;pointer-events:auto}
+.ch{display:flex;justify-content:space-between;padding:6px 8px 2px;font-size:11px;color:var(--faint);font-weight:500}
+.row{display:flex;justify-content:space-between;height:22px;align-items:center;padding:0 8px;font-size:12px;color:var(--faint)}
+.row span:last-child{color:var(--fg);font-variant-numeric:tabular-nums}
+.big{padding:2px 8px 6px;font-size:12px;color:var(--fg)}
+.big small{display:block;color:var(--faint);font-size:11px;margin-top:2px}
+.rule{height:1px;background:var(--bd);margin:4px -4px}
+.meter{height:4px;border-radius:2px;background:rgba(127,127,127,.2);margin:2px 8px 6px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:2px}
+.pickrow{display:flex;justify-content:flex-end;margin-top:8px}
+.pick{border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.pick[data-zeron-chosen]{border-color:var(--acc);color:var(--acc)}
+.note{font-size:11px;color:var(--faint);margin-top:6px}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--faint);padding:4px 8px 6px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="hint">Hiện tại: hai vòng không chữ, vòng 1 (trên chip model) là <b>mức dùng gói tài khoản</b>, vòng 2 là <b>độ đầy context</b>. Đổi trạng thái bên dưới, rồi rê chuột lên vòng/chip ở mỗi phương án để mở thẻ chi tiết.</div>
+<div class="top" id="states">
+  <button class="seg on" data-s="calm">Bình thường</button>
+  <button class="seg" data-s="plan">Gói gần hết 82%</button>
+  <button class="seg" data-s="ctx">Context 91%</button>
+  <button class="seg" data-s="cold">Cache nguội</button>
+  <button class="seg" data-s="reset">Reset</button>
+</div>
+
+<div class="opt" id="now">
+  <h3>Hiện tại (zgx)</h3>
+  <p class="cost">Hai vòng giống hệt nhau, không chữ, không biết vòng nào là gì cho tới khi rê chuột. Không có cache.</p>
+  <div class="pill"><div class="draft">Viết lại cái footer cho gọn…</div><div class="bar"><div class="round">+</div><div class="send">↑</div></div></div>
+  <div class="foot"><div class="left"><span>🔒 Full access</span><span>📁 Ship the shop › main</span></div>
+    <div class="right" data-o="now"></div></div>
+</div>
+
+<div class="opt">
+  <h3>A. Một chip có chữ, gói chỉ hiện khi gần hết <span class="mine">mình chọn</span></h3>
+  <p class="cost">Footer chỉ còn một chỉ số: "◔ 12% · ◷ 4m" (context + cache, như chip gpui). Vòng gói tài khoản rời khỏi chip model, chỉ quay lại thành chip vàng "5h 82%" khi ≥ 80%. Giá: lúc bình thường muốn xem gói phải rê chuột.</p>
+  <div class="pill"><div class="draft">Viết lại cái footer cho gọn…</div><div class="bar"><div class="round">+</div><div class="send">↑</div></div></div>
+  <div class="foot"><div class="left"><span>🔒 Full access</span><span>📁 Ship the shop › main</span></div>
+    <div class="right" data-o="A"></div></div>
+  <div class="pickrow"><button class="pick" data-zeron-pick="R13A" data-zeron-group="R13" data-zeron-group-label="Hai vòng footer" data-zeron-label="A: một chip có chữ, gói khi gần hết">Chọn A</button></div>
+</div>
+
+<div class="opt">
+  <h3>B. Hai chip, mỗi chip có nhãn</h3>
+  <p class="cost">Giữ cả hai nhưng phân biệt rõ: vòng gói có logo hãng bên trong + "34%" (như vòng ở rail gpui), vòng context + "12%" và cache. Giá: footer dài hơn, chật khi cửa sổ hẹp.</p>
+  <div class="pill"><div class="draft">Viết lại cái footer cho gọn…</div><div class="bar"><div class="round">+</div><div class="send">↑</div></div></div>
+  <div class="foot"><div class="left"><span>🔒 Full access</span><span>📁 Ship the shop › main</span></div>
+    <div class="right" data-o="B"></div></div>
+  <div class="pickrow"><button class="pick" data-zeron-pick="R13B" data-zeron-group="R13" data-zeron-group-label="Hai vòng footer" data-zeron-label="B: hai chip có nhãn">Chọn B</button></div>
+</div>
+
+<div class="opt">
+  <h3>C. Một vòng đôi</h3>
+  <p class="cost">Vòng ngoài = gói (màu accent), vòng trong = context, chữ "12%" là context. Gọn nhất, nhưng phải học vòng nào là vòng nào; thẻ chi tiết có chú thích màu.</p>
+  <div class="pill"><div class="draft">Viết lại cái footer cho gọn…</div><div class="bar"><div class="round">+</div><div class="send">↑</div></div></div>
+  <div class="foot"><div class="left"><span>🔒 Full access</span><span>📁 Ship the shop › main</span></div>
+    <div class="right" data-o="C"></div></div>
+  <div class="pickrow"><button class="pick" data-zeron-pick="R13C" data-zeron-group="R13" data-zeron-group-label="Hai vòng footer" data-zeron-label="C: một vòng đôi">Chọn C</button></div>
+</div>
+<div class="note">Mình chọn A: lúc bình thường footer chỉ có một con số đáng nhìn (context, chính là thứ quyết định khi nào compact), còn gói tài khoản chỉ chen vào khi nó thật sự sắp chặn mình. Cache nằm cùng chip nên không thêm chỗ.</div>
+
+<script>
+const PRESETS={calm:{plan:.34,week:.12,ctx:.12,warm:true,left:252},plan:{plan:.82,week:.41,ctx:.12,warm:true,left:252},
+  ctx:{plan:.34,week:.12,ctx:.91,warm:true,left:41},cold:{plan:.34,week:.12,ctx:.12,warm:false,left:-720}};
+let S={...PRESETS.calm};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ctxInk=f=>f>=.9?'var(--dang)':f>=.75?'var(--warn)':'var(--mut)';
+const planInk=f=>f>=.95?'var(--dang)':f>=.8?'var(--warn)':'var(--acc)';
+function arc(r,f,color,w){if(f<=0)return'';const a=2*Math.PI*f-Math.PI/2,x=8+r*Math.cos(a),y=8+r*Math.sin(a);
+  if(f>=.999)return`<circle cx="8" cy="8" r="${r}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
+  return`<path d="M8 ${8-r} A${r} ${r} 0 ${f>.5?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`}
+function ring(f,color,glyph){return`<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="rgba(127,127,127,.28)" stroke-width="1.8"/>${arc(6,f,color,1.8)}${glyph?'<text x="8" y="10.6" text-anchor="middle" font-size="7" fill="#d97757">✳</text>':''}</svg>`}
+function dbl(p,c){return`<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="rgba(127,127,127,.25)" stroke-width="1.4"/>${arc(6.6,p,planInk(p),1.4)}<circle cx="8" cy="8" r="3.6" fill="none" stroke="rgba(127,127,127,.25)" stroke-width="1.6"/>${arc(3.6,c,ctxInk(c)==='var(--mut)'?'var(--fg)':ctxInk(c),1.6)}</svg>`}
+const pct=f=>Math.round(f*100)+'%';
+const grp=n=>Math.round(n).toLocaleString('en-US');
+function cacheShort(){return S.warm?(S.left>=60?Math.floor(S.left/60)+'m':S.left+'s'):'cold'}
+function cacheLong(){if(S.warm){const m=Math.floor(S.left/60),s=String(S.left%60).padStart(2,'0');return`${m}m${s}s left`}const a=-S.left;return`Expired ${Math.floor(a/60)}m ago`}
+function cacheInk(){return !S.warm?'var(--faint)':S.left*5<300?'var(--warn)':'var(--mut)'}
+const model='<div class="chip model"><span style="color:#d97757">✳</span><b>Opus 5.5</b><span>High</span>';
+function sections(withPlan,legend){
+  const used=S.ctx*1e6;
+  let h=`<div class="ch"><span>Context</span><span style="color:${ctxInk(S.ctx)}" class="tab">${pct(S.ctx)}</span></div>`;
+  if(legend)h=`<div class="legend"><span><i style="background:var(--acc)"></i>Vòng ngoài: gói</span><span><i style="background:var(--fg)"></i>Vòng trong: context</span></div>`+h;
+  h+=`<div class="big tab">${grp(used)} / 1,000,000<small>${grp(1e6-used)} left before auto-compact</small></div>`;
+  h+=`<div class="rule"></div><div class="row"><span>Last turn</span><span>42 tok/s</span></div><div class="row"><span>Output</span><span>1,284 tokens</span></div>`;
+  h+=`<div class="row"><span>Prompt cache</span><span style="color:${S.warm?'var(--fg)':'var(--faint)'}">${cacheLong()}</span></div>`;
+  if(withPlan){h+=`<div class="rule"></div><div class="ch"><span>Claude Max · plan</span><span></span></div>`;
+    h+=`<div class="row"><span>5-hour</span><span style="color:${planInk(S.plan)}">${pct(S.plan)} · resets 2h 10m</span></div><div class="meter"><i style="width:${S.plan*100}%;background:${planInk(S.plan)}"></i></div>`;
+    h+=`<div class="row"><span>Weekly</span><span>${pct(S.week)} · resets Mon</span></div><div class="meter"><i style="width:${S.week*100}%;background:${planInk(S.week)}"></i></div>`}
+  return h}
+function render(){
+  for(const el of document.querySelectorAll('.right')){
+    const o=el.dataset.o;let h='';
+    if(o==='now'){h=model+`<span class="hv" data-c="plan" style="display:flex">${ring(S.plan,planInk(S.plan))}</span></div><div class="chip hv" data-c="ctx">${ring(S.ctx,ctxInk(S.ctx))}</div>`;
+      h+=`<div class="card" data-k="plan"><div class="ch"><span>Claude Max</span></div><div class="big">5-hour ${pct(S.plan)} · weekly ${pct(S.week)}</div></div><div class="card" data-k="ctx">${sections(false)}</div>`}
+    if(o==='A'){h=model+'</div>';
+      if(S.plan>=.8)h+=`<div class="chip hv" data-c="m" style="color:${planInk(S.plan)}"><span style="color:#d97757">✳</span><span class="tab">5h ${pct(S.plan)}</span></div>`;
+      h+=`<div class="chip hv" data-c="m">${ring(S.ctx,ctxInk(S.ctx))}<span class="tab" style="color:${ctxInk(S.ctx)}">${pct(S.ctx)}</span><span class="dot">·</span><span class="tab" style="color:${cacheInk()}">◷ ${cacheShort()}</span></div>`;
+      h+=`<div class="card" data-k="m">${sections(true)}</div>`}
+    if(o==='B'){h=model+'</div>';
+      h+=`<div class="chip hv" data-c="p">${ring(S.plan,planInk(S.plan),true)}<span class="tab" style="color:${S.plan>=.8?planInk(S.plan):'var(--mut)'}">${pct(S.plan)}</span></div>`;
+      h+=`<div class="chip hv" data-c="c">${ring(S.ctx,ctxInk(S.ctx))}<span class="tab" style="color:${ctxInk(S.ctx)}">${pct(S.ctx)}</span></div>`;
+      h+=`<div class="chip hv" data-c="c" style="color:${cacheInk()}"><span>◷</span><span class="tab">${cacheShort()}</span></div>`;
+      h+=`<div class="card" data-k="p"><div class="ch"><span>Claude Max · plan</span></div><div class="row"><span>5-hour</span><span style="color:${planInk(S.plan)}">${pct(S.plan)} · resets 2h 10m</span></div><div class="meter"><i style="width:${S.plan*100}%;background:${planInk(S.plan)}"></i></div><div class="row"><span>Weekly</span><span>${pct(S.week)} · resets Mon</span></div><div class="meter"><i style="width:${S.week*100}%;background:${planInk(S.week)}"></i></div></div><div class="card" data-k="c">${sections(false)}</div>`}
+    if(o==='C'){h=model+'</div>';
+      h+=`<div class="chip hv" data-c="m">${dbl(S.plan,S.ctx)}<span class="tab" style="color:${ctxInk(S.ctx)}">${pct(S.ctx)}</span><span class="dot">·</span><span class="tab" style="color:${cacheInk()}">◷ ${cacheShort()}</span></div>`;
+      h+=`<div class="card" data-k="m">${sections(true,true)}</div>`}
+    el.innerHTML=h;
+    for(const c of el.querySelectorAll('.hv')){const card=el.querySelector(`.card[data-k="${c.dataset.c}"]`);
+      c.onmouseenter=()=>{card.classList.add('show');c.classList.add('open')};
+      c.onmouseleave=()=>{card.classList.remove('show');c.classList.remove('open')};
+      c.onclick=e=>{e.stopPropagation();card.classList.add('show')}}
+  }
+}
+let open=[];
+function keepOpen(){open=[...document.querySelectorAll('.card.show')].map(c=>[c.parentElement.dataset.o,c.dataset.k])}
+function restore(){for(const[o,k]of open){const c=document.querySelector(`.right[data-o="${o}"] .card[data-k="${k}"]`);if(c){c.style.transition='none';c.classList.add('show');c.offsetHeight;c.style.transition=''}}}
+document.getElementById('states').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;
+  const s=b.dataset.s==='reset'?'calm':b.dataset.s;S={...PRESETS[s]};
+  document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x.dataset.s===s));render()};
+const closeAll=()=>document.querySelectorAll('.card.show').forEach(c=>c.classList.remove('show'));
+document.addEventListener('click',e=>{if(!e.target.closest('.card'))closeAll()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+setInterval(()=>{S.left-=1;if(S.warm&&S.left<=0){S.warm=false}keepOpen();render();restore()},1000);
+render();
+</script>
+</body>
+</html>

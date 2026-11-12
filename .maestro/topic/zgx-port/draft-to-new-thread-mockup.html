@@ -1,0 +1,170 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:var(--background,#141416);--fg:var(--foreground,#ececee);--mut:var(--muted-foreground,#9a9aa2);
+  --faint:var(--faint-foreground,#6b6b73);--bd:var(--border,#2a2a2f);--pop:var(--popover,#1d1d21);
+  --hv:var(--hover,rgba(255,255,255,.06));--acc:var(--accent,#7c8cff);
+}
+body{font-family:var(--font-sans,-apple-system,system-ui,sans-serif);font-size:13px;color:var(--fg);background:var(--bg)}
+.hint{color:var(--mut);font-size:12px;margin-bottom:8px;line-height:1.5}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.seg{border:1px solid var(--bd);background:transparent;color:var(--mut);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.seg.on{color:var(--fg);background:var(--hv);border-color:var(--faint)}
+.sp{flex:1}
+.cost{color:var(--mut);font-size:12px;margin:0 0 8px;min-height:34px;line-height:1.45}
+.win{height:560px;border:1px solid var(--bd);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.tabs{height:36px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:4px;padding:0 10px}
+.tab{height:26px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:7px;color:var(--mut);font-size:12px;cursor:pointer;max-width:180px;white-space:nowrap;transition:background .15s,opacity .25s,transform .25s}
+.tab.on{background:var(--hv);color:var(--fg)}
+.tab.new{opacity:0;transform:translateY(-6px)}
+.tab.flash{box-shadow:0 0 0 1.5px var(--acc)}
+.plus{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--mut);cursor:pointer;transition:background .15s,box-shadow .15s}
+.plus.drop{background:var(--hv);box-shadow:0 0 0 1.5px var(--acc);color:var(--acc)}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.transcript{flex:1;min-height:0;padding:14px 18px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end;overflow:hidden}
+.ln{height:9px;border-radius:5px;background:rgba(127,127,127,.18)}
+.tool{color:var(--faint);font-size:12px}
+.empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:15px}
+.dock{padding:0 14px 10px;position:relative}
+.pill{border:1px solid var(--bd);border-radius:14px;background:rgba(255,255,255,.025);padding:8px 10px;position:relative;transition:transform .32s cubic-bezier(.3,.7,.2,1),opacity .32s}
+.pill.fly{transform:translate(120px,-440px) scale(.18);opacity:0}
+.pill.arrive{transform:translateY(16px);opacity:0}
+.grip{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:34px;height:15px;background:var(--bg);border:1px solid var(--bd);display:none;align-items:center;justify-content:center;color:var(--faint);cursor:grab;border-radius:4px}
+.grip:hover{background:var(--hv);color:var(--fg)}
+.B .grip{display:flex}
+.atts{display:flex;gap:8px;margin:2px 0 8px}
+.att{width:64px;height:64px;border-radius:9px;border:1px solid var(--bd);background:linear-gradient(135deg,rgba(127,127,127,.2),rgba(127,127,127,.06))}
+.filechip{height:64px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:9px;border:1px solid var(--bd);color:var(--mut);font-size:12px}
+.text{line-height:22px;font-size:14px;min-height:22px}
+.text .ph{color:var(--faint)}
+.slash{color:var(--acc);background:rgba(124,140,255,.12);border-radius:4px;padding:0 3px}
+.caret{display:inline-block;width:1.5px;height:16px;background:var(--acc);vertical-align:-3px;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.round{width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--mut);cursor:pointer}
+.round:hover{background:var(--hv)}
+.sendgrp{display:flex;align-items:center;gap:2px}
+.send{width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chev{width:18px;height:28px;display:none;align-items:center;justify-content:center;color:var(--mut);cursor:pointer;border-radius:6px}
+.chev:hover{background:var(--hv);color:var(--fg)}
+.A .chev{display:flex}
+.menu{position:absolute;bottom:56px;right:24px;width:268px;background:var(--pop);border:1px solid var(--bd);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:4px;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .14s,transform .14s;z-index:5}
+.menu.show{opacity:1;transform:none;pointer-events:auto}
+.mi{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:6px;cursor:pointer;font-size:13px}
+.mi:hover,.mi.sel{background:var(--hv)}
+.mi .k{margin-left:auto;color:var(--faint);font-size:11px}
+.mi small{color:var(--faint);font-size:11px}
+.sep{height:1px;background:var(--bd);margin:4px -4px}
+.foot{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;padding:8px 6px 0}
+.toast{position:absolute;left:50%;top:48px;transform:translate(-50%,8px);background:var(--pop);border:1px solid var(--bd);border-radius:9px;padding:7px 8px 7px 12px;display:flex;gap:10px;align-items:center;font-size:12px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:none;background:var(--hv);color:var(--fg);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
+.ghost{position:absolute;width:150px;padding:8px;border:1px solid var(--acc);border-radius:10px;background:var(--pop);font-size:11px;color:var(--mut);pointer-events:none;opacity:0;transition:left .7s cubic-bezier(.3,.7,.2,1),top .7s cubic-bezier(.3,.7,.2,1),opacity .2s;z-index:6}
+.pickrow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.pick{border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.pick[data-zeron-chosen]{border-color:var(--acc);color:var(--acc)}
+.note{font-size:11px;color:var(--faint);margin-top:8px;line-height:1.5}
+kbd{font-family:inherit;font-size:10px;border:1px solid var(--bd);border-radius:4px;padding:0 4px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="hint">Nháp đang ở thread "Redesign footer". Chọn A / B / C rồi làm theo dòng hướng dẫn bên dưới để đưa cả nháp (chữ, 3 ảnh, 1 tệp) sang thread mới. Bấm lại tab cũ để xem nháp đã rời đi, "Hoàn tác" để đưa về.</div>
+<div class="top">
+  <button class="seg on" data-o="A">A. Menu ở nút gửi</button>
+  <button class="seg" data-o="B">B. Kéo nháp vào nút +</button>
+  <button class="seg" data-o="C">C. Lệnh /new</button>
+  <span class="sp"></span>
+  <button class="seg" id="reset">Reset</button>
+</div>
+<p class="cost" id="cost"></p>
+<div class="win A" id="win">
+  <div class="tabs" id="tabs"></div>
+  <div class="view" id="view"></div>
+  <div class="toast" id="toast"><span id="toasttxt"></span><button id="undo">Hoàn tác</button></div>
+  <div class="ghost" id="ghost">✎ Nháp · 3 ảnh · 1 tệp</div>
+</div>
+<div class="pickrow">
+  <button class="pick" data-zeron-pick="R15A" data-zeron-group="R15" data-zeron-group-label="Nháp sang thread mới" data-zeron-label="A: menu ở nút gửi (chuyển nháp / gửi ở thread mới)">Chọn A</button>
+  <button class="pick" data-zeron-pick="R15B" data-zeron-group="R15" data-zeron-group-label="Nháp sang thread mới" data-zeron-label="B: kéo nháp vào nút +">Chọn B</button>
+  <button class="pick" data-zeron-pick="R15C" data-zeron-group="R15" data-zeron-group-label="Nháp sang thread mới" data-zeron-label="C: lệnh /new">Chọn C</button>
+</div>
+<div class="note">Mình chọn A, kèm kéo của B làm đường tắt cho chuột: menu nói rõ hai việc khác nhau (chỉ chuyển nháp để sửa tiếp, hay gửi luôn ở thread mới), có phím tắt, và luôn có Hoàn tác. Thread mới giữ project, nhánh, model và mức thinking của thread cũ. Nháp được <b>chuyển</b> chứ không chép, để không còn hai bản nháp giống nhau.</div>
+<script>
+const COST={
+  A:'Bấm mũi tên nhỏ cạnh nút gửi: "Chuyển nháp sang thread mới" (⌘⇧N, nháp mở ở thread mới, chưa gửi) hoặc "Gửi ở thread mới" (⌘⇧⏎). Giá: thêm một mũi tên nhỏ cạnh nút gửi.',
+  B:'Kéo tay nắm ⋯ ở mép trên composer thả vào nút + trên thanh tab (bấm tay nắm để xem mô phỏng). Giá: phải biết là kéo được; không có cách bằng bàn phím.',
+  C:'Gõ /new ở đầu nháp rồi Enter: phần còn lại của nháp, cả ảnh và tệp, mở ở thread mới. Giá: phải nhớ lệnh, và /new chen vào chữ của nháp.'};
+let o='A',tabs,active,draftAt,sent,menuOpen=false,slash=false;
+const $=id=>document.getElementById(id);
+function reset(){tabs=[{id:'old',name:'Redesign footer'}];active='old';draftAt='old';sent=false;slash=false;menuOpen=false;$('toast').classList.remove('show');render()}
+function render(){
+  $('win').className='win '+o;
+  $('tabs').innerHTML=tabs.map(t=>`<div class="tab${t.id===active?' on':''}${t.fresh?' new':''}" data-t="${t.id}">✎ ${t.name}</div>`).join('')+'<div class="plus" id="plus">+</div>';
+  requestAnimationFrame?setTimeout(()=>document.querySelectorAll('.tab.new').forEach(e=>e.classList.remove('new')),20):0;
+  tabs.forEach(t=>t.fresh=false);
+  const here=draftAt===active&&!(sent&&active==='new');
+  const isNew=active==='new';
+  let tr='';
+  if(isNew&&!sent)tr='<div class="empty">Ship the shop · main · Opus 5.5 High</div>';
+  else if(isNew&&sent)tr='<div class="transcript"><div style="align-self:flex-end;max-width:70%;background:var(--hv);border-radius:12px;padding:8px 12px;font-size:13px">Làm lại footer theo phương án A …<div style="display:flex;gap:6px;margin-top:6px"><div class="att" style="width:40px;height:40px"></div><div class="att" style="width:40px;height:40px"></div><div class="att" style="width:40px;height:40px"></div></div></div><div class="tool">◌ Thinking…</div></div>';
+  else{tr='<div class="transcript">';for(let i=0;i<8;i++)tr+=i%3===1?'<div class="tool">✓ Ran 2 commands · edited 1 file</div>':`<div class="ln" style="width:${68+((i*13)%25)}%"></div><div class="ln" style="width:${38+((i*29)%40)}%"></div>`;tr+='</div>'}
+  const draft=here&&!(isNew&&sent);
+  const words=slash&&!isNew?'<span class="slash">/new</span> ':'';
+  $('view').innerHTML=tr+`<div class="dock"><div class="pill${isNew&&draft?' arrive':''}" id="pill">
+    <div class="grip" id="grip" title="Kéo vào + để mở ở thread mới">⋯</div>
+    ${draft?'<div class="atts"><div class="att"></div><div class="att"></div><div class="att"></div><div class="filechip">📄 footer-notes.md</div></div>':''}
+    <div class="text">${draft?words+'Làm lại footer theo phương án A: một chip context + cache, gói chỉ hiện khi ≥ 80%. Giữ thẻ chi tiết như mockup.<span class="caret"></span>':'<span class="ph">Do anything…</span>'}</div>
+    <div class="bar"><div class="round">+</div><div class="sendgrp"><div class="chev" id="chev">⌄</div><div class="send" id="send">↑</div></div></div>
+  </div>
+  <div class="menu${menuOpen?' show':''}" id="menu">
+    <div class="mi" data-a="send">↑ Gửi<span class="k">⏎</span></div>
+    <div class="sep"></div>
+    <div class="mi" data-a="move">↗ Chuyển nháp sang thread mới<span class="k">⌘⇧N</span></div>
+    <div class="mi" data-a="sendnew">⇪ Gửi ở thread mới<span class="k">⌘⇧⏎</span></div>
+  </div>
+  <div class="foot"><span>🔒 Full access &nbsp; 📁 Ship the shop › main</span><span>✳ Opus 5.5 High</span></div></div>`;
+  if(isNew&&draft)setTimeout(()=>$('pill')&&$('pill').classList.remove('arrive'),30);
+  $('cost').textContent=COST[o];
+  bind();
+}
+function bind(){
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{active=t.dataset.t;menuOpen=false;render()});
+  const chev=$('chev');if(chev)chev.onclick=e=>{e.stopPropagation();menuOpen=!menuOpen;render()};
+  document.querySelectorAll('.mi').forEach(m=>m.onclick=e=>{e.stopPropagation();menuOpen=false;act(m.dataset.a)});
+  const g=$('grip');if(g)g.onclick=()=>dragSim();
+  $('send').onclick=()=>{if(o==='C'&&slash&&draftAt===active)act('move');};
+  if(o==='C'&&draftAt===active&&active==='old'&&!slash){$('pill').querySelector('.text').onclick=()=>{slash=true;render()}}
+}
+function act(a){
+  if(a==='send'||draftAt!==active)return;
+  const pill=$('pill');pill.classList.add('fly');
+  setTimeout(()=>{
+    if(!tabs.find(t=>t.id==='new'))tabs.push({id:'new',name:a==='sendnew'?'Làm lại footer theo…':'New thread',fresh:true});
+    draftAt='new';active='new';sent=(a==='sendnew');slash=false;render();
+    const t=document.querySelector('.tab[data-t="new"]');if(t){t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),600)}
+    $('toasttxt').textContent=sent?'Đã gửi ở thread mới':'Đã chuyển nháp sang thread mới';
+    $('toast').classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>$('toast').classList.remove('show'),5000);
+  },320);
+}
+function dragSim(){
+  const win=$('win').getBoundingClientRect(),pill=$('pill').getBoundingClientRect(),plus=$('plus').getBoundingClientRect(),gh=$('ghost');
+  gh.style.transition='none';gh.style.left=(pill.left-win.left+pill.width/2-75)+'px';gh.style.top=(pill.top-win.top+4)+'px';gh.style.opacity=1;gh.offsetHeight;
+  gh.style.transition='';$('pill').style.opacity=.35;
+  setTimeout(()=>{gh.style.left=(plus.left-win.left-20)+'px';gh.style.top=(plus.top-win.top+30)+'px'},40);
+  setTimeout(()=>$('plus').classList.add('drop'),500);
+  setTimeout(()=>{gh.style.opacity=0;act('move')},850);
+}
+$('undo').onclick=()=>{tabs=tabs.filter(t=>t.id!=='new');draftAt='old';active='old';sent=false;$('toast').classList.remove('show');render()};
+document.querySelectorAll('.seg[data-o]').forEach(b=>b.onclick=()=>{o=b.dataset.o;document.querySelectorAll('.seg[data-o]').forEach(x=>x.classList.toggle('on',x===b));reset();if(o==='C'){slash=false}});
+$('reset').onclick=reset;
+document.addEventListener('click',e=>{if(menuOpen&&!e.target.closest('.menu')){menuOpen=false;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen){menuOpen=false;render()}
+  if(e.metaKey&&e.shiftKey&&(e.key==='N'||e.key==='n')){e.preventDefault();act('move')}
+  if(e.metaKey&&e.shiftKey&&e.key==='Enter'){act('sendnew')}});
+reset();
+</script>
+</body>
+</html>

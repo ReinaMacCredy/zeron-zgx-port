@@ -1,0 +1,1204 @@
+warning: unnecessary `unsafe` block
+  --> /Users/reinamaccredy/Code/zeron-fork/crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> /Users/reinamaccredy/Code/zeron-fork/crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-sync` (lib) generated 2 warnings
+warning: unused import: `zgx_desktop::WindowContext`
+  --> src/agents.rs:70:5
+   |
+70 | use zgx_desktop::WindowContext;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src/plugins/loading_tests.rs:1004:10
+     |
+1004 |     let (mut a, heard) = app(&root, &[item], vec![]);
+     |          ----^
+     |          |
+     |          help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/plugins/examples_tests.rs:630:10
+    |
+630 |     let (mut app, heard) = shell_with(items.clone(), github.clone());
+    |          ----^^^
+    |          |
+    |          help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/plugins/examples_tests.rs:871:10
+    |
+871 |     let (mut app, heard, github) = github_at_scale(json!({ "viewer": "ada", "repos_by_cwd": true, "branches": {} }));
+    |          ----^^^
+    |          |
+    |          help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/plugins/examples_tests.rs:882:10
+    |
+882 |     let (mut app, heard, github) = github_at_scale(json!({ "viewer": "ada", "repos_by_cwd": true, "branches": {} }));
+    |          ----^^^
+    |          |
+    |          help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/plugins/examples_tests.rs:1940:10
+     |
+1940 |     let (mut app, heard) = shell_hearing(items.clone());
+     |          ----^^^
+     |          |
+     |          help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/plugins/network_tests.rs:247:9
+    |
+247 |     let mut app = as_plugin(&code, &[]);
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `a`
+   --> src/sessions.rs:444:13
+    |
+444 |         let a = a.clone();
+    |             ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src/split_tests.rs:1765:13
+     |
+1765 |         let mut say = |what: String| eprintln!("REFLOW {label} {what}");
+     |             ----^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/visuals_tests.rs:459:9
+    |
+459 |     let mut app = TestApp::new(|runtime| {
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: method `drawn` is never used
+   --> src/device3d/mod.rs:273:19
+    |
+242 | impl ThreeD {
+    | ----------- method in this implementation
+...
+273 |     pub(crate) fn drawn(&self) -> u64 {
+    |                   ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `moved` is never read
+   --> src/sessions.rs:167:5
+    |
+164 | struct Row {
+    |        --- field in this struct
+...
+167 |     moved: i64,
+    |     ^^^^^
+
+warning: function `text_box` is never used
+    --> src/split_tests.rs:1423:4
+     |
+1423 | fn text_box(app: &mut TestApp, scope: &str, words: &str) -> Option<Rect> {
+     |    ^^^^^^^^
+
+warning: `zeron-zgx` (bin "zeron-zgx" test) generated 13 warnings (run `cargo fix --bin "zeron-zgx" -p zeron-zgx --tests` to apply 10 suggestions)
+warning: unused import: `Choice`
+  --> src/themes.rs:41:32
+   |
+41 | pub use zeron_theme::catalog::{Choice, TemplateTheme, chosen, choice_of, find_builtin, save_choice};
+   |                                ^^^^^^
+
+warning: constant `SWITCHES` is never used
+  --> src/dev.rs:17:11
+   |
+17 | pub const SWITCHES: &[&str] = &[
+   |           ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `SMOKE_SWITCHES` is never used
+  --> src/dev.rs:32:11
+   |
+32 | pub const SMOKE_SWITCHES: &[&str] = &["ZERON_ZGX_UI", "ZERON_ZGX_NO_BROWSER", "ZERON_ZGX_SHELL_RUN_DIR"];
+   |           ^^^^^^^^^^^^^^
+
+warning: function `kawase_deviation` is never used
+  --> src/desktop_blur.rs:47:8
+   |
+47 | pub fn kawase_deviation(size: i64, passes: i64) -> f64 {
+   |        ^^^^^^^^^^^^^^^^
+
+warning: field `0` is never read
+   --> src/engine/rpc.rs:568:23
+    |
+568 | pub struct SetUpWatch(Rc<RefCell<Option<Watch>>>);
+    |            ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |            |
+    |            field in this struct
+    |
+    = help: consider removing this field
+
+warning: `zeron-zgx` (bin "zeron-zgx") generated 8 warnings (3 duplicates) (run `cargo fix --bin "zeron-zgx" -p zeron-zgx` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/main.rs (target/debug/deps/zeron_zgx-9a90efe95454494d)
+
+running 780 tests
+test about::tests::what_another_device_already_installed_isn_t_offered_again ... ok
+test about::update_tests::the_zeron_app_updates_itself_from_the_fork_s_releases ... ok
+test about::tests::the_engine_s_refusals_say_what_happened ... ok
+test about::update_tests::a_release_is_offered_as_the_checker_decides ... ok
+test about::tests::an_app_is_behind_only_when_its_engine_finished_updating_past_it ... ok
+test about::tests::the_newest_known_version_is_the_engine_s_or_a_later_check ... ok
+test agents::tests::a_switch_moves_only_its_own_login_group ... ok
+test about::tests::a_development_build_reports_without_updating_itself ... ok
+test agents::tests::accounts_read_their_two_windows ... ok
+test agents::tests::a_reset_shows_what_it_did_until_fresh_usage_lands ... ok
+test agents::tests::codex_accounts_bank_resets_soonest_first ... ok
+test agents::tests::reset_outcomes_and_refusals_read_as_words ... ok
+test agents::tests::idempotency_keys_are_fresh_uuids ... ok
+test agents::tests::only_web_and_loopback_pages_open ... ok
+test appshots::macos::tests::a_chord_fires_once_both_keys_are_down_and_again_only_after_a_release ... ok
+test agents::tests::a_device_lists_only_agents_that_sign_in_and_report_usage ... ok
+test appshots::macos::tests::capture_skips_hidden_helpers_without_rejecting_small_visible_windows ... ok
+test appshots::macos::tests::capture_dimensions_use_retina_scale_for_ordinary_windows ... ok
+test appshots::macos::tests::capture_dimensions_cap_large_fullscreen_windows ... ok
+test appshots::macos::tests::expired_ax_budget_never_calls_the_native_element ... ok
+test agent_profiles::tests::a_draft_goes_to_the_engine_as_it_was_shown ... ok
+test appshots::macos::tests::fallback_rejects_oversized_or_invalid_native_acquisition ... ok
+test appshots::macos::tests::secure_text_subroles_are_redacted ... ok
+test appshots::macos::tests::focused_document_wins_over_onscreen_helpers_and_other_documents ... ok
+test agent_profiles::tests::a_profile_lands_as_the_shipping_app_applies_it_and_keeps_the_rest_of_the_config ... ok
+test agent_profiles::tests::a_chat_is_compared_only_on_what_its_profile_sets ... ok
+test appshots::tests::the_appshot_chord_is_watched_only_while_on ... ok
+test appshots::tests::the_choices_are_read_as_the_shipping_app_keeps_them ... ok
+test appshots::tests::the_context_block_is_the_shipping_apps ... ok
+test audit_shots::audit_shots ... ignored, run on purpose: writes pictures for the visual audit
+test appshots::tests::a_sent_message_shows_its_words_and_names_its_appshots ... ok
+test auth::endpoint_tests::a_development_build_is_staging_unless_told ... ok
+test agents::tests::a_turn_finished_here_looks_again_but_a_first_sighting_and_another_device_do_not ... ok
+test auth::tests::a_call_answered_setup_incomplete_asks_again_once_set_up ... ok
+test auth::tests::the_engines_auth_status_reads_as_a_session ... ok
+test appshots::tests::a_change_is_written_in_place_and_keeps_every_other_shortcut ... ok
+test appshots::tests::a_failed_capture_says_why ... ok
+test auth::tests::set_up_resolves_when_an_organization_is_chosen ... ok
+test carried_settings::tests::no_file_or_a_broken_one_carries_nothing ... ok
+test carried_settings::tests::new_projects_pinned_folders_come_across ... ok
+test carried_settings::tests::computer_use_s_click_sounds_and_guide_come_across ... ok
+test carried_settings::tests::what_you_changed_here_stays ... ok
+test carried_settings::tests::a_set_with_anything_of_yours_is_left_whole ... ok
+test appshots::tests::a_capture_is_trimmed_and_kept_with_its_icon_off_the_calling_thread ... ok
+test carried_settings::tests::the_sidebar_comes_across_as_it_was ... ok
+test chat::code_links::tests::a_code_span_naming_a_file_in_the_folder_becomes_its_link ... ok
+test chat::pills::tests::a_chat_not_open_waiting_is_listed_with_its_page ... ok
+test chat::pills::tests::a_failed_send_keeps_the_pages_before_and_leaves_a_newer_request_alone ... ok
+test chat::pills::tests::a_plan_question_says_its_steps ... ok
+test chat::pills::tests::a_question_has_one_wizard_and_an_answer_here_takes_its_row_away ... ok
+test chat::pills::tests::a_row_follows_the_chat_list ... ok
+test chat::pills::tests::an_answered_request_is_not_taken_for_the_next ... ok
+test chat::pills::tests::answering_goes_page_by_page_and_back_gives_what_the_page_held ... ok
+test carried_settings::tests::settings_pages_come_across_as_this_app_takes_them ... ok
+test chat::pills::tests::a_runs_nested_spawns_are_read_from_its_doc ... ok
+test chat::review::tests::a_finding_whose_lines_went_away_says_it_is_outdated_as_gpui_s_meta_does ... ok
+test chat::review::tests::a_finished_review_reads_as_its_findings_each_with_how_it_was_settled ... ok
+test chat::review::tests::a_chat_shown_before_it_is_watched_gets_its_review_back ... ok
+test carried_settings::tests::the_frame_and_the_art_come_across ... ok
+test chat::review::tests::a_second_press_while_a_review_is_busy_starts_nothing ... ok
+test chat::review::tests::a_mock_chat_or_a_mock_dev_reviews_with_the_mock_agent_whatever_settings_say ... ok
+test chat::review::tests::a_new_review_keeps_the_last_block_its_outcomes_and_fix_until_it_ends ... ok
+test chat::review::tests::the_button_s_reviewable_rule_follows_the_counts_and_the_run ... ok
+test chat::review::tests::a_shown_chat_whose_review_starts_later_adopts_it_when_its_reviewer_appears ... ok
+test chat::review::tests::the_findings_block_stands_in_the_transcript_where_the_review_was_asked ... ok
+test chat::review::tests::the_head_names_who_reviewed_never_auto ... ok
+test chat::review::tests::the_review_runs_the_reviewer_settings_chose_unless_this_chat_picked_one ... ok
+test chat::review::tests::a_watch_before_the_chats_list_waits_for_it_and_counts_from_the_turn_it_saw ... ok
+test chat::tests::a_chat_says_which_compaction_it_waits_on_and_when_it_offers_to_resume_with_less ... ok
+test chat::tests::a_cloud_machine_says_what_the_send_waits_on ... ok
+test chat::tests::a_chat_just_made_is_sent_as_it_was_made ... ok
+test chat::tests::a_chats_picks_set_the_rings_window ... ok
+test chat::review::tests::the_reviewer_list_is_gpui_s_auto_each_agent_each_profile_and_the_saved_pick ... ok
+test chat::tests::a_compaction_s_rows_carry_their_records_and_fold_into_the_decision_before_them ... ok
+test chat::tests::a_compact_reply_folds_its_work_and_shows_the_text_it_ends_on ... ok
+test chat::tests::a_cut_command_output_names_its_doc_lines_and_exit_code ... ok
+test chat::tests::a_context_answer_becomes_the_card_s_bar_and_legend ... ok
+test chat::tests::a_delegate_s_limit_offer_is_published_with_its_countdown ... ok
+test chat::tests::a_finished_subagent_s_upload_is_its_transcript ... ok
+test chat::tests::a_computer_ask_is_its_card_or_what_it_settled_to_and_never_the_composer_s ... ok
+test chat::tests::a_frame_grows_a_reply_by_its_words_alone ... ok
+test chat::tests::a_message_from_another_chat_says_who_over_its_words ... ok
+test chat::tests::a_message_from_another_thread_says_whose_and_what_woke ... ok
+test chat::tests::a_models_options_reach_the_picker_but_fast_is_its_own ... ok
+test chat::tests::a_folded_row_opens_to_the_row_it_was ... ok
+test chat::tests::a_prompts_attached_passages_show_as_chips_on_the_sent_message ... ok
+test chat::tests::a_published_page_is_a_block_after_its_tool_and_a_prompt_s_picks_its_chips ... ok
+test chat::tests::a_queued_file_is_a_chip_named_as_it_was_attached ... ok
+test chat::tests::a_queued_row_is_steered_unless_it_carries_files ... ok
+test chat::pending_tests::a_saved_first_prompt_stays_visible_after_the_sending_indicator_expires ... ok
+test chat::tests::a_reply_s_question_and_denied_call_are_lines_and_a_secret_stays_out ... ok
+test chat::tests::a_replys_tools_group_between_its_text ... ok
+test chat::tests::a_reset_keeps_what_it_left_as_it_was ... ok
+test chat::tests::a_row_holds_each_of_its_repeats_once ... ok
+test chat::tests::a_run_with_another_agent_model_or_effort_changes_the_chat_and_nothing_else_does ... ok
+test chat::tests::a_running_turns_output_is_its_words_since_the_prompt ... ok
+test chat::tests::a_sent_pick_shows_its_page_over_its_number_and_words ... ok
+test chat::tests::a_settled_entry_keeps_its_plan_and_grows_only_from_a_whole_copy ... ok
+test chat::tests::a_settled_reply_with_nothing_to_show_has_no_row ... ok
+test chat::tests::a_settled_row_builds_each_tool_once_and_reads_the_same ... ok
+test chat::tests::a_shell_stops_only_where_engine_and_device_both_can ... ok
+test chat::tests::a_spawn_names_its_model_kind_and_makers_mark ... ok
+test chat::tests::a_subagent_spawn_carries_its_doc_status_and_title ... ok
+test chat::tests::a_system_entry_reaches_the_transcript_as_a_typed_line ... ok
+test chat::tests::a_thought_s_row_gets_all_its_words_and_folds_them_itself ... ok
+test chat::tests::a_tools_line_is_one_line_and_its_whole_call_rides_with_it ... ok
+test chat::tests::a_transcript_s_subagents_are_listed_once_each_in_order ... ok
+test chat::tests::a_turn_stopped_short_is_the_gpui_three ... ok
+test chat::tests::a_visual_part_is_a_block_of_its_own_read_from_its_host ... ok
+test chat::tests::an_unresolved_advisor_call_on_a_streaming_entry_is_consulting ... ok
+test chat::tests::an_upsert_lands_after_its_anchor ... ok
+test chat::tests::another_devices_catalog_is_the_composers_and_names_its_device ... ok
+test chat::tests::another_views_rows_are_taken_only_as_they_are_here ... ok
+test chat::tests::appends_change_only_what_shows ... ok
+test chat::tests::attachments_round_trip_through_the_prompt ... ok
+test chat::tests::background_tasks_outlive_the_turn_and_go_with_a_stale_row ... ok
+test chat::tests::base64_pads ... ok
+test chat::pending_tests::a_send_that_fails_while_away_keeps_its_prompt_and_retry ... ok
+test chat::tests::comments_on_a_diff_part_from_the_prompt_with_their_sides_and_ranges ... ok
+test chat::tests::display_tools_are_their_output_alone ... ok
+test chat::tests::a_frame_without_stats_clears_them ... ok
+test chat::tests::only_the_latest_prompt_s_spawns_are_recent ... ok
+test chat::tests::a_double_click_on_the_words_still_selects_them ... ok
+test chat::tests::pictures_an_agent_shows_sit_in_the_reply_in_place ... ok
+test chat::tests::resume_waits_for_the_turn_a_send_just_started ... ok
+test chat::tests::review_comments_part_from_the_prompt_as_one_chip ... ok
+test chat::tests::rows_steered_as_one_are_numbered_blocks ... ok
+test chat::tests::steer_all_sends_only_the_rows_that_came_off ... ok
+test chat::tests::steering_mid_turn_needs_both_of_the_harness_s_words ... ok
+test chat::tests::rows_for_threads_across_chats_come_from_the_engine_s_parts ... ok
+test chat::tests::subagent_titles_follow_the_shipping_app ... ok
+test chat::tests::the_chips_refreshing_follows_gpuis_turn_in_flight ... ok
+test chat::tests::the_draft_carries_the_thought_a_reply_is_at ... ok
+test chat::tests::the_last_turn_is_what_its_turn_added_to_the_stats ... ok
+test chat::tests::the_resume_prompt_is_a_line_not_a_bubble ... ok
+test chat::tests::the_picker_has_a_tab_per_agent_and_hears_what_is_new ... ok
+test chat::tests::the_worker_folds_as_the_window_would ... ok
+test chat::tests::tool_rows_by_kind_question_secret_and_claude_rows_carry_what_gpui_draws ... ok
+test chat::tests::what_a_kept_compressor_compresses_opens_again ... ok
+test chat::tests::zerons_annotation_and_selection_blocks_show_as_its_badges ... ok
+test chat::tool_images::tests::a_tools_pictures_are_the_image_files_it_touched_at_most_four ... ok
+test chat::pending_tests::first_prompt_survives_switching_chats_before_the_engine_saves_it ... ok
+test cloud::tests::branches_put_the_default_first ... ok
+test cloud::tests::days_are_checked ... ok
+test cloud::tests::repos_sort_newest_first ... ok
+test completion::tests::a_pick_carries_the_canonical_reference_the_engine_reads ... ok
+test completion::tests::commands_then_enabled_skills_a_skills_alias_left_to_it ... ok
+test completion::tests::each_zeron_row_says_how_it_behaves ... ok
+test completion::tests::live_lists_merge_and_their_links_read_back ... ok
+test completion::tests::one_list_failing_still_shows_the_other ... ok
+test completion::tests::the_menu_leads_with_zeron_s_own_and_leaves_computer_use_out ... ok
+test desktop_blur::tests::kawase_deviation_follows_the_measured_blurs ... ok
+test dev::tests::a_release_build_reads_no_development_switch ... ok
+test chat::tests::a_press_on_a_groups_toggle_selects_no_text ... ok
+test device3d::duo3d::tests::a_failed_or_timed_out_command_drops_the_preview_and_snaps_back ... ok
+test device3d::duo3d::tests::a_frame_matches_a_display_by_its_raw_shape_only ... ok
+test device3d::duo3d::tests::a_projected_raw_point_ray_casts_back_to_itself_on_each_leaf_and_the_cover ... ok
+test device3d::duo3d::tests::a_seated_view_exposes_the_base_and_upright_yaw_keeps_both_inner_displays_facing_the_camera ... ok
+test device3d::duo3d::tests::builds_the_rig_from_hub_reported_aspects_and_closes_into_two_leaf_thicknesses ... ok
+test device3d::duo3d::tests::chooses_a_leaf_focused_seated_view_when_it_is_closer_than_the_middle_of_the_fold ... ok
+test device3d::duo3d::tests::derives_rest_frames_from_the_hinged_display_planes_independently_of_the_orbit ... ok
+test device3d::duo3d::tests::keeps_one_continuous_inner_uv_map_across_the_hinge_and_folds_opposite_leaves ... ok
+test device3d::duo3d::tests::maps_active_display_input_through_hardware_mounting_and_lets_the_chassis_hide_rear_displays ... ok
+test device3d::duo3d::tests::pinches_only_a_hit_device_accumulates_independently_of_readback_clamps_and_cancels ... ok
+test device3d::duo3d::tests::previewing_the_hinge_keeps_the_held_leaf_still_in_camera_space_and_blocks_unconfirmed_touch ... ok
+test device3d::duo3d::tests::restore_after_a_handoff_asks_for_no_orientation_the_new_display_already_has ... ok
+test device3d::duo3d::tests::restore_faces_the_active_display_and_asks_for_an_orientation_only_when_the_view_turned ... ok
+test device3d::duo3d::tests::rolls_an_unconfirmed_opposite_screen_snap_back_to_the_active_screen_after_the_timeout ... ok
+test device3d::duo3d::tests::snaps_onto_the_opposite_screen_requests_the_handoff_once_and_keeps_the_view_on_readback ... ok
+test device3d::duo3d::tests::the_cover_sits_centered_on_its_leaf_and_screens_round_only_their_outer_corners ... ok
+test device3d::duo3d::tests::the_rig_is_rebuilt_only_when_a_display_size_changes ... ok
+test device3d::duo3d::tests::the_texel_drawn_at_a_panel_point_is_the_one_the_flat_view_shows_and_stands_upright ... ok
+test device3d::duo3d::tests::touches_only_the_active_display_and_only_once_its_frame_was_painted ... ok
+test device3d::scene3d::tests::a_click_without_dragging_resumes_the_interrupted_resting_view_instead_of_stranding_the_device ... ok
+test dev::tests::every_development_switch_is_read_through_switch ... ok
+test device3d::scene3d::tests::a_press_on_the_screen_touches_and_a_press_on_the_body_or_with_alt_orbits ... ok
+test device3d::scene3d::tests::attaches_the_rear_camera_plate_to_the_back_and_seats_its_lenses_on_the_housing ... ok
+test device3d::scene3d::tests::blocks_navigation_during_either_captured_gesture_then_resumes ... ok
+test device3d::scene3d::tests::chooses_tablet_and_phone_families_without_mistaking_display_rotation_for_device_shape ... ok
+test device3d::scene3d::tests::a_tap_on_the_turned_screen_reaches_the_raw_point_the_flat_view_sends_and_the_texel_drawn_there ... ok
+test device3d::scene3d::tests::ends_wheel_orbit_without_ending_a_captured_screen_touch ... ok
+test device3d::scene3d::tests::holds_a_trackpad_orbit_through_a_pause_and_snaps_only_when_the_gesture_ends ... ok
+test device3d::scene3d::tests::keeps_a_captured_screen_gesture_separate_from_orbit_and_ends_it_once ... ok
+test device3d::scene3d::tests::keeps_device_coordinates_accurate_at_any_camera_distance ... ok
+test device3d::scene3d::tests::keeps_release_angular_speed_bounded_even_across_a_back_facing_half_turn ... ok
+test device3d::scene3d::tests::lets_a_hard_flick_coast_through_multiple_turns_before_settling_on_a_visible_view ... ok
+test device3d::scene3d::tests::normalizes_wheel_units_and_bounds_jumps_from_coarse_scroll_wheels ... ok
+test device3d::scene3d::tests::only_a_phaseless_wheel_ends_by_idle_time_so_a_resting_trackpad_gesture_keeps_orbiting ... ok
+test device3d::scene3d::tests::orbits_without_sending_touches_when_dragged_outside_the_screen ... ok
+test device3d::scene3d::tests::each_profile_builds_a_body_around_a_screen_two_point_two_units_tall ... ok
+test device3d::scene3d::tests::rejects_new_gestures_outside_the_display_but_clamps_captured_drags_at_its_edge ... ok
+test device3d::scene3d::tests::release_uses_elapsed_time_equally_at_different_frame_rates_and_a_captured_contact_freezes_projection ... ok
+test device3d::scene3d::tests::preserves_input_projection_for_every_silhouette_in_every_orientation ... ok
+test device3d::scene3d::tests::resets_the_device_to_a_square_front_view_after_orbiting ... ok
+test device3d::scene3d::tests::selects_the_nearest_quarter_turn_retains_a_nearby_yaw_and_treats_quaternion_signs_identically ... ok
+test device3d::scene3d::tests::selects_the_predicted_nearest_view_once_and_preserves_velocity_when_interrupted ... ok
+test device3d::scene3d::tests::renders_only_when_a_frame_arrives_the_pose_moves_or_the_view_resizes ... ok
+test device3d::scene3d::tests::springs_toward_a_cumulative_drag_without_teleporting_and_keeps_the_same_target_across_event_partitions ... ok
+test device3d::scene3d::tests::the_body_turns_with_the_shown_frame_not_ahead_of_it ... ok
+test device3d::scene3d::tests::the_displayed_frame_stands_upright_on_the_body_in_every_orientation ... ok
+test device3d::scene3d::tests::springs_an_ordinary_device_back_toward_its_screen_freezes_captured_input_and_stops_rendering_at_rest ... ok
+test device3d::scene3d::tests::trackpad_momentum_after_the_fingers_lift_is_ignored_until_the_next_gesture ... ok
+test device3d::scene3d::tests::unrotates_an_already_landscape_framebuffer ... ok
+test device3d::scene3d::tests::uses_the_screen_shape_for_renamed_devices_and_a_phone_fallback_before_metadata ... ok
+test device3d::tests::a_hinge_request_waits_behind_the_one_sent_and_a_refusal_drops_it ... ok
+test device3d::scene3d::tests::the_screen_keeps_the_shape_of_the_shown_frame_even_when_the_orientation_disagrees ... ok
+test device::tests::a_frame_is_its_jpeg_or_its_avcc ... ok
+test annotation_tests::a_prompt_carries_its_annotations_as_zeron_writes_them ... ok
+test device::tests::an_old_engine_reads_outdated_and_one_without_devices_is_told_apart ... ok
+test annotation_tests::a_selection_pill_put_away_runs_no_script ... ok
+test annotation_tests::annotations_at_rest_run_no_script ... ok
+test device::tests::the_mock_hub_sets_up_opens_a_device_and_streams_still_frames ... ok
+test device_video::tests::a_picture_turns_as_the_device_is_held ... ok
+test device_video::tests::falls_back_after_three_failures_in_a_row_or_three_seconds_behind ... ok
+test device_video::tests::the_captured_description_parses_and_a_bad_record_does_not ... ok
+test device3d::tests::the_body_is_drawn_around_the_live_picture_and_a_press_on_it_lands_on_the_screen ... ok
+test chat::tests::one_rate_stream_for_each_chat_on_screen ... ok
+test chat::tests::closing_an_open_group_selects_no_text ... ok
+test device::tests::a_still_screen_s_repeated_jpeg_is_shown_once ... ok
+test device_video::tests::the_captured_stream_decodes_to_rgba_and_a_stream_without_description_falls_back ... ok
+test chat::tests::toggling_a_group_in_the_transcript_selects_no_text ... ok
+test device::tests::the_hub_and_each_stream_are_watched_again_on_every_connection ... ok
+test chip_copy_tests::copying_a_sent_message_with_chips_copies_the_names_alone ... ok
+test editor_menu::tests::the_menu_knows_the_editor_at_the_click_and_does_what_zgx_s_did ... ok
+test device::tests::the_decoder_turns_pictures_and_falls_back_from_h264 ... ok
+test drop_tests::the_panels_edge_run_into_its_limit_gives_a_little_and_comes_back ... ok
+test editor_scroll_tests::a_moving_window_of_lines_keeps_the_sideways_scroll ... ok
+test drop_tests::the_columns_move_as_zerons_do ... ok
+test engine::manager::tests::a_development_build_refuses_the_production_engine ... ok
+test engine::manager::tests::a_signed_in_session_on_a_local_workspace_restarts ... ok
+test engine::manager::tests::home_relative_paths_expand ... ok
+test engine::manager::tests::the_released_zeron_app_owns_its_engine_and_the_rest_attach ... ok
+test engine::rpc::tests::a_watch_answered_setup_incomplete_is_watched_again_once_set_up ... ok
+test engine::rpc::tests::a_watch_that_ends_says_why_once_and_never_after_its_handle_drops ... ok
+test engine_update::tests::a_binary_is_asked_again_only_once_it_changes ... ok
+test engine_update::tests::stale_and_ours_follow_the_builds ... ok
+test engine_update::tests::the_beta_asks_for_the_interface_s_capability ... ok
+test engine_update::tests::the_capability_is_the_engine_s ... ok
+test favicons::tests::an_icons_file_is_named_by_its_url_and_keeps_an_image_extension ... ok
+test favicons::tests::only_icons_the_app_can_draw_are_kept ... ok
+test files::tests::a_child_started_for_the_finder_is_waited_on ... ok
+test files::tests::a_folder_watched_twice_is_let_go_only_by_the_last_and_starts_once ... ok
+test drop_tests::a_dropped_session_lands_in_one_motion ... ok
+test files::tests::a_picture_read_that_stalls_or_changes_is_refused ... ok
+test files::tests::a_projects_artwork_is_its_repositorys_logo ... ok
+test files::tests::content_matches_read_from_one_with_their_ranges ... ok
+test files::tests::each_folder_reads_only_its_own_frames_numbered_its_own_way ... ok
+test files::tests::git_states_read_as_the_tree_marks_them ... ok
+test files::tests::a_picture_is_read_whole_in_any_chunks_up_to_the_most ... ok
+test files::tests::makes_inside_the_root_only ... ok
+test files::tests::shows_only_what_is_inside_the_root ... ok
+test drop_tests::the_sidebars_headers_keep_their_height_through_a_toggle ... ok
+test drop_tests::the_sidebars_view_options_ride_its_end_and_never_cross_the_toggle ... ok
+test drop_tests::the_panels_strip_never_passes_under_the_title_bars_toggle ... ok
+test editor_scroll_tests::a_sideways_swipe_brings_back_what_the_caret_scrolled_away ... ok
+test editor_scroll_tests::settings_code_font_size_sizes_the_code_and_its_rows ... ok
+test fit_tests::a_narrow_panel_keeps_its_tree_beside_the_file ... ok
+test fit_tests::the_panel_opening_never_closes_the_sidebar_for_its_tree ... ok
+test fit_tests::a_hidden_column_asked_for_comes_back_and_the_other_gives_way ... ok
+test fonts::tests::geist_mono_is_fixed_width_and_geist_is_not ... ok
+test fonts::tests::the_app_s_own_and_hidden_families_are_left_out ... ok
+test fit_tests::the_panel_reopens_at_the_width_its_edge_was_dragged_to ... ok
+test github::disconnect_tests::a_preview_can_t_disconnect_github ... ok
+test fit_tests::a_resize_walk_shows_the_columns_zerons_policy_shows ... ok
+test fit_tests::the_panels_strip_settles_where_a_fresh_one_stands ... ok
+test gif_tests::a_gif_in_a_reply_and_its_lightbox_plays ... ok
+test editor_menu::tests::each_item_acts_on_the_selection_the_menu_opened_on_the_first_time ... ok
+test html_pages::tests::a_page_is_handed_the_shared_bootstrap_and_its_pick_script ... ok
+test html_pages::tests::a_pages_own_script_never_reads_the_nonces_nor_forges_a_signed_message ... ok
+test editor_scroll_tests::a_selection_dragged_past_the_edge_carries_the_code_sideways ... ok
+test html_pages::tests::only_a_doctype_comments_and_the_html_and_head_tags_may_come_before_the_bootstrap ... ok
+test hit_sweep_tests::a_wheel_over_the_transcript_scrolls_it ... ok
+test html_pages::tests::theme_roles_read_from_hex_and_fall_back_to_grey ... ok
+test i18n_tests::every_key_the_scripts_name_is_in_every_locale ... ok
+test i18n_tests::every_message_parses ... ok
+test i18n_tests::the_argument_reader_knows_icu ... ok
+test i18n_tests::translations_name_the_arguments_english_does ... ok
+test identity::tests::each_build_is_the_app_it_says ... ok
+test identity::tests::this_build_is_the_one_its_features_name ... ok
+test hit_sweep_tests::the_sweep_names_a_layer_that_takes_the_pointer ... ok
+test images::tests::decodes_a_png_to_rgba ... ok
+test images::tests::only_absolute_paths_are_files_here ... ok
+test links::tests::banners_and_chat_links_open_where_zeron_s_do ... ok
+test math::tests::a_formula_is_one_path_in_ems_inside_its_box ... ok
+test math::tests::display_is_larger_and_errors_say_where ... ok
+test images::tests::a_child_started_to_reveal_is_waited_on ... ok
+test math::tests::layouts_are_kept_and_bounded ... ok
+test fit_tests::a_window_resize_moves_everything_one_way ... FAILED
+test hit_tests::the_pointer_reaches_the_page_the_title_bar_and_the_composer ... ok
+test html_pages::tests::a_prompt_carries_its_picks_as_zeron_proto_writes_them ... ok
+test html_pages::tests::settled_pages_and_the_tray_at_rest_run_no_script ... ok
+test menu_bar_tests::the_edit_menu_has_the_platform_s_items_and_keeps_their_keys ... ok
+test menu_bar_tests::the_host_s_own_items_follow_a_preview_and_no_script_takes_their_ids ... ok
+test fit_tests::the_sidebar_opening_takes_only_what_the_chat_needs_from_the_panel ... ok
+test menu_bar_tests::a_bar_refused_anyway_leaves_zeron_s_own ... ok
+test menu_bar_tests::a_key_alone_from_a_function_is_dropped_and_said ... ok
+test mermaid::tests::an_image_in_the_svg_reads_nothing ... ok
+test mermaid::tests::appearances_and_sources_are_kept_apart ... ok
+test mermaid::tests::colours_compose_over_the_ground ... ok
+test mermaid::tests::diagram_keyword_skips_front_matter_and_comments ... ok
+test hit_sweep_tests::every_control_takes_the_pointer_where_it_is_drawn ... ok
+test mermaid::tests::layers_past_the_budget_are_refused ... ok
+test mermaid::tests::malformed_and_oversized_diagrams_fail_with_a_reason ... ok
+test migration::tests::a_broken_file_changes_nothing_and_says_so ... ok
+test migration::tests::a_carried_draft_comes_back_each_launch_till_it_s_sent_or_cleared ... ok
+test migration::tests::a_code_size_comes_out_no_smaller ... ok
+test migration::tests::a_debug_zeron_app_migrates_only_when_asked ... ok
+test migration::tests::a_marker_that_can_t_be_written_says_so_and_copies_nothing_twice ... ok
+test migration::tests::a_setting_or_drafts_file_that_fails_leaves_no_marker_and_runs_again ... ok
+test migration::tests::a_value_of_yours_stays_and_a_default_doesn_t ... ok
+test migration::tests::an_empty_file_or_none_carries_nothing_and_is_done ... ok
+test migration::tests::chips_are_numbered_past_their_mentions ... ok
+test migration::tests::combinations_read_as_this_app_writes_them ... ok
+test migration::tests::drafts_come_across_with_the_files_still_there ... ok
+test migration::tests::each_home_is_read_by_a_script_at_the_default_kept_here ... ok
+test migration::tests::every_key_the_other_interface_writes_has_a_row ... ok
+test migration::tests::it_runs_once ... ok
+test migration::tests::older_files_are_read_as_the_shipping_app_reads_them ... ok
+test migration::tests::the_launch_s_pill_is_told_only_what_was_carried ... ok
+test migration::tests::the_other_interface_s_defaults_on_each_platform_stay_defaults ... ok
+test menu_bar_tests::a_plugin_s_key_zeron_has_stays_zeron_s_and_its_row_says_so ... ok
+test menu_bar_tests::the_last_window_opened_has_the_bar_and_the_one_under_it_gets_it_back ... ok
+test migration::tests::today_s_file_lands_whole ... ok
+test menu_bar_tests::two_plugins_with_one_key_the_first_keeps_it ... ok
+test mermaid::tests::flowcharts_and_sequences_draw_in_both_appearances ... ok
+test palette_focus_tests::zgx_repro_a_reload_keeps_focus_and_a_modal_gives_it_back ... ok
+test menu_bar_tests::a_consent_sheet_never_takes_the_app_s_shortcuts ... ok
+test menu_bar_tests::a_plugin_s_commands_come_and_go_with_it ... ok
+test pasted::tests::a_pasted_picture_is_written_as_a_png_of_its_own ... ok
+test panel_rest_tests::the_panel_at_rest_with_a_terminal_and_a_file_open_runs_no_script ... ok
+test palette_focus_tests::a_save_keeps_the_file_trees_row_focused ... ok
+test playbooks::tests::only_what_the_list_named_is_touched_and_a_file_goes_to_the_trash_under_a_free_name ... ok
+test plugins::consent::tests::a_plugin_s_words_come_to_the_sheet_bounded_and_plain ... ok
+test plugins::consent::tests::allow_waits_for_the_sheet_and_is_this_device_s_alone ... ok
+test plugins::consent::tests::only_a_stranger_s_unchanged_plugin_can_be_claimed ... ok
+test plugins::consent::tests::the_sheet_is_told_how_far_each_program_reaches ... ok
+test plugins::db::tests::a_plugin_cant_lift_its_limits ... ok
+test plugins::db::tests::a_plugin_keeps_and_reads_rows_with_bound_parameters ... ok
+test plugins::db::tests::a_plugin_reaches_no_other_file_and_no_other_plugin ... ok
+test plugins::elements::tests::a_selector_nothing_declares_is_not_shown ... ok
+test plugins::elements::tests::a_selector_s_id_and_classes ... ok
+test plugins::elements::tests::places_are_told_in_words ... ok
+test plugins::elements::tests::the_map_says_what_s_here ... ok
+test panel_rest_tests::a_lanes_tab_at_rest_with_its_working_dot_runs_no_script ... ok
+test picture_aspect_tests::a_cropped_picture_keeps_its_own_shape_in_every_small_frame ... ok
+test plugins::examples_tests::a_diff_wraps_long_lines_and_reads_side_by_side ... ok
+test plugins::examples_tests::a_large_diff_loads_within_a_plugin_s_memory ... ok
+test plugins::examples_tests::a_plugin_s_icon_is_the_svg_in_its_folder_and_nothing_outside_it ... ok
+test plugins::examples_tests::a_picture_in_a_pull_request_tab_opens_in_the_lightbox_over_the_window ... ok
+test palette_focus_tests::a_save_before_the_palette_keeps_focus_to_give_back ... ok
+test plugins::examples_tests::a_plugin_s_own_words_follow_the_language_chosen_and_fall_back_to_its_english ... ok
+test placement_tests::a_sessions_composer_sits_on_the_page_foot_and_its_menu_opens_at_the_click ... ok
+test plugins::examples_tests::a_plugin_without_locales_says_what_it_did_in_any_language ... ok
+test plugins::examples_tests::a_pull_request_moving_tells_only_its_own_row ... ok
+test plugins::examples_tests::every_list_row_hovers_by_the_design_system_s_one_recipe ... ok
+test plugins::examples_tests::a_review_comment_s_actions_sit_in_its_own_corner_one_comment_at_a_time ... ok
+test plugins::examples_tests::an_open_file_s_row_sticks_while_its_lines_scroll ... ok
+test plugins::examples_tests::a_plugin_s_page_survives_a_reload_and_takes_its_place_in_the_history ... ok
+test plugins::examples_tests::focus_shows_only_what_s_working_or_needs_you ... ok
+test focus_tests::escape_gives_focus_back_without_a_ring ... ok
+test plugins::examples_tests::git_asks_again_only_as_its_device_says_and_while_it_shows ... ok
+test plugins::examples_tests::a_picture_that_fails_to_load_is_asked_for_again ... ok
+test plugins::examples_tests::git_commits_and_pushes_and_a_refused_push_pulls_first ... ok
+test plugins::examples_tests::git_puts_the_branch_s_totals_in_the_panel_home_and_opens_its_changes ... ok
+test plugins::examples_tests::git_s_graph_lanes_follow_branches_and_merges ... ok
+test plugins::examples_tests::git_s_base_stands_beside_the_scope_and_failures_say_what_git_said ... ok
+test plugins::examples_tests::git_s_branch_scope_compares_with_the_base_chosen_and_says_renames ... ok
+test plugins::examples_tests::git_s_changes_show_a_session_s_work_tree_on_its_device ... ok
+test plugins::examples_tests::git_s_diff_comments_go_to_the_chat_s_draft_and_mark_their_lines ... ok
+test plugins::examples_tests::git_s_empty_page_rows_open_its_tab ... ok
+test plugins::examples_tests::git_s_history_draws_the_graph_and_opens_a_commit ... ok
+test plugins::examples_tests::git_scroll_cost ... ignored
+test plugins::examples_tests::git_s_scopes_branch_and_last_turn ... ok
+test plugins::examples_tests::git_s_history_searches_shows_every_branch_and_says_what_it_found ... ok
+test plugins::examples_tests::git_s_tab_opens_to_the_scope_it_was_asked_for ... ok
+test plugins::examples_tests::git_s_tabs_are_changes_or_history_and_a_commit_opens_its_own ... ok
+test plugins::examples_tests::git_stages_and_discards_after_asking ... ok
+test plugins::examples_tests::git_writes_the_message_with_ai_for_its_session_and_says_why_it_could_not ... ok
+test palette_focus_tests::a_save_while_the_palette_is_open_keeps_focus_to_give_back ... ok
+test plugins::examples_tests::github_doesn_t_take_a_fork_s_pull_request_for_a_session_s_own ... ok
+test plugins::examples_tests::github_leaves_what_the_engine_watches_to_the_engine ... ok
+test plugins::examples_tests::github_puts_faces_pull_requests_and_its_menu_items_in_git_s_history ... ok
+test menu_tests::every_menu_is_concentric_and_evenly_inset ... ok
+test plugins::examples_tests::github_asks_less_as_its_quota_runs_low_and_not_at_all_near_its_end ... ok
+test plugins::examples_tests::github_puts_create_pull_request_and_its_pull_request_in_git_s_slot ... ok
+test plugins::examples_tests::github_asks_many_repositories_at_once_and_only_as_often_as_they_matter ... ok
+test plugins::examples_tests::github_s_board_lists_a_project_s_pull_requests_by_filter_and_opens_one ... ok
+test plugins::examples_tests::github_s_board_lists_a_repository_once_however_many_clones_it_has ... ok
+test plugins::examples_tests::git_says_why_a_device_can_t_answer_and_tries_again ... ok
+test plugins::examples_tests::github_s_page_is_titled_in_the_language_shown ... ok
+test plugins::examples_tests::github_s_pull_request_stands_in_the_composer_s_footer ... ok
+test plugins::examples_tests::github_s_viewer_comments_on_a_line_replies_and_resolves ... ok
+test plugins::examples_tests::github_s_viewer_asks_for_a_diff_again_only_if_it_changed ... ok
+test plugins::examples_tests::github_puts_the_branch_s_pull_request_under_it_in_the_panel_home ... ok
+test plugins::examples_tests::github_runs_two_gh_at_once_at_most ... ok
+test plugins::examples_tests::github_s_viewer_draws_a_bot_s_html_as_github_does ... ok
+test plugins::examples_tests::github_s_viewer_and_board_can_have_their_words_selected ... ok
+test plugins::examples_tests::github_s_viewer_edits_and_deletes_your_own_comments ... ok
+test plugins::examples_tests::github_s_viewer_merges_closes_and_reviews_a_pull_request ... ok
+test plugins::examples_tests::github_s_viewer_opens_its_links_where_zeron_opens_links ... ok
+test plugins::examples_tests::github_s_viewer_says_how_to_get_gh_when_it_isn_t_signed_in ... ok
+test plugins::examples_tests::github_scale ... ignored
+test plugins::examples_tests::github_s_viewer_says_what_went_wrong_and_tries_again ... ok
+test plugins::examples_tests::github_s_viewer_shows_each_file_s_diff_in_code ... ok
+test plugins::examples_tests::github_s_viewer_shows_review_threads_on_their_lines_and_in_activity ... ok
+test plugins::examples_tests::github_s_viewer_opens_at_once_from_what_it_kept ... ok
+test plugins::examples_tests::github_s_viewer_shows_the_pull_request_s_header_and_description ... ok
+test plugins::examples_tests::github_s_viewer_shows_what_was_said_and_comments_as_you ... ok
+test chat::tests::a_reload_moves_nothing ... ok
+test plugins::examples_tests::perf_long_description ... ignored
+test plugins::examples_tests::perf_open_pane ... ignored
+test plugins::examples_tests::perf_panel_toggle ... ignored
+test plugins::examples_tests::perf_resize_pane ... ignored
+test plugins::examples_tests::perf_scroll_pane ... ignored
+test plugins::examples_tests::github_shows_a_session_only_its_own_repository_s_pull_request ... ok
+test plugins::examples_tests::history_lights_the_path_under_the_pointer_and_quiets_the_rest ... ok
+test plugins::examples_tests::github_shows_each_session_s_pull_request_beside_its_title ... ok
+test plugins::examples_tests::the_design_system_s_icons_are_its_assets_inlined ... FAILED
+test plugins::examples_tests::history_s_graph_goes_compact_when_narrow_and_back_with_room ... ok
+test plugins::examples_tests::wallpaper_gpu_memory ... ignored
+test plugins::examples_tests::greeter_reads_its_settings_and_hears_each_change ... ok
+test plugins::examples_tests::history_s_refs_keep_to_their_room_and_fold_the_rest ... ok
+test plugins::file_events::tests::a_folder_reached_by_a_link_is_heard ... ok
+test plugins::examples_tests::parallax_scenes_draws_a_new_chat_s_background_as_its_settings_say ... ok
+test plugins::file_events::tests::a_file_saved_by_replacing_it_is_still_heard_when_next_written_in_place ... ok
+test plugins::github::tests::a_session_s_checkout_is_watched_where_it_lives ... ok
+test plugins::github::tests::a_watch_that_keeps_ending_waits_longer_each_time_and_heard_starts_over ... ok
+test plugins::github::tests::only_a_pull_request_on_github_is_asked_about_and_only_when_allowed ... ok
+test plugins::github::tests::the_branch_its_latest_run_started_on_wins_over_the_one_it_was_made_on ... ok
+test plugins::github::tests::what_the_engine_says_is_said_plainly ... ok
+test plugins::grants::tests::a_plugin_with_nothing_allowed_reaches_only_its_own ... ok
+test plugins::grants::tests::change_and_replace_grant_apart ... ok
+test plugins::grants::tests::change_grants_elements_never_modules_or_placeholders ... ok
+test plugins::grants::tests::listed_targets_without_the_permission_give_nothing ... ok
+test plugins::file_events::tests::watched_files_hold_nothing_open ... ok
+test plugins::grants::tests::permissions_map_onto_zgx_grants ... ok
+test plugins::grants::tests::replacing_never_reaches_plugins_or_settings_and_never_everything ... ok
+test plugins::grants::tests::tabs_and_pages_fill_only_the_plugin_s_own_placeholders ... ok
+test plugins::file_events::tests::what_isn_t_watched_under_a_watched_folder_wakes_nothing ... ok
+test plugins::host_bar::tests::a_script_s_modal_or_layer_can_t_cover_the_toast_or_take_its_clicks ... ok
+test plugins::examples_tests::session_status_says_what_the_open_session_is_doing ... ok
+test plugins::grants::tests::only_the_consent_window_decides_or_signs ... ok
+test plugins::examples_tests::the_design_system_lent_to_a_plugin_has_zeron_s_words_from_the_first_load ... ok
+test plugins::file_events::tests::writes_new_files_and_folders_are_heard_and_quiet_is_quiet ... ok
+test plugins::host_bar::tests::a_link_in_a_preview_says_to_keep_it_and_popups_stay_in_the_window ... ok
+test plugins::host_bar::tests::each_notice_is_a_toast_with_its_own_words_and_actions ... ok
+test plugins::host_bar::tests::the_host_s_and_the_app_s_toasts_share_the_window_s_corner ... ok
+test plugins::host_bar::tests::the_preview_minimises_to_a_pill_that_opens_it_again ... ok
+test plugins::live::tests::a_bundle_s_interface_isn_t_watched_file_by_file ... ok
+test plugins::live::tests::a_failed_file_shows_zeron_s_and_a_failed_whole_shows_only_zeron ... ok
+test plugins::live::tests::a_protected_path_in_another_spelling_is_still_zeron_s ... ok
+test plugins::live::tests::a_sparse_template_inherits_and_never_replaces_what_s_kept ... ok
+test plugins::live::tests::a_survey_copies_zeron_s_own_only_when_ui_changed ... ok
+test plugins::live::tests::an_error_is_blamed_on_the_template_file_it_names ... ok
+test plugins::live::tests::safe_mode_holds_zeron_s_own_whatever_active_says ... ok
+test plugins::live::tests::switching_touches_only_the_files_that_differ ... ok
+test plugins::live::tests::templates_are_listed_zeron_first_and_out_of_date_is_told ... ok
+test plugins::live::tests::the_active_template_is_read_safely ... ok
+test plugins::live::tests::ui_is_watched_by_its_folders_scripts_and_themes ... ok
+test plugins::host_bar::tests::the_preview_s_line_is_in_chinese_when_zeron_is ... ok
+test plugins::loading_tests::a_change_never_replaces_what_holds_a_tool_approval ... ok
+test plugins::loading_tests::a_class_places_beside_each_match_with_what_its_place_gives ... ok
+test plugins::loading_tests::a_context_absent_where_it_lands_is_nil_not_an_error ... ok
+test plugins::loading_tests::a_contribution_never_draws_over_a_tool_approval ... ignored, needs zgx: private controls above plugin layers (R8 c)
+test plugins::loading_tests::a_node_that_needs_what_its_place_lacks_draws_nothing_and_says_so ... ok
+test plugins::loading_tests::a_placed_node_reads_only_what_its_grants_allow ... ok
+test plugins::loading_tests::a_plugin_aiming_at_an_element_the_template_dropped_is_told ... ok
+test plugins::loading_tests::a_plugin_breaking_a_rule_fails_alone_and_says_why ... ok
+test plugins::loading_tests::a_plugin_reaches_only_its_own_calls ... ok
+test plugins::loading_tests::a_plugin_reads_no_path_or_text_it_was_not_allowed ... ok
+test plugins::loading_tests::a_plugin_reads_only_its_own_records ... ok
+test plugins::loading_tests::a_plugin_whose_filter_throws_is_withdrawn_with_everything_it_added ... ok
+test plugins::loading_tests::a_private_element_takes_no_placement ... ok
+test plugins::loading_tests::a_row_and_a_chain_place_once_per_row_with_the_row_s_session ... ok
+test plugins::loading_tests::a_slow_plugin_s_build_cost_is_measured_and_said ... ok
+test plugins::loading_tests::a_tab_opens_in_the_session_s_panel_and_its_plugin_fills_it ... ok
+test plugins::loading_tests::a_tab_without_panel_tabs_is_left_to_zeron ... ok
+test plugins::loading_tests::a_template_file_that_breaks_falls_back_for_that_module_alone ... ok
+test plugins::loading_tests::a_template_whose_root_breaks_falls_back_to_zeron_s_whole ... ok
+test plugins::loading_tests::a_tool_runs_in_the_plugin_and_answers_through_its_own_action ... ok
+test plugins::loading_tests::changing_needs_ui_change_on_that_target_and_never_reaches_what_is_private ... ok
+test plugins::loading_tests::messages_arrive_once_each_and_are_acknowledged ... ok
+test plugins::loading_tests::nothing_the_app_provides_is_a_path_or_a_text ... ok
+test plugins::loading_tests::placing_anywhere_needs_ui_add ... ok
+test plugins::loading_tests::switching_templates_live_keeps_the_window_s_state ... ok
+test plugins::loading_tests::the_plugin_says_where_its_nodes_are ... ok
+test plugins::loading_tests::the_route_is_everyone_s_and_the_session_is_sessions_read_s ... ok
+test plugins::loading_tests::the_sidebar_filter_is_set_only_by_a_plugin_allowed_to_change_the_sidebar ... ok
+test plugins::loading_tests::ui_change_naming_a_module_never_runs_the_plugin_as_the_app ... ok
+test plugins::loading_tests::what_s_never_templated_is_always_zeron_s ... ok
+test plugins::locales::tests::a_plugins_locales_flatten_by_locale_and_none_is_empty ... ok
+test plugins::looks::tests::a_file_is_read_again_only_once_it_changes ... ok
+test plugins::host_bar::tests::the_preview_shows_as_a_toast_in_the_bottom_right_corner ... ok
+test plugins::looks::tests::a_template_s_look_is_what_it_changes ... ok
+test plugins::looks::tests::print_the_looks_of_a_templates_folder ... ignored, run on purpose: reads a real templates folder
+test plugins::looks::tests::zeron_s_own_look_is_its_two_themes ... ok
+test plugins::host_bar::tests::the_shell_fills_the_window_under_the_toasts ... ok
+test plugins::host_bar::tests::the_toast_follows_light_and_dark_in_its_own_colours ... ok
+test plugins::menu_tests::a_template_registering_use_zeron_template_keeps_the_menu_bar ... ok
+test plugins::menu_tests::the_host_s_menu_always_has_a_way_back_to_zeron_s_template ... ok
+test plugins::network_tests::a_name_resolving_here_is_refused_by_its_address ... ok
+test plugins::network_tests::a_named_host_is_reached_at_the_port_it_names ... ok
+test plugins::network_tests::a_plugin_s_headers_are_held_to_the_rule ... ok
+test plugins::live::tests::zeron_s_copy_holds_the_app_and_not_the_gallery_or_tests ... ok
+test plugins::network_tests::a_redirect_to_this_device_is_never_followed ... ok
+test plugins::network_tests::an_open_plugin_reaches_neither_this_device_nor_metadata ... ok
+test plugins::network_tests::the_app_s_own_requests_are_unchanged ... ok
+test plugins::network_tests::what_isn_t_listed_reaches_nothing ... ok
+test plugins::network_tests::a_plugin_s_picture_is_held_to_the_rule ... ok
+test plugins::markdown_tests::a_plugin_replaces_each_block_of_its_language_and_reads_its_source ... ok
+test plugins::official::tests::zeron_v2_differs_from_v3_where_the_layouts_part ... ok
+test plugins::official::tests::a_folder_posing_as_zeron_v2_is_never_zeron_s ... ok
+test plugins::plugin_menus::tests::a_plugin_offers_menus_under_its_id_and_runs_only_its_own ... ok
+test plugins::official::tests::zeron_v2_is_in_step_with_the_default ... ok
+test plugins::preview::tests::a_key_first_written_in_a_preview_is_saved_on_keep ... ok
+test plugins::preview::tests::a_preview_holds_what_it_saves_until_it_s_kept ... ok
+test plugins::preview::tests::a_preview_runs_nothing_and_borrows_nothing ... ok
+test plugins::preview::tests::a_preview_s_fetch_rejects_and_goes_nowhere ... ok
+test plugins::official::tests::zeron_v2_installs_as_zeron_s_and_never_over_yours ... ok
+test plugins::preview::tests::an_agent_s_template_goes_live_as_a_preview_not_at_full_power ... ok
+test plugins::markdown_tests::a_block_streaming_in_is_drawn_again_as_it_grows ... ok
+test plugins::preview::tests::preview_refuses_the_dangerous_actions_only ... ok
+test plugins::preview::tests::the_guard_refuses_only_what_runs_or_leaves ... ok
+test plugins::preview::tests::what_you_kept_is_bound_to_the_template_s_content ... ok
+test plugins::records::tests::each_grant_adds_its_fields_and_only_those ... ok
+test plugins::records::tests::email_is_its_own_grant_and_hiding_emails_keeps_it ... ok
+test plugins::records::tests::nothing_allowed_reads_nothing ... ok
+test plugins::records::tests::what_a_plugin_is_given_is_the_same_made_directly ... ok
+test plugins::recovery::tests::a_failure_is_told_once_and_tried_again_once_it_changes ... ok
+test plugins::recovery::tests::an_error_is_blamed_on_the_plugin_it_came_from ... ok
+test plugins::recovery::tests::an_error_naming_another_plugin_s_files_is_never_blamed_on_it ... ok
+test plugins::recovery::tests::what_a_person_reads_of_a_rule_broken ... ok
+test plugins::recovery::tests::what_a_person_reads_of_an_error ... ok
+test plugins::remote::tests::a_device_out_of_reach_reads_as_offline ... ok
+test plugins::remote::tests::an_action_names_its_plugin_and_device ... ok
+test plugins::remote::tests::calls_are_addressed_only_to_another_device ... ok
+test plugins::retired_themes::tests::a_choice_of_yours_is_kept_and_a_single_variant_theme_fills_its_slot ... ok
+test plugins::retired_themes::tests::one_of_yours_running_under_a_theme_s_id_isn_t_moved ... ok
+test plugins::retired_themes::tests::only_a_folder_shaped_as_zeron_wrote_it_is_removed ... ok
+test plugins::retired_themes::tests::running_one_moves_you_to_the_default_with_its_theme_chosen ... ok
+test plugins::settings::tests::a_changed_default_reaches_whoever_never_set_it ... ok
+test plugins::settings::tests::a_manifest_declares_its_settings_each_checked ... ok
+test plugins::settings::tests::a_page_may_say_what_it_is_in_plain_words ... ok
+test plugins::settings::tests::a_plugin_s_page_comes_and_goes_with_it_and_its_values_stay ... ok
+test plugins::settings::tests::a_plugin_with_no_settings_has_no_page ... ok
+test plugins::settings::tests::a_status_is_plain_words_in_a_fixed_tone_and_goes_with_the_plugin ... ok
+test plugins::settings::tests::a_wallpaper_row_is_zeron_s_words_for_a_plugin_that_draws_the_background ... ok
+test plugins::settings::tests::an_option_may_say_what_it_does ... ok
+test plugins::settings::tests::appshots_page_is_declarable ... ok
+test plugins::settings::tests::each_plugin_s_are_its_own_and_go_when_it_s_removed ... ok
+test plugins::settings::tests::permission_rows_are_zeron_s_own_plugins_alone_and_say_nothing_of_theirs ... ok
+test plugins::settings::tests::values_fit_their_setting_or_fall_back ... ok
+test plugins::settings::tests::what_you_set_survives_a_restart_and_only_that_is_kept ... ok
+test plugins::source_control::tests::a_session_in_a_project_asks_on_its_device_with_its_own_agent_and_never_without_the_permission ... ok
+test plugins::store::tests::a_plugin_keeps_at_most_its_share ... ok
+test plugins::surfaces::tests::a_page_is_an_id_and_a_title ... ok
+test plugins::surfaces::tests::a_slow_plugin_is_said_so_in_words ... ok
+test plugins::surfaces::tests::a_tab_is_taken_within_its_limits ... ok
+test plugins::preview::tests::a_preview_s_remote_picture_waits_and_its_own_shows ... ok
+test plugins::surfaces::tests::only_web_links_open ... ok
+test plugins::surfaces::tests::the_picture_is_cut_around_every_placement ... ok
+test plugins::templates::tests::files_name_the_modules_they_are ... ok
+test plugins::tests::a_plugin_removed_or_put_back_from_elsewhere_is_forgotten ... ok
+test plugins::tests::a_review_comment_goes_on_the_chat_shown_with_at_most_40_lines ... ok
+test plugins::tests::an_entry_outside_its_snapshot_or_a_reserved_id_never_loads ... ok
+test plugins::tests::names_make_ids ... ok
+test plugins::tests::only_a_plugin_on_loads_from_its_snapshot_with_its_grants ... ok
+test plugins::tokens::tests::a_token_says_nothing_of_its_path_and_finds_it_again ... ok
+test plugins::tokens::tests::the_oldest_go_once_there_are_too_many ... ok
+test plugins::preview::tests::a_preview_can_t_remove_what_you_have ... ok
+test previews::tests::a_process_is_named_in_a_few_words ... ok
+test previews::tests::a_service_is_named_as_the_engine_names_it ... ok
+test previews::tests::a_snapshot_names_each_service_through_the_proxy ... ok
+test projects::tests::another_devices_calls_name_it ... ok
+test relaunch::tests::a_bare_launch_has_no_arguments ... ok
+test relaunch::tests::an_executable_rebuilt_since_launch_is_the_one_at_its_path ... ok
+test relaunch::tests::the_same_command_line_folder_and_environment ... ok
+test relaunch::tests::this_process_is_alive_and_a_gone_one_is_not ... ok
+test relaunch::tests::without_one_the_command_lines_first_word_from_its_folder ... ok
+test plugins::templates::tests::the_catalog_says_what_each_screen_draws_and_the_elements_it_names ... ok
+test session_home::tests::an_engine_from_before_actions_says_unsupported ... ok
+test session_home::tests::the_snapshot_reaches_the_script_in_its_words ... ok
+test sessions::tests::a_caller_s_id_is_taken_when_it_s_plain ... ok
+test sessions::tests::a_chat_s_row_is_built_again_only_as_it_changes ... ok
+test sessions::tests::a_child_at_work_counts_on_the_fan_by_its_models_maker ... ok
+test sessions::tests::a_child_is_linked_however_the_engine_names_it_and_a_fork_is_not ... ok
+test sessions::tests::a_delegate_s_row_says_how_it_ran_and_whose_it_is ... ok
+test sessions::tests::a_device_s_last_beat_is_given_while_it_s_away ... ok
+test sessions::tests::a_device_shown_online_is_looked_at_again_as_it_goes_quiet ... ok
+test sessions::tests::a_fan_is_one_tile_per_provider_asking_first_then_newest ... ok
+test sessions::tests::a_heartbeat_that_shows_nothing_new_publishes_nothing ... ok
+test sessions::tests::a_project_icon_refusal_says_why ... ok
+test sessions::tests::a_row_gone_quiet_while_active_says_so ... ok
+test sessions::tests::a_side_chat_is_made_where_its_parent_is_and_a_fork_on_its_device ... ok
+test sessions::tests::a_sleep_reads_asleep_until_its_time_then_woke_until_looked_at ... ok
+test sessions::tests::a_stalled_chat_is_gpuis_stall ... ok
+test sessions::tests::an_update_that_changes_nothing_publishes_nothing ... ok
+test sessions::tests::conversation_links_match_production ... ok
+test sessions::tests::ids_are_uuids ... ok
+test sessions::tests::one_drop_is_one_change ... ok
+test sessions::tests::running_subagents_go_quiet_with_their_row ... ok
+test sessions::tests::sections_are_made_filled_renamed_and_emptied ... ok
+test sessions::tests::side_chats_are_their_parent_s_and_counted_on_its_row ... ok
+test sessions::tests::states_are_every_viewports ... ok
+test sessions::tests::states_are_looked_at_again_only_as_one_goes_stale ... ok
+test sessions::tests::the_connection_line_follows_production ... ok
+test sessions::tests::the_live_states_count_as_heard_though_they_say_nothing_new ... ok
+test sessions::tests::the_sidecar_branch_is_gpuis ... ok
+test sessions::tests::times_read_as_unix_seconds ... ok
+test settings::tests::a_background_image_is_kept_as_a_copy_and_forgotten_only_there ... ok
+test plugins::preview::tests::every_blocked_action_checks_for_itself ... ok
+test settings::tests::a_picture_s_main_colour_favours_its_chromatic_part_and_ignores_transparency ... ok
+test settings::tests::a_settings_file_keeps_its_other_keys_and_a_broken_one_is_left_alone ... ok
+test settings::tests::a_wallpaper_folder_lists_its_pictures_alone ... ok
+test settings::tests::an_image_key_is_only_the_edge_s ... ok
+test settings::tests::delete_answers_are_said_as_words ... ok
+test settings::tests::device_hub_s_methods_are_settings_and_go_to_the_hub ... ok
+test settings::tests::keep_awake_is_the_engine_s_own_key_on_until_turned_off ... ok
+test settings::tests::keys_read_as_the_scripts_do ... ok
+test settings::tests::refusals_say_what_happened ... ok
+test settings::tests::routing_s_methods_are_allowed_and_its_preview_reads_as_gpui_s ... ok
+test settings::tests::signing_keys_read_as_the_scripts_do ... ok
+test settings::tests::the_computer_status_reads_as_gpui_says_it ... ok
+test settings::tests::tools_lists_proto_s_groups_with_their_live_counts ... ok
+test plugins::examples_tests::settings_pages_lay_out_at_full_width_with_plugins_loaded ... ok
+test settings::tests::a_photo_is_the_square_asked_for_made_512_at_most ... ok
+test plugins::markdown_tests::with_the_plugin_off_each_block_is_the_code_block_it_was ... ok
+test plugins::examples_tests::github_s_viewer_says_what_stands_in_a_merge_s_way_and_what_became_of_one ... ok
+test popups_tests::a_modal_opening_closes_the_popups_and_draws_over_them ... ok
+test shell_tests::a_plugins_title_bar_controls_stand_on_glass_over_art ... ok
+test shell_tests::a_double_click_on_the_strip_asks_for_the_title_bars_double_click ... ok
+test shell_tests::a_dragged_session_stays_where_it_was_grabbed ... ok
+test shell_tests::a_projects_header_renames_it ... ok
+test shell_tests::a_rested_on_session_shows_its_card ... ok
+test shell_tests::a_session_dropped_on_the_chat_is_mentioned ... ok
+test shell_tests::a_session_is_renamed_in_its_row ... ok
+test route_motion_tests::a_new_chat_and_a_session_switch_the_composer_at_once ... ok
+test shell_tests::the_panels_edge_follows_the_pointer_at_once_and_opening_eases ... ok
+test shell_tests::a_sessions_copy_menu_copies_and_says_so ... ok
+test shell_tests::the_panels_edge_resizes_from_the_keys ... ok
+test shell_tests::the_places_plugins_target_are_there ... ok
+test shell_tests::deleting_a_session_asks_first ... ok
+test shell_tests::no_picture_of_a_chat_has_what_lay_over_it ... ok
+test shell_tests::removing_a_project_asks_first ... ok
+test shortcut_tests::a_rebound_shortcut_takes_effect_at_once ... ok
+test shortcut_tests::about_check_for_updates_and_settings_lead_the_application_menu ... ok
+test shortcut_tests::command_digits_jump_to_the_sidebars_sessions_in_order ... ok
+test shortcut_tests::command_slash_opens_the_model_picker ... ok
+test shortcut_tests::command_e_and_j_toggle_the_panels_files_and_terminal ... ok
+test shortcut_tests::command_w_leaves_a_hidden_panels_tabs_intact ... ok
+test shell_tests::the_title_bar_moves_the_window_across_its_width ... ok
+test skills::tests::a_skill_goes_to_the_trash_as_its_folder_under_a_free_name ... ok
+test skills::tests::equal_copies_under_one_name_are_one_skill_across_agents ... ok
+test shortcut_tests::jump_hints_follow_command_held_alone ... ok
+test shortcut_tests::jump_hints_want_the_platforms_command_not_the_other ... ok
+test shortcut_tests::the_next_previous_and_archive_shortcuts ... ok
+test split_tests::a_chat_at_rest_runs_no_script ... ok
+test split_tests::a_chat_dragged_to_a_chat_s_edge_sits_beside_it_and_is_focused ... ok
+test skills_motion_tests::an_agent_switch_fades_the_skills_grid_in ... ok
+test shortcut_tests::command_w_active_tab_preserves_visibility_and_unsaved_file_gates ... ok
+test split_tests::a_click_focuses_a_pane_and_its_close_takes_it_out ... ok
+test shortcut_tests::the_shortcuts_reach_their_commands_from_any_focus ... ok
+test split_tests::a_pane_s_grip_moves_it_at_an_edge_and_attaches_in_the_middle_or_the_composer ... ok
+test split_tests::a_pane_out_of_focus_is_live_and_gaining_focus_changes_nothing ... ok
+test split_tests::a_new_chat_s_page_stays_a_card_as_the_sidebar_folds ... ok
+test shortcut_tests::command_w_closes_the_visible_panels_tab_then_the_chats_tab_then_the_window ... ok
+test split_tests::a_pane_s_grown_composer_takes_a_drop_as_a_mention ... ok
+test split_tests::a_dragged_sidebar_edge_builds_no_list ... ok
+test split_tests::a_sidebar_row_and_its_words_follow_the_dragged_edge ... ok
+test palette_focus_tests::every_way_the_palette_closes_gives_focus_back has been running for over 60 seconds
+test split_tests::a_side_giving_way_steps_nothing ... ok
+test split_tests::a_sidebar_row_splits_at_an_edge_and_attaches_in_the_middle_or_the_composer ... ok
+test split_tests::costs_of_v2_inset_and_v3_measured ... ignored, a measurement: cargo test --release --bin zeron-zgx costs_of_v2_inset_and_v3 -- --ignored --nocapture
+test split_tests::a_dragged_edge_reflows_the_page_live_keeping_the_reading_place ... ok
+test split_tests::live_reflow_measured ... ignored, a measurement: ZGX_PROFILE=1 cargo test --release --bin zeron-zgx live_reflow_measured -- --ignored --nocapture
+test split_tests::measures_per_width_change ... ignored, a diagnosis: cargo test --release --bin zeron-zgx measures_per_width_change -- --ignored --nocapture
+test split_tests::panel_toggle_over_visuals_measured ... ignored, a measurement: cargo test --bin zeron-zgx panel_toggle_over_visuals -- --ignored --nocapture
+test split_tests::a_window_resized_reflows_the_page_live ... ok
+test split_tests::command_w_closes_the_right_panel_tab_before_the_focused_split_chat ... ok
+test split_tests::coming_back_from_settings_the_composer_doesnt_move ... ok
+test split_tests::every_drop_indicator_stands_over_the_composer_it_covers ... ok
+test split_tests::the_composers_menu_comes_back_with_the_window_and_stays_shut_after_escape ... ok
+test split_tests::the_shell_lays_out_no_screen_in_a_column_of_no_width ... ok
+test split_tests::a_split_is_kept_across_a_reload_and_a_launch ... ok
+test split_tests::the_page_stands_about_as_deep_as_v2_s ... ok
+test split_tests::v2_s_dragged_sidebar_edge_builds_no_list ... ok
+test tasks::tests::a_new_task_goes_above_every_open_one ... ok
+test tasks::tests::a_task_reads_as_the_page_reads_it_and_a_deleted_one_not_at_all ... ok
+test tasks::tests::an_update_is_the_engines_patch_and_empty_clears ... ok
+test tasks::tests::the_mock_seed_keeps_list_order_and_marks_some_done ... ok
+test terminal::tests::a_claim_changes_hands_once_and_a_late_one_is_never_left_with_no_one ... ok
+test terminal::tests::a_run_report_is_digits_then_bel_split_or_not_and_nothing_else ... ok
+test terminal::tests::an_older_engine_says_to_update ... ok
+test terminal::tests::quotes_and_parses_the_bridge_line ... ok
+test themes::tests::a_broken_file_says_what_s_wrong_and_changes_nothing ... ok
+test themes::tests::a_duplicate_is_an_editable_file_and_review_says_each_mapping ... ok
+test themes::tests::a_light_theme_is_told_light ... ok
+test themes::tests::a_linked_theme_reloads_keeps_its_last_known_good_and_unlinks ... ok
+test themes::tests::a_vs_code_theme_with_comments_imports_as_a_palette ... ok
+test themes::tests::an_extension_folder_imports_too ... ok
+test themes::tests::analyze_lists_a_package_s_variants_and_add_takes_those_chosen ... ok
+test split_tests::the_side_opened_wins_in_a_split ... ok
+test themes::tests::each_scheme_wears_its_own_slot_and_an_empty_one_is_zeron_s ... ok
+test themes::tests::imports_rename_and_remove_and_are_kept ... ok
+test split_tests::resizing_split_panes_costs_each_about_what_one_chat_does ... ok
+test split_tests::a_panel_toggle_reflows_a_chat_of_visuals_live ... ok
+test themes::tests::every_theme_sets_every_role_and_reads ... ok
+test themes::tests::zeron_s_own_themes_give_the_terminal_their_colours_dark_light_dark ... ok
+test tool_details::tests::a_computer_row_is_named_and_opens_as_the_shipping_app_s ... ok
+test tool_details::tests::a_computer_row_never_carries_what_was_typed_or_copied ... ok
+test tool_details::tests::a_diff_is_hunks_with_three_lines_of_context_numbered_from_one ... ok
+test tool_details::tests::a_failed_whole_output_read_is_one_word ... ok
+test tool_details::tests::a_part_brings_its_summary_counts_and_refs ... ok
+test tool_details::tests::a_whole_output_brings_its_text_trim_and_exit_code ... ok
+test tool_details::tests::output_drops_trailing_blanks_and_counts_what_it_leaves_out ... ok
+test transcript_kinds_tests::a_2000_row_chat_opens_and_scrolls ... ignored
+test themes::tests::wearing_a_theme_and_going_back_restores_zeron_s_colours ... ok
+test thread_rows_tests::a_message_on_its_way_is_dimmed_and_not_once_it_lands ... ok
+test thread_rows_tests::rows_at_rest_run_no_script_once_the_countdown_is_gone ... ok
+test transcript_kinds_tests::a_cmd_click_on_a_file_link_opens_nothing_and_on_a_web_link_goes_to_the_browser ... ok
+test transcript_kinds_tests::a_selection_across_a_file_link_reads_and_copies_without_its_glyph_s_joiner ... ok
+test updates::tests::a_beta_s_zeron_goes_by_its_app_version_not_its_engine_s ... ok
+test updates::tests::a_device_s_heartbeat_publishes_nothing ... ok
+test updates::tests::a_held_or_channel_leaving_release_isn_t_offered ... ok
+test updates::tests::a_row_offers_what_the_shipping_app_s_does ... ok
+test updates::tests::a_zeron_s_update_ends_as_its_engine_says_not_as_it_reconnects ... ok
+test updates::tests::a_zeron_that_went_back_says_so_and_offers_it_again ... ok
+test updates::tests::an_agent_waiting_says_why_in_the_engine_s_words ... ok
+test updates::tests::an_engine_too_old_to_report_is_done_when_its_version_moves ... ok
+test updates::tests::an_update_under_way_is_picked_up_after_a_restart_of_this_app ... ok
+test updates::tests::another_device_s_zeron_shows_only_with_an_update_and_updates_on_linux ... ok
+test visuals::tests::a_handler_changes_state_and_the_view_renders_again ... ok
+test transcript_kinds_tests::a_running_claude_command_ticks_once_a_second ... ok
+test visuals::tests::a_visual_runs_and_its_tree_is_plain_data ... ok
+test visuals::tests::charts_carry_round_axes_and_tables_number_their_cells ... ok
+test visuals::tests::circles_rects_and_lines_go_as_shapes_and_polygons_stay_polygons ... ok
+test visuals::tests::colors_are_tokens_or_mixes ... ok
+test visuals::tests::seeded_randomness_is_the_visuals_own ... ok
+test visuals::tests::the_same_tree_keeps_its_shape_but_draws_again ... ok
+test visuals::tests::a_runaway_script_is_stopped_with_its_message ... ok
+test split_tests::what_is_being_read_stands_still_at_every_frame_of_a_drag ... ok
+test transcript_kinds_tests::a_settled_transcript_of_every_row_kind_runs_no_script_at_rest ... ok
+test split_tests::zeron_v2_is_installed_as_zeron_s_and_runs_one_page ... ok
+test visuals_tests::a_failing_handler_is_contained_with_its_message ... ok
+test visuals_tests::a_show_visual_call_leaves_no_tool_row_and_its_visual_sits_in_place ... ok
+test visuals_tests::cost_of_each_visual ... ignored, run on purpose: a cost probe
+test visuals_tests::cost_together ... ignored, run on purpose: a cost probe
+test visuals_tests::a_value_changing_keeps_what_is_drawn ... ok
+test visuals_tests::gpu_frame_bench ... ignored, run on purpose: a benchmark
+test visuals_tests::a_visual_being_read_says_so ... ok
+test visuals_tests::scripts_in_a_folder_draw_without_errors ... ignored, run on purpose, on a folder of visual scripts
+test visuals_tests::swap_bench ... ignored, run on purpose: a benchmark
+test voice::tests::a_build_without_a_recorder_says_so_and_downloads_nothing ... ok
+test voice::tests::a_download_checks_each_file_and_marks_the_folder_only_when_all_match ... ok
+test voice::tests::microphones_are_the_mock_s_two_and_none_without_a_recorder ... ok
+test voice::tests::the_pinned_model_is_gpui_s_and_installed_only_when_whole_and_checked ... ok
+test visuals_tests::controls_reach_the_script_and_its_view_follows ... ok
+test visuals_tests::every_node_type_draws_with_the_design_system ... ok
+test visuals_tests::scenes_and_shaders_render_on_the_gpu_thread ... ok
+test visuals_tests::a_visual_scrolled_away_does_not_animate ... ok
+test welcome_tests::the_welcome_is_for_who_had_finished_setup_and_only_once ... ok
+test whats_new::tests::a_fresh_install_shows_nothing_and_records_its_version ... ok
+test whats_new::tests::the_card_shows_once_and_its_seen_version_is_the_other_interface_s_key ... ok
+test whats_new::tests::the_scripts_read_the_released_entries_newest_first ... ok
+test transcript_kinds_tests::a_panel_easing_open_or_shut_shows_no_scrollbar_over_the_transcript ... ok
+test window_buttons_tests::beside_gnomes_buttons_at_the_right_the_line_stays_and_the_toggle_starts_at_the_left ... ok
+test waiting_toast_tests::a_notice_shown_as_the_scripts_reload_keeps_its_review_and_it_opens_each ... ok
+test plugins::examples_tests::the_sidebar_never_scrolls_back_as_pull_requests_arrive has been running for over 60 seconds
+test waiting_toast_tests::a_toast_whose_button_was_a_function_goes_with_its_load_and_never_stands_without_it ... ok
+test window_buttons_tests::beside_windows_caption_buttons_zerons_controls_start_at_the_left_on_their_line ... ok
+test window_buttons_tests::no_menu_bar_is_drawn_over_the_title_bar ... ok
+test plugins::hotkeys_tests::zeron_s_shortcuts_survive_plugins_coming_and_going has been running for over 60 seconds
+test waiting_toast_tests::what_you_put_away_stays_away_across_reloads_and_launches_until_it_changes ... ok
+test window_buttons_tests::beside_the_traffic_lights_nothing_moves ... ok
+test window_buttons_tests::the_bar_follows_the_window_as_it_resizes ... ok
+test window_buttons_tests::the_cards_corner_follows_the_windows ... ok
+test window_buttons_tests::the_panels_strip_clears_windows_caption_buttons_on_their_line ... ok
+test window_buttons_tests::every_menu_item_is_in_the_command_palette ... ok
+test waiting_toast_tests::a_notice_kept_across_reloads_is_the_same_card_where_it_stood_until_it_is_decided ... ok
+test palette_focus_tests::every_way_the_palette_closes_gives_focus_back ... ok
+test split_tests::two_hundred_random_steps_keep_every_pane_its_own_chat ... ok
+test plugins::examples_tests::the_sidebar_never_scrolls_back_as_pull_requests_arrive ... ok
+test plugins::hotkeys_tests::zeron_s_shortcuts_survive_plugins_coming_and_going ... ok
+
+failures:
+
+---- fit_tests::a_window_resize_moves_everything_one_way stdout ----
+warning: ui.persist: the host has no storage (ScriptHost::app_id or ScriptHost::storage), so saved state lasts until the app quits
+warning: material.luau:74:24: lint[unknown-token]: `$zeron.solid.card` is no token: neither zgx's nor declared by `ui.theme.tokens`: did you mean $zeron.tasks.card?
+warning: material.luau:75:26: lint[unknown-token]: `$zeron.solid.edge` is no token: neither zgx's nor declared by `ui.theme.tokens`: did you mean $zeron.well.edge?
+warning: material.luau:76:24: lint[unknown-token]: `$zeron.solid.secondary` is no token: neither zgx's nor declared by `ui.theme.tokens`: there is $zeron.accent.active, $zeron.annotation.fill, $zeron.annotation.wash.dark, $zeron.annotation.wash.light, $zeron.art_scrim.foot, $zeron.art_scrim.mid, $zeron.art_scrim.none, $zeron.art_scrim.rail
+warning: material.luau:77:23: lint[unknown-token]: `$zeron.solid.tertiary` is no token: neither zgx's nor declared by `ui.theme.tokens`: there is $zeron.accent.active, $zeron.annotation.fill, $zeron.annotation.wash.dark, $zeron.annotation.wash.light, $zeron.art_scrim.foot, $zeron.art_scrim.mid, $zeron.art_scrim.none, $zeron.art_scrim.rail
+warning: mention_tokens.luau:256:33: lint[unknown-token]: `$zeron.composer.token.skill` is no token: neither zgx's nor declared by `ui.theme.tokens`: did you mean $zeron.composer.token.file?
+
+thread 'fit_tests::a_window_resize_moves_everything_one_way' (16062970) panicked at src/fit_tests.rs:389:5:
+step 4, 932 → 928: the file's … moved from the window's right, 12 → 10
+step 4, 928 → 924: the file's … moved from the window's right, 10 → 6
+step 4, 924 → 920: the file's … moved from the window's right, 6 → 2
+step 4, 920 → 916: the file's … moved from the window's right, 2 → -2
+step 4, 900 → 896: the file's … moved from the window's right, -2 → 11.999023
+step 16, 944 → 928: the file's … moved from the window's right, 12 → 10
+step 16, 928 → 912: the file's … moved from the window's right, 10 → -2
+step 16, 896 → 880: the file's … moved from the window's right, -2 → 11.999512
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- plugins::examples_tests::the_design_system_s_icons_are_its_assets_inlined stdout ----
+
+thread 'plugins::examples_tests::the_design_system_s_icons_are_its_assets_inlined' (16066569) panicked at src/plugins/examples_tests.rs:2260:13:
+tasks.svg isn't inlined as it is: run tools/icon_svgs.py
+
+
+failures:
+    fit_tests::a_window_resize_moves_everything_one_way
+    plugins::examples_tests::the_design_system_s_icons_are_its_assets_inlined
+
+test result: FAILED. 757 passed; 2 failed; 21 ignored; 0 measured; 0 filtered out; finished in 262.78s
+
+error: test failed, to rerun pass `--bin zeron-zgx`
+     Running tests/archived_list.rs (target/debug/deps/archived_list-a2ec48a087c798bf)
+
+running 2 tests
+test a_rows_wash_runs_edge_to_edge_in_its_card ... ok
+test a_reload_puts_the_page_back_with_the_same_rows_in_the_same_places ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.82s
+
+     Running tests/chat_drop.rs (target/debug/deps/chat_drop-093bbcd15c04e53b)
+
+running 5 tests
+test files_over_the_transcript_dim_the_chat_and_a_drop_attaches_them ... ok
+test files_leaving_the_window_take_the_overlay_with_them ... ok
+test a_drag_that_isnt_files_shows_nothing_and_drops_nothing ... ok
+test the_files_panes_files_dropped_on_the_transcript_attach_as_chips ... ok
+test files_dropped_on_a_new_chats_page_attach_to_its_composer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+
+     Running tests/chat_paste.rs (target/debug/deps/chat_paste-058980a5bcfe6ee7)
+
+running 2 tests
+test pasted_text_goes_in_and_an_empty_clipboard_adds_nothing ... ok
+test a_pasted_picture_is_carried_as_an_image ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/chat_window.rs (target/debug/deps/chat_window-55b8253033f11bab)
+
+running 2 tests
+test a_selection_across_two_runs_of_a_long_reply_copies_both ... ok
+test a_long_reply_mounts_about_what_shows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.29s
+
+     Running tests/cli.rs (target/debug/deps/cli-30e029214fa53e35)
+
+running 3 tests
+test version_is_zeron_and_this_build_s ... ok
+test the_engine_s_subcommands_run_in_the_helper_beside_the_app ... ok
+test every_subcommand_s_help_is_the_shared_command_line_s ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.16s
+
+     Running tests/design_lint.rs (target/debug/deps/design_lint-25a773e290538476)
+
+running 1 test
+test nothing_hard_codes_a_style ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.54s
+
+     Running tests/full_screen_titlebar.rs (target/debug/deps/full_screen_titlebar-b2318b8dbd8cb3aa)
+
+running 2 tests
+test off_macos_the_controls_stay_where_they_are ... ok
+test the_controls_slide_to_the_lights_place_in_full_screen_and_back ... FAILED
+
+failures:
+
+---- the_controls_slide_to_the_lights_place_in_full_screen_and_back stdout ----
+zgx theme: unknown token `zeron.island.radius`: no theme sets it and nothing declared it, so it reads as transparent, 0 or the default font
+zgx theme: unknown token `zeron.island.inset`: no theme sets it and nothing declared it, so it reads as transparent, 0 or the default font
+zgx theme: unknown token `zeron.island.pad`: no theme sets it and nothing declared it, so it reads as transparent, 0 or the default font
+zgx theme: unknown token `zeron.island.control`: no theme sets it and nothing declared it, so it reads as transparent, 0 or the default font
+zgx theme: unknown token `zeron.island.gap`: no theme sets it and nothing declared it, so it reads as transparent, 0 or the default font
+zgx theme: unknown token `zeron.island.group`: no theme sets it and nothing declared it, so it reads as transparent, 0 or the default font
+zgx theme: unknown token `zeron.island.blur`: no theme sets it and nothing declared it, so it reads as transparent, 0 or the default font
+warning: ui.persist: the host has no storage (ScriptHost::app_id or ScriptHost::storage), so saved state lasts until the app quits
+warning: material.luau:74:24: lint[unknown-token]: `$zeron.solid.card` is no token: neither zgx's nor declared by `ui.theme.tokens`: did you mean $zeron.tasks.card?
+warning: material.luau:75:26: lint[unknown-token]: `$zeron.solid.edge` is no token: neither zgx's nor declared by `ui.theme.tokens`: did you mean $zeron.well.edge?
+warning: material.luau:76:24: lint[unknown-token]: `$zeron.solid.secondary` is no token: neither zgx's nor declared by `ui.theme.tokens`: there is $zeron.accent.active, $zeron.annotation.fill, $zeron.annotation.wash.dark, $zeron.annotation.wash.light, $zeron.art_scrim.foot, $zeron.art_scrim.mid, $zeron.art_scrim.none, $zeron.art_scrim.rail
+warning: material.luau:77:23: lint[unknown-token]: `$zeron.solid.tertiary` is no token: neither zgx's nor declared by `ui.theme.tokens`: there is $zeron.accent.active, $zeron.annotation.fill, $zeron.annotation.wash.dark, $zeron.annotation.wash.light, $zeron.art_scrim.foot, $zeron.art_scrim.mid, $zeron.art_scrim.none, $zeron.art_scrim.rail
+warning: mention_tokens.luau:256:33: lint[unknown-token]: `$zeron.composer.token.skill` is no token: neither zgx's nor declared by `ui.theme.tokens`: did you mean $zeron.composer.token.file?
+
+thread 'the_controls_slide_to_the_lights_place_in_full_screen_and_back' (16095083) panicked at tests/full_screen_titlebar.rs:122:5:
+assertion `left == right` failed: no script runs while they slide
+  left: 18
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_controls_slide_to_the_lights_place_in_full_screen_and_back
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+
+error: test failed, to rerun pass `--test full_screen_titlebar`
+     Running tests/hover_cards.rs (target/debug/deps/hover_cards-6a9f42d81961b7d0)
+
+running 2 tests
+test a_hover_card_wears_the_menus_surface_and_nothing_else_frames_it ... ok
+test every_node_tooltip_is_a_hover_card ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/leftovers.rs (target/debug/deps/leftovers-a5c48636516f98eb)
+
+running 3 tests
+test the_scanner_tells_code_from_text ... ok
+test no_debugging_left_in_src ... FAILED
+test no_debugging_left_in_ui ... FAILED
+
+failures:
+
+---- no_debugging_left_in_src stdout ----
+
+thread 'no_debugging_left_in_src' (16095405) panicked at tests/leftovers.rs:392:5:
+1 debugging leftovers in src/:
+src/main.rs:235: eprintln! that isn't a `zeron-zgx: …` log line
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- no_debugging_left_in_ui stdout ----
+
+thread 'no_debugging_left_in_ui' (16095406) panicked at tests/leftovers.rs:386:5:
+7 debugging leftovers in ui/:
+ui/ds/composer_mentions.luau:206: print( that isn't a `zeron-zgx: …` log line
+ui/ds/composer_mentions.luau:220: print( that isn't a `zeron-zgx: …` log line
+ui/ds/composer_mentions.luau:287: print( that isn't a `zeron-zgx: …` log line
+ui/ds/transcript.luau:285: print( that isn't a `zeron-zgx: …` log line
+ui/ds/transcript.luau:282: ui.shared("debug.trace_transcript"…) is named like a probe
+ui/screens/chat/init.luau:30: print( that isn't a `zeron-zgx: …` log line
+ui/screens/shell/sidebar.luau:115: print( that isn't a `zeron-zgx: …` log line
+
+
+failures:
+    no_debugging_left_in_src
+    no_debugging_left_in_ui
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.26s
+
+error: test failed, to rerun pass `--test leftovers`
+     Running tests/onboarding_continue_ink.rs (target/debug/deps/onboarding_continue_ink-ddf590900d5f8080)
+
+running 1 test
+test the_footer_wears_each_schemes_ink ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/pointer_cursor.rs (target/debug/deps/pointer_cursor-efac8ee560a84e23)
+
+running 2 tests
+test the_sidebar_edge_shows_the_resize_cursor_and_a_row_the_hand ... ok
+test every_resize_edge_shows_its_cursor_alone_and_in_a_split ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/reload.rs (target/debug/deps/reload-cdfd144eedaaf3e3)
+
+running 16 tests
+test a_launch_with_devtools_comes_up_once_as_the_engine_arrives ... ok
+test a_reload_of_the_main_window_moves_and_fetches_nothing ... ok
+test a_reload_keeps_the_project_editor_open ... ok
+test a_reload_keeps_the_history_behind_and_ahead ... ok
+test a_panel_opening_and_closing_keeps_the_reading_place ... ok
+test a_reload_keeps_a_session_scrolled_where_it_was ... ok
+test a_reload_keeps_the_panel_where_it_was_scrolled ... ok
+test a_reply_coming_back_at_another_height_moves_the_view_by_the_wheel_alone ... ok
+test a_long_reply_coming_back_inside_its_row_moves_the_view_by_the_wheel_alone ... ok
+test the_wheel_over_the_transcript_scrolls_it_with_the_composer_there ... ok
+test a_reload_keeps_the_sidebar_and_settings_where_they_were_scrolled ... FAILED
+test a_resize_keeps_the_reading_place ... ok
+test a_shrinking_window_keeps_the_end_in_view ... ok
+test a_shrinking_window_keeps_a_streaming_reply_in_view ... ok
+test a_width_changed_in_one_step_keeps_the_reading_place ... ok
+test a_reload_of_setup_moves_and_fetches_nothing ... ok
+
+failures:
+
+---- a_reload_keeps_the_sidebar_and_settings_where_they_were_scrolled stdout ----
+warning: material.luau:74:24: lint[unknown-token]: `$zeron.solid.card` is no token: neither zgx's nor declared by `ui.theme.tokens`: did you mean $zeron.tasks.card?
+warning: material.luau:75:26: lint[unknown-token]: `$zeron.solid.edge` is no token: neither zgx's nor declared by `ui.theme.tokens`: did you mean $zeron.well.edge?
+warning: material.luau:76:24: lint[unknown-token]: `$zeron.solid.secondary` is no token: neither zgx's nor declared by `ui.theme.tokens`: there is $zeron.accent.active, $zeron.annotation.fill, $zeron.annotation.wash.dark, $zeron.annotation.wash.light, $zeron.art_scrim.foot, $zeron.art_scrim.mid, $zeron.art_scrim.none, $zeron.art_scrim.rail
+warning: material.luau:77:23: lint[unknown-token]: `$zeron.solid.tertiary` is no token: neither zgx's nor declared by `ui.theme.tokens`: there is $zeron.accent.active, $zeron.annotation.fill, $zeron.annotation.wash.dark, $zeron.annotation.wash.light, $zeron.art_scrim.foot, $zeron.art_scrim.mid, $zeron.art_scrim.none, $zeron.art_scrim.rail
+warning: mention_tokens.luau:256:33: lint[unknown-token]: `$zeron.composer.token.skill` is no token: neither zgx's nor declared by `ui.theme.tokens`: did you mean $zeron.composer.token.file?
+warning: ds/sidebar.luau:2909: `duration = 10000000` is milliseconds: over a minute (10000 s)
+warning: ui.persist: the host has no storage (ScriptHost::app_id or ScriptHost::storage), so saved state lasts until the app quits
+app.luau: runtime error: no host action named `chat.catalog_on`
+stack traceback:
+	screens/chat/store.luau:318: in function 'catalog_on'
+	screens/chat/composer.luau:341: in function <screens/chat/composer.luau:333>
+
+thread 'a_reload_keeps_the_sidebar_and_settings_where_they_were_scrolled' (16095708) panicked at tests/reload.rs:798:74:
+a heading in view: "nothing matches `role:heading \"Links\"`"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_reload_keeps_the_sidebar_and_settings_where_they_were_scrolled
+
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.33s
+
+error: test failed, to rerun pass `--test reload`
+     Running tests/sidebar_row_ink.rs (target/debug/deps/sidebar_row_ink-e9a9223940e1226d)
+
+running 1 test
+test sidebar_rows_wear_each_schemes_ink_in_every_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests/thought_streaming.rs (target/debug/deps/thought_streaming-a09ad8cad8f6745f)
+
+running 1 test
+test a_thought_being_written_fades_its_words_in ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.40s
+
+error: 4 targets failed:
+    `--bin zeron-zgx`
+    `--test full_screen_titlebar`
+    `--test leftovers`
+    `--test reload`

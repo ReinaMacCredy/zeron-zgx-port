@@ -1,0 +1,12 @@
+== engine-device-hub: cargo test -p zeron-engine --lib device_hub
+exit 101 engine-device-hub
+== engine-antigravity: cargo test -p zeron-engine --lib registry::antigravity
+exit 0 engine-antigravity
+== harness-acp: cargo test -p zeron-harness --test acp all_acp_harnesses_use_project_scoped_session_command_updates
+exit 101 harness-acp
+== harness-claude: cargo test -p zeron-harness --test claude shared_skill_colliding_with_builtin_keeps_file_delivery
+exit 101 harness-claude
+== mobile: cargo test -p zeron-mobile whats_new_has_features
+exit 0 mobile
+== allfeatures-examples: cargo build --workspace --all-features --examples
+exit 101 allfeatures-examples

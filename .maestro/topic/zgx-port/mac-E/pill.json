@@ -1,0 +1,418 @@
+[
+ {
+  "match": "by name, fixed",
+  "steps": [
+   {
+    "type": "toolCall",
+    "id": "toolu_spawn_a",
+    "call": {
+     "kind": "unknown",
+     "name": "Agent: Fix U13",
+     "input": {
+      "description": "Fix U13",
+      "name": "u13",
+      "prompt": "Build U13.",
+      "run_in_background": true
+     }
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_a",
+    "event": {
+     "type": "userMessage",
+     "text": "Build U13."
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "toolu_spawn_a",
+    "isError": false
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_a",
+    "event": {
+     "type": "toolCall",
+     "id": "t1_a",
+     "call": {
+      "kind": "exec",
+      "command": "ls"
+     }
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_a",
+    "event": {
+     "type": "toolResult",
+     "id": "t1_a",
+     "isError": false
+    }
+   },
+   {
+    "type": "textDelta",
+    "text": "U13 is building in the background."
+   },
+   {
+    "type": "done",
+    "status": "completed",
+    "result": null,
+    "error": null,
+    "sessionId": null
+   },
+   {
+    "sleep": 3000
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_a",
+    "event": {
+     "type": "textDelta",
+     "text": "U13 built."
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_a",
+    "event": {
+     "type": "done",
+     "status": "completed",
+     "result": null,
+     "error": null,
+     "sessionId": null
+    }
+   },
+   {
+    "sleep": 4000
+   },
+   {
+    "type": "toolCall",
+    "id": "toolu_send_a",
+    "call": {
+     "kind": "unknown",
+     "name": "SendMessage",
+     "input": {
+      "to": "u13",
+      "message": "Fix the review findings."
+     }
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_a",
+    "event": {
+     "type": "userMessage",
+     "text": "Fix the review findings."
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "toolu_send_a",
+    "isError": false
+   },
+   {
+    "type": "textDelta",
+    "text": "Sent u13 the findings."
+   },
+   {
+    "type": "done",
+    "status": "completed",
+    "result": null,
+    "error": null,
+    "sessionId": null
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_a",
+    "event": {
+     "type": "toolCall",
+     "id": "t2_a",
+     "call": {
+      "kind": "exec",
+      "command": "cargo test"
+     }
+    }
+   },
+   {
+    "sleep": 600000
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_a",
+    "event": {
+     "type": "toolResult",
+     "id": "t2_a",
+     "isError": false
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_a",
+    "event": {
+     "type": "done",
+     "status": "completed",
+     "result": null,
+     "error": null,
+     "sessionId": null
+    }
+   }
+  ]
+ },
+ {
+  "match": "by name, old",
+  "steps": [
+   {
+    "type": "toolCall",
+    "id": "toolu_spawn_b",
+    "call": {
+     "kind": "unknown",
+     "name": "Agent: Fix U13",
+     "input": {
+      "description": "Fix U13",
+      "name": "u13",
+      "prompt": "Build U13.",
+      "run_in_background": true
+     }
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_b",
+    "event": {
+     "type": "userMessage",
+     "text": "Build U13."
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "toolu_spawn_b",
+    "isError": false
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_b",
+    "event": {
+     "type": "toolCall",
+     "id": "t1_b",
+     "call": {
+      "kind": "exec",
+      "command": "ls"
+     }
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_b",
+    "event": {
+     "type": "toolResult",
+     "id": "t1_b",
+     "isError": false
+    }
+   },
+   {
+    "type": "textDelta",
+    "text": "U13 is building in the background."
+   },
+   {
+    "type": "done",
+    "status": "completed",
+    "result": null,
+    "error": null,
+    "sessionId": null
+   },
+   {
+    "sleep": 3000
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_b",
+    "event": {
+     "type": "textDelta",
+     "text": "U13 built."
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_b",
+    "event": {
+     "type": "done",
+     "status": "completed",
+     "result": null,
+     "error": null,
+     "sessionId": null
+    }
+   },
+   {
+    "sleep": 4000
+   },
+   {
+    "type": "toolCall",
+    "id": "toolu_send_b",
+    "call": {
+     "kind": "unknown",
+     "name": "SendMessage",
+     "input": {
+      "to": "u13",
+      "message": "Fix the review findings."
+     }
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "toolu_send_b",
+    "isError": false
+   },
+   {
+    "type": "textDelta",
+    "text": "Sent u13 the findings."
+   },
+   {
+    "type": "done",
+    "status": "completed",
+    "result": null,
+    "error": null,
+    "sessionId": null
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_b",
+    "event": {
+     "type": "toolCall",
+     "id": "t2_b",
+     "call": {
+      "kind": "exec",
+      "command": "cargo test"
+     }
+    }
+   },
+   {
+    "sleep": 600000
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_b",
+    "event": {
+     "type": "toolResult",
+     "id": "t2_b",
+     "isError": false
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_spawn_b",
+    "event": {
+     "type": "done",
+     "status": "completed",
+     "result": null,
+     "error": null,
+     "sessionId": null
+    }
+   }
+  ]
+ },
+ {
+  "match": "two models",
+  "steps": [
+   {
+    "type": "toolCall",
+    "id": "toolu_m1",
+    "call": {
+     "kind": "unknown",
+     "name": "Agent: Port the parser",
+     "input": {
+      "description": "Port the parser",
+      "prompt": "Port the parser.",
+      "run_in_background": true,
+      "model": "gpt-5.5"
+     }
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_m1",
+    "event": {
+     "type": "userMessage",
+     "text": "Port the parser."
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "toolu_m1",
+    "isError": false
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_m1",
+    "event": {
+     "type": "toolCall",
+     "id": "tm1",
+     "call": {
+      "kind": "exec",
+      "command": "ls"
+     }
+    }
+   },
+   {
+    "type": "toolCall",
+    "id": "toolu_m2",
+    "call": {
+     "kind": "unknown",
+     "name": "Agent: Write the tests",
+     "input": {
+      "description": "Write the tests",
+      "prompt": "Write the tests.",
+      "run_in_background": true
+     }
+    }
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_m2",
+    "event": {
+     "type": "userMessage",
+     "text": "Write the tests."
+    }
+   },
+   {
+    "type": "toolResult",
+    "id": "toolu_m2",
+    "isError": false
+   },
+   {
+    "type": "subagent",
+    "parentToolUseId": "toolu_m2",
+    "event": {
+     "type": "toolCall",
+     "id": "tm2",
+     "call": {
+      "kind": "exec",
+      "command": "ls"
+     }
+    }
+   },
+   {
+    "type": "textDelta",
+    "text": "Two agents are at work."
+   },
+   {
+    "type": "done",
+    "status": "completed",
+    "result": null,
+    "error": null,
+    "sessionId": null
+   },
+   {
+    "sleep": 600000
+   }
+  ]
+ },
+ {
+  "steps": [
+   {
+    "type": "textDelta",
+    "text": "ok"
+   }
+  ]
+ }
+]

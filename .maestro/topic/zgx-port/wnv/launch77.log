@@ -1,0 +1,10 @@
+launch: building and opening Zeron Dev 77 (port 49877); log /Users/reinamaccredy/Code/zeron-fork/target/macos-dev77/launch.log
+launch: Zeron Dev 77 15s: running Zeron Dev (bundle sh.zeron.app.dev77, data /Users/reinamaccredy/Code/zeron-fork/target/macos-dev77/data, IPC 49877)
+{
+  "label": "Zeron Dev 77",
+  "pid": 4300,
+  "port": 49877,
+  "root": "/Users/reinamaccredy/Code/zeron-fork/target/macos-dev77",
+  "log": "/Users/reinamaccredy/Code/zeron-fork/target/macos-dev77/launch.log",
+  "bundleId": "sh.zeron.app.dev77"
+}

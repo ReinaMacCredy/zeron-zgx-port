@@ -1,0 +1,4 @@
+{
+ "swipe_back_onto_draft": "28 frames, every 21.07 ms (median), longest gap 445.29 ms, 3 over 1.5 frames; work 8.52 ms median, 16.04 ms p95, 43.02 ms most (frame 1998)",
+ "swipe_forward": "29 frames, every 17.09 ms (median), longest gap 432.24 ms, 3 over 1.5 frames; work 7.38 ms median, 19.21 ms p95, 30.57 ms most (frame 2028)"
+}

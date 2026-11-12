@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live activity pill</title>
+<style>
+:root{
+  --bg: var(--background, #0b0b0d);
+  --fg: var(--foreground, #ededef);
+  --mut: var(--muted-foreground, rgba(237,237,239,.6));
+  --ter: rgba(237,237,239,.42);
+  --card-c: var(--card, #161619);
+  --bd: var(--border, rgba(255,255,255,.07));
+  --hov: var(--hover, rgba(255,255,255,.06));
+  --acc: var(--accent, #9277b0);
+  --ok:#34d399; --warn:#facc15; --bad:#f87171; --ask:#60a5fa;
+  --overlay: rgba(27,27,30,.94);
+  --raised: rgba(255,255,255,.06);
+  --ease: cubic-bezier(.22,1,.36,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
+  --k:1;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
+}
+:root[data-theme="light"]{
+  --bg:#f4f4f6; --fg:#16161a; --mut:rgba(22,22,26,.6); --ter:rgba(22,22,26,.42);
+  --card-c:#ffffff; --bd:rgba(0,0,0,.08); --hov:rgba(0,0,0,.05); --overlay:rgba(255,255,255,.96); --raised:rgba(0,0,0,.04);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-size:13px}
+.top{display:flex;gap:8px;align-items:center;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid var(--bd)}
+.top .hint{color:var(--mut);flex:1 1 320px}
+.seg{display:inline-flex;background:var(--raised);border-radius:8px;padding:2px}
+.seg button,.btn{background:none;border:0;color:var(--mut);padding:5px 10px;border-radius:6px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--hov);color:var(--fg)}
+.btn{border:1px solid var(--bd)}
+.note{padding:6px 16px 0;color:var(--mut);min-height:22px}
+/* window */
+.win{position:relative;margin:12px auto 24px;width:1320px;max-width:calc(100vw - 32px);height:780px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(135deg,#2a2140 0%,#14141b 45%,#1d1630 100%);border:1px solid var(--bd)}
+:root[data-theme="light"] .win{background:linear-gradient(135deg,#e9e4f3 0%,#f6f6f8 45%,#ece6f6 100%)}
+.titlebar{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;padding:0 12px;gap:10px}
+.lights{display:flex;gap:8px;margin-right:8px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.tab{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:var(--raised);color:var(--fg);margin-left:180px;max-width:260px}
+.spacer{flex:1}
+.updates{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:14px;background:var(--raised);color:var(--mut)}
+.sidebar{position:absolute;left:0;top:44px;bottom:0;width:260px;padding:8px;border-right:1px solid var(--bd)}
+.srow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--mut)}
+.srow.cur{background:var(--hov);color:var(--fg)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chat{position:absolute;left:260px;right:0;top:44px;bottom:0;padding:28px 0}
+.msgs{width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px;color:var(--mut)}
+.bubble{align-self:flex-end;background:var(--raised);color:var(--fg);padding:10px 14px;border-radius:14px;max-width:70%}
+.composer{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;width:680px;height:96px;border-radius:16px;background:var(--card-c);border:1px solid var(--bd);padding:14px;color:var(--ter)}
+/* marks */
+.mark{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:600;color:#fff;flex:none;border:1.5px solid var(--bg)}
+.m-claude{background:#d97757}.m-codex{background:#3b3b44}.m-pi{background:#5b7cfa}.m-cursor{background:#222}
+.stack{display:inline-flex}.stack .mark+.mark{margin-left:-6px}
+/* pill */
+.pill{position:relative;display:flex;align-items:center;gap:8px;height:28px;padding:0 10px 0 6px;border-radius:14px;background:var(--raised);
+  border:1px solid var(--bd);cursor:pointer;color:var(--fg);transition:background calc(.1s*var(--k)),width calc(.26s*var(--k)) var(--ease);white-space:nowrap;overflow:hidden}
+.pill:hover{background:var(--hov)}
+.pill .sep{color:var(--ter)}
+.pill .need{color:var(--ask)} .pill .fail{color:var(--bad)}
+.spin{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ter);border-top-color:var(--fg);animation:sp calc(.9s*var(--k)) linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ticker{position:relative;height:18px;overflow:hidden;width:230px}
+.ticker span{position:absolute;left:0;right:0;top:0;line-height:18px;overflow:hidden;text-overflow:ellipsis;transition:transform calc(.32s*var(--k)) var(--ease),opacity calc(.24s*var(--k))}
+.ticker span.out{transform:translateY(-14px);opacity:0}
+.ticker span.in{transform:translateY(14px);opacity:0}
+.chips{display:flex;gap:4px;align-items:center}
+.chip{position:relative;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.chip svg{position:absolute;inset:0}
+.chip .mark{width:16px;height:16px;border:0;font-size:9px}
+.chip.ask::after,.chip.fail::after{content:"";position:absolute;right:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--ask);border:1.5px solid var(--bg)}
+.chip.fail::after{background:var(--bad)}
+.chip.done .mark{opacity:.55}
+/* tray */
+.tray{position:absolute;top:40px;right:52px;width:450px;border-radius:12px;background:var(--overlay);border:1px solid var(--bd);
+  box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(24px);transform-origin:top right;
+  opacity:0;transform:translateY(-6px) scale(.97);pointer-events:none;transition:opacity calc(.12s*var(--k)) ease-in,transform calc(.12s*var(--k)) ease-in;z-index:5}
+.tray.open{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(.18s*var(--k)) var(--ease),transform calc(.24s*var(--k)) var(--ease)}
+.thead{display:flex;align-items:center;height:44px;padding:0 12px 0 14px;border-bottom:1px solid var(--bd);gap:8px}
+.thead b{font-weight:600}.thead .kbd{color:var(--ter);font-size:11px;border:1px solid var(--bd);padding:1px 5px;border-radius:4px}
+.thead .act{margin-left:auto;color:var(--mut);background:none;border:0;font:inherit;cursor:pointer;padding:4px 8px;border-radius:6px}
+.thead .act:hover{background:var(--hov);color:var(--fg)}
+.tbody{max-height:600px;overflow:auto;padding:6px}
+.sec{font-size:11px;color:var(--ter);text-transform:uppercase;letter-spacing:.04em;padding:10px 8px 4px;display:flex;gap:6px}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:9px;cursor:pointer;
+  animation:rin calc(.26s*var(--k)) var(--ease)}
+@keyframes rin{from{opacity:0;transform:translateY(-6px)}}
+.row:hover{background:var(--hov)}
+.row.cur{outline:1px solid var(--bd)}
+.tile{width:30px;height:30px;border-radius:8px;background:var(--raised);display:grid;place-items:center;position:relative}
+.tile .mark{width:20px;height:20px;border:0}
+.title{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:6px;align-items:center;margin-top:2px}
+.sub .tool{color:var(--fg);opacity:.8}
+.right{color:var(--ter);font-size:12px;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.badge{font-size:11px;padding:2px 7px;border-radius:9px;background:rgba(96,165,250,.15);color:var(--ask)}
+.badge.f{background:rgba(248,113,113,.15);color:var(--bad)} .badge.p{background:rgba(146,119,176,.2);color:#c4a9e3}
+.bar{height:3px;border-radius:2px;background:var(--raised);overflow:hidden;width:72px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width calc(.6s*var(--k)) var(--ease)}
+.steps{display:flex;gap:3px}.steps i{width:10px;height:3px;border-radius:2px;background:var(--raised)}.steps i.d{background:var(--ok)}.steps i.r{background:var(--acc)}
+.inline{grid-column:2 / 4;display:flex;gap:6px;margin-top:6px}
+.inline button{font:inherit;font-size:12px;border-radius:7px;border:1px solid var(--bd);background:var(--raised);color:var(--fg);padding:4px 10px;cursor:pointer}
+.inline button.pri{background:var(--fg);color:var(--bg);border-color:transparent}
+.sub2{color:var(--ter);font-size:11.5px;padding-left:2px}
+.children{grid-column:2 / 4;display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.child{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:12px}
+.child .mark{width:14px;height:14px;font-size:8px;border:0}
+.foot{border-top:1px solid var(--bd);padding:8px 14px;color:var(--ter);font-size:12px;display:flex;gap:12px}
+.foot span b{color:var(--mut);font-weight:500}
+/* peek (C) */
+.peek{position:absolute;top:40px;width:300px;border-radius:12px;background:var(--overlay);border:1px solid var(--bd);box-shadow:0 14px 40px rgba(0,0,0,.4);
+  padding:12px;opacity:0;transform:translateY(-4px);transition:opacity calc(.12s*var(--k)),transform calc(.16s*var(--k)) var(--ease);pointer-events:none;z-index:6}
+.peek.show{opacity:1;transform:none}
+.peek .last{color:var(--mut);margin-top:8px;font-size:12.5px;line-height:1.45}
+/* toast (live update) */
+.toast{position:absolute;top:50px;right:52px;background:var(--overlay);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;display:flex;gap:8px;align-items:center;
+  opacity:0;transform:translateY(-6px);transition:opacity calc(.18s*var(--k)),transform calc(.24s*var(--k)) var(--ease);z-index:4}
+.toast.show{opacity:1;transform:none}
+.flash{animation:fl calc(.6s*var(--k)) var(--ease)}
+@keyframes fl{0%{box-shadow:0 0 0 0 rgba(96,165,250,.6)}100%{box-shadow:0 0 0 8px rgba(96,165,250,0)}}
+.optnote{position:absolute;left:276px;top:52px;color:var(--ter);font-size:12px}
+@media (prefers-reduced-motion: reduce){:root{--k:.3}}
+:root.rm .row{animation:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="hint">Thử: bấm pill trên titlebar (hoặc Cmd+I), bấm Trả lời / Duyệt trong khay, rê chuột lên từng chấm ở C. Pill tự cập nhật mỗi giây như thật.</span>
+  <span class="seg" id="opts"><button data-o="A" class="on">A · Đếm</button><button data-o="B">B · Ticker</button><button data-o="C">C · Chấm</button></span>
+  <span class="seg" id="theme"><button data-t="dark" class="on">Tối</button><button data-t="light">Sáng</button></span>
+  <button class="btn" id="slow">Chậm x4</button>
+  <button class="btn" id="reset">Reset</button>
+</div>
+<div class="note" id="note"></div>
+<div class="win" id="win">
+  <div class="titlebar">
+    <span class="lights"><i></i><i></i><i></i></span>
+    <span class="tab">✎ Refactor billing</span>
+    <span class="spacer"></span>
+    <div class="pill" id="pill"></div>
+    <span class="updates"><span class="stack"><span class="mark m-codex">X</span><span class="mark m-cursor">C</span></span>↓</span>
+  </div>
+  <div class="sidebar" id="side"></div>
+  <div class="chat">
+    <div class="msgs">
+      <div class="bubble">Tách phần tính hoá đơn ra module riêng nhé</div>
+      <div>Đã đọc 6 file. Mình tách <code>invoice.rs</code> thành 3 phần…</div>
+    </div>
+    <div class="composer">Nhắn cho agent…</div>
+  </div>
+  <div class="tray" id="tray"></div>
+  <div class="peek" id="peek"></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const NOTES={
+  A:"A · Đếm: pill = mark các agent đang chạy + \"2 đang làm · 1 cần bạn\". Gọn, đọc được trong 1 giây. Gần nhất với pill của gpui (port + làm giàu khay). Tốn: ít; chỉ là triage của gpui + dòng hoạt động.",
+  B:"B · Ticker: pill chạy chữ lần lượt từng thread đang làm gì (\"Ship the shop · đang chạy cargo test\"), đổi mỗi 3 giây, việc cần bạn chen lên trước. Kiểu Live Activity/Dynamic Island. Tốn: pill rộng 300pt, chữ chạy có thể gây xao nhãng.",
+  C:"C · Chấm: mỗi thread một chấm tròn có vòng tiến độ (theo số bước/việc con xong), rê chuột thấy thẻ xem nhanh, bấm là nhảy sang. Tốn: hơn 6 thread thì gộp \"+3\"; vòng tiến độ chỉ có khi thread có bước (task/delegate), thread thường chỉ quay."
+};
+const T0=Date.now();
+let S;
+function reset(){
+  S={opt:S?S.opt:"A",open:false,tick:0,threads:[
+   {id:"t1",title:"Refactor billing",agent:"claude",model:"opus",status:"working",cur:true,start:-260,acts:["Đọc invoice.rs","Sửa 3 file","Chạy cargo test"],ai:1,steps:[1,1,0,0],kids:[]},
+   {id:"t2",title:"Ship the shop",agent:"codex",model:"luna",status:"working",start:-940,acts:["Chạy pnpm build","Đọc lỗi build","Sửa checkout.tsx"],ai:0,steps:[1,1,1,0,0],kids:[{agent:"claude",t:"Reviewer · đang đọc diff"},{agent:"pi",t:"Test runner · 12/40"}]},
+   {id:"t3",title:"Docs cho API mới",agent:"claude",model:"sonnet",status:"ask",start:-1500,q:"Dùng OpenAPI 3.1 hay giữ 3.0?",opts:["3.1","3.0"]},
+   {id:"t4",title:"Migrate DB schema",agent:"codex",model:"sol",status:"plan",start:-2100,q:"Kế hoạch 4 bước sẵn sàng"},
+   {id:"t5",title:"Fix flaky test",agent:"pi",model:"",status:"done",start:-3000,end:-120,summary:"Đã sửa: race trong git_service, 3/3 lần chạy xanh"},
+   {id:"t6",title:"Nightly import",agent:"cursor",model:"",status:"failed",start:-4000,end:-600,summary:"Hết hạn mức Cursor"}
+  ]};
+  render();
+}
+const mk=a=>`<span class="mark m-${a}">${({claude:"✳",codex:"X",pi:"π",cursor:"C"})[a]}</span>`;
+const el=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.round(s));return s<60?s+"s":s<3600?Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s":Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m"};
+const now=()=>(Date.now()-T0)/1000;
+const working=()=>S.threads.filter(t=>t.status==="working");
+const needs=()=>S.threads.filter(t=>["ask","plan","failed"].includes(t.status));
+const done=()=>S.threads.filter(t=>t.status==="done");
+function ring(p,c){const r=10.5,C=2*Math.PI*r;return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="${r}" fill="none" stroke="var(--raised)" stroke-width="2"/>${p==null?`<circle cx="12" cy="12" r="${r}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="${C*.25} ${C}" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1.2s" repeatCount="indefinite"/></circle>`:`<circle cx="12" cy="12" r="${r}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 12 12)" stroke-linecap="round" style="transition:stroke-dasharray .6s"/>`}</svg>`}
+function prog(t){return t.steps?t.steps.filter(x=>x).length/t.steps.length:null}
+let tickerI=0,tickerTxt="";
+function tickerItems(){const n=needs().map(t=>({cls:"need",txt:`${t.title} · ${t.status==="plan"?"kế hoạch chờ duyệt":t.status==="failed"?"lỗi":"đang hỏi bạn"}`}));
+  const w=working().map(t=>({cls:"",txt:`${t.title} · ${t.acts[t.ai]}`}));return n.concat(w)}
+function pill(){
+  const p=el("pill"),w=working(),n=needs();
+  if(S.opt==="A"){
+    p.innerHTML=`${w.length?`<span class="stack">${w.map(t=>mk(t.agent)).join("")}</span>`:""}
+      ${w.length?`<span>${w.length} đang làm</span>`:`<span style="color:var(--mut)">Rảnh</span>`}
+      ${n.length?`<span class="sep">·</span><span class="need">${n.length} cần bạn</span>`:""}`;
+  } else if(S.opt==="B"){
+    const it=tickerItems(); if(!it.length){p.innerHTML=`<span style="color:var(--mut)">Rảnh</span>`;return}
+    const cur=it[tickerI%it.length];
+    const lead=cur.cls==="need"?`<span class="dot" style="background:var(--ask)"></span>`:`<span class="spin"></span>`;
+    if(!p.querySelector(".ticker")){p.innerHTML=`${lead}<span class="ticker"><span>${cur.txt}</span></span><span class="sep">·</span><span style="color:var(--mut)">${w.length}/${w.length+n.length}</span>`;tickerTxt=cur.txt;return}
+    p.firstElementChild.outerHTML=lead;
+    p.lastElementChild.textContent=`${w.length}/${w.length+n.length}`;
+    if(cur.txt!==tickerTxt){const tk=p.querySelector(".ticker");const old=tk.querySelector("span");const nw=document.createElement("span");nw.className="in";nw.textContent=cur.txt;if(cur.cls)nw.style.color="var(--ask)";tk.appendChild(nw);
+      setTimeout(()=>{old.classList.add("out");nw.classList.remove("in")},20);setTimeout(()=>old.remove(),400*S.k);tickerTxt=cur.txt}
+  } else {
+    const shown=S.threads.filter(t=>t.status!=="done").concat(done().slice(0,1));
+    p.innerHTML=`<span class="chips">${shown.map(t=>{
+      const c=t.status==="working"?"var(--acc)":t.status==="failed"?"var(--bad)":t.status==="done"?"var(--ok)":"var(--ask)";
+      const pr=t.status==="working"?prog(t):1;
+      return `<span class="chip ${t.status==="working"?"":t.status==="done"?"done":t.status==="failed"?"fail":"ask"}" data-id="${t.id}">${ring(pr,c)}${mk(t.agent)}</span>`}).join("")}</span>`;
+    p.querySelectorAll(".chip").forEach(c=>{c.onmouseenter=()=>peek(c);c.onmouseleave=()=>el("peek").classList.remove("show")});
+  }
+}
+function peek(c){const t=S.threads.find(x=>x.id===c.dataset.id);const pk=el("peek");const r=c.getBoundingClientRect(),wr=el("win").getBoundingClientRect();
+  pk.style.left=Math.min(r.left-wr.left-140,wr.width-316)+"px";
+  pk.innerHTML=`<div style="display:flex;gap:8px;align-items:center">${mk(t.agent)}<b>${t.title}</b><span style="margin-left:auto;color:var(--ter);font-size:12px">${fmt(now()-t.start-(t.end?now()-t.end:0))}</span></div>
+   <div class="last">${t.status==="working"?`<span class="tool">● ${t.acts[t.ai]}</span>`:t.q||t.summary}</div>${t.kids&&t.kids.length?`<div class="children" style="margin-top:8px">${t.kids.map(k=>`<div class="child">${mk(k.agent)}${k.t}</div>`).join("")}</div>`:""}`;
+  pk.classList.add("show")}
+function row(t){
+  const age=t.end!=null?fmt(now()-t.end)+" trước":fmt(now()-t.start);
+  let sub="",right="",extra="";
+  if(t.status==="working"){
+    sub=`<span class="spin" style="width:10px;height:10px"></span><span class="tool">${t.acts[t.ai]}</span><span>· ${t.model||t.agent}</span>`;
+    right=`<span>${age}</span>${t.steps?`<span class="steps">${t.steps.map((s,i)=>`<i class="${s?"d":i===t.steps.filter(x=>x).length?"r":""}"></i>`).join("")}</span>`:""}`;
+    if(t.kids.length) extra=`<div class="children">${t.kids.map(k=>`<div class="child">${mk(k.agent)}${k.t}</div>`).join("")}</div>`;
+  } else if(t.status==="ask"){
+    sub=`<span>${t.q}</span>`;right=`<span class="badge">Đang hỏi</span>`;
+    extra=`<div class="inline">${t.opts.map((o,i)=>`<button class="${i?"":"pri"}" data-ans="${t.id}">${o}</button>`).join("")}<button data-open="${t.id}">Mở thread</button></div>`;
+  } else if(t.status==="plan"){
+    sub=`<span>${t.q}</span>`;right=`<span class="badge p">Kế hoạch</span>`;
+    extra=`<div class="inline"><button class="pri" data-ans="${t.id}">Duyệt và chạy</button><button data-open="${t.id}">Xem</button></div>`;
+  } else if(t.status==="failed"){
+    sub=`<span>${t.summary}</span>`;right=`<span class="badge f">Lỗi</span>`;
+    extra=`<div class="inline"><button data-ans="${t.id}">Thử lại</button><button data-open="${t.id}">Mở</button></div>`;
+  } else {sub=`<span>${t.summary}</span>`;right=`<span>${age}</span>`}
+  return `<div class="row ${t.cur?"cur":""}" data-open="${t.id}"><span class="tile">${mk(t.agent)}</span><div style="min-width:0"><div class="title">${t.title}${t.cur?` <span style="color:var(--ter);font-size:11px">· đang xem</span>`:""}</div><div class="sub">${sub}</div></div><div class="right">${right}</div>${extra}</div>`;
+}
+function tray(){
+  const n=needs(),w=working(),d=done();
+  el("tray").innerHTML=`<div class="thead"><b>Hoạt động</b><span class="kbd">⌘I</span><button class="act" id="readall">Đánh dấu đã xem</button></div>
+  <div class="tbody">
+   ${n.length?`<div class="sec">Cần bạn · ${n.length}</div>${n.map(row).join("")}`:""}
+   ${w.length?`<div class="sec">Đang làm · ${w.length}</div>${w.map(row).join("")}`:""}
+   ${d.length?`<div class="sec">Xong từ lúc bạn rời đi · ${d.length}</div>${d.map(row).join("")}`:""}
+  </div>
+  <div class="foot"><span>Shell nền <b>2</b></span><span>Hạn mức Claude <b>64%</b></span><span>Codex <b>31%</b></span></div>`;
+  el("tray").querySelectorAll("[data-ans]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=S.threads.find(x=>x.id===b.dataset.ans);const wasPlan=t.status==="plan";t.status="working";t.acts=t.acts||(wasPlan?["Bước 1: thêm cột mới","Bước 2: chép dữ liệu"]:["Tiếp tục theo câu trả lời"]);t.ai=0;t.kids=[];t.steps=wasPlan?[0,0,0,0]:null;t.end=null;t.start=now();render()});
+  el("tray").querySelectorAll("[data-open]").forEach(b=>b.onclick=e=>{e.stopPropagation();S.threads.forEach(x=>x.cur=x.id===b.dataset.open);S.open=false;render()});
+  const ra=el("readall");if(ra)ra.onclick=e=>{e.stopPropagation();S.threads=S.threads.filter(t=>t.status!=="done");render()};
+}
+function side(){
+  const c={working:"var(--acc)",ask:"var(--ask)",plan:"var(--ask)",failed:"var(--bad)",done:"var(--ok)"};
+  el("side").innerHTML=S.threads.map(t=>`<div class="srow ${t.cur?"cur":""}"><span class="dot" style="background:${c[t.status]}"></span>${t.title}</div>`).join("");
+}
+function render(){pill();if(S.open)tray();el("tray").classList.toggle("open",S.open);side();el("note").textContent=NOTES[S.opt]}
+function toast(html){const t=el("toast");t.innerHTML=html;t.classList.add("show");el("pill").classList.remove("flash");void el("pill").offsetWidth;el("pill").classList.add("flash");setTimeout(()=>t.classList.remove("show"),2600*S.k)}
+S={opt:"A",k:1};reset();S.k=1;
+setInterval(()=>{S.tick++;
+  working().forEach(t=>{if(S.tick%4===0&&t.acts){t.ai=(t.ai+1)%t.acts.length}
+    if(t.steps&&S.tick%7===0){const i=t.steps.indexOf(0);if(i>=0)t.steps[i]=1}});
+  if(S.opt==="B"&&S.tick%3===0)tickerI++;
+  const t2=S.threads.find(t=>t.id==="t2");
+  if(t2&&t2.status==="working"&&t2.steps.every(x=>x)){t2.status="done";t2.end=now();t2.summary="Build xanh, checkout.tsx đã sửa";t2.kids=[];toast(`${mk("codex")} <b>Ship the shop</b> xong · ${t2.summary}`)}
+  if(!S.open){pill();side()}else render();
+},1000);
+el("pill").onclick=e=>{e.stopPropagation();S.open=!S.open;render()};
+document.addEventListener("click",e=>{if(S.open&&!el("tray").contains(e.target)){S.open=false;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.open){S.open=false;render()}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="i"){e.preventDefault();S.open=!S.open;render()}});
+el("opts").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.opt=b.dataset.o;tickerI=0;el("pill").innerHTML="";[...el("opts").children].forEach(x=>x.classList.toggle("on",x===b));render()};
+el("theme").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;[...el("theme").children].forEach(x=>x.classList.toggle("on",x===b))};
+el("slow").onclick=()=>{S.k=S.k===1?4:1;document.documentElement.style.setProperty("--k",S.k);el("slow").textContent=S.k===1?"Chậm x4":"Tốc độ thường"};
+el("reset").onclick=()=>{const o=S.opt,k=S.k;S=null;S={opt:o,k};reset();S.k=k};
+</script>
+</body>
+</html>

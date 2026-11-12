@@ -1,0 +1,26 @@
+launch: building and opening Zeron Beta Dev 60 (port 49860); log /Users/reinamaccredy/Code/zeron-fork/target/zgx-dev60/launch.log
+launch: Zeron Beta Dev 60 15s: 
+launch: Zeron Beta Dev 60 30s: 
+launch: Zeron Beta Dev 60 45s:    Compiling zeron-engine v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/engine)
+launch: Zeron Beta Dev 60 60s:      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+launch: Zeron Beta Dev 60 75s:    Compiling zeron v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/apps/zeron)
+launch: Zeron Beta Dev 60 90s:    Compiling zeron v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/apps/zeron)
+launch: Zeron Beta Dev 60 105s:    Compiling zeron-zgx v0.0.0 (/Users/reinamaccredy/Code/zeron-fork/apps/zgx)
+launch: Zeron Beta Dev 60 120s:    Compiling zgx-terminal v0.1.10 (https://github.com/zeronsh/zgx?rev=bebc9b34890b3509d89c405032959e3fb799e320#bebc9b34)
+launch: Zeron Beta Dev 60 135s:    Compiling zgx-run v0.1.10 (https://github.com/zeronsh/zgx?rev=bebc9b34890b3509d89c405032959e3fb799e320#bebc9b34)
+launch: Zeron Beta Dev 60 150s:    Compiling zgx-run v0.1.10 (https://github.com/zeronsh/zgx?rev=bebc9b34890b3509d89c405032959e3fb799e320#bebc9b34)
+launch: Zeron Beta Dev 60 165s:    Compiling zgx-run v0.1.10 (https://github.com/zeronsh/zgx?rev=bebc9b34890b3509d89c405032959e3fb799e320#bebc9b34)
+launch: Zeron Beta Dev 60 180s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 195s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 211s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 226s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 241s:     = help: consider removing this field
+launch: Zeron Beta Dev 60 256s:     = help: consider removing this field
+{
+  "label": "Zeron Beta Dev 60",
+  "pid": 85707,
+  "port": 49860,
+  "root": "/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev60",
+  "log": "/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev60/launch.log",
+  "bundleId": null
+}

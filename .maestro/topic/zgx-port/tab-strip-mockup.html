@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab strip</title>
+<style>
+:root{
+  --acc:#7a55c4;
+  --page:#ffffff; --fg:#1b1b1d; --mut:rgba(27,27,29,.6); --ter:rgba(27,27,29,.42);
+  --side:#f3f3f5; --bd:rgba(0,0,0,.08);
+  --k:1;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
+}
+:root[data-theme="dark"]{--page:#161618; --fg:#ededef; --mut:rgba(237,237,239,.6); --ter:rgba(237,237,239,.42); --side:#0f0f11; --bd:rgba(255,255,255,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e9ec;color:var(--fg);font-size:13px}
+:root[data-theme="dark"] body{background:#09090b}
+.top{display:flex;gap:8px;align-items:center;padding:10px 16px;flex-wrap:wrap;background:var(--page);border-bottom:1px solid var(--bd)}
+.top .hint{color:var(--mut);flex:1 1 300px}
+.seg{display:inline-flex;background:rgba(127,127,127,.12);border-radius:8px;padding:2px}
+.seg button,.btn{background:none;border:0;color:var(--mut);padding:5px 10px;border-radius:6px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--page);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{border:1px solid var(--bd)}
+.note{padding:8px 16px;color:var(--mut);background:var(--page)}
+.stage{padding:16px;display:flex;flex-direction:column;gap:18px;align-items:center}
+.cap{width:1100px;max-width:100%;color:var(--mut);font-size:12px}
+/* window */
+.win{width:1100px;max-width:100%;height:300px;border-radius:12px;overflow:hidden;display:flex;border:1px solid var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.sb{width:240px;background:var(--side);border-right:1px solid var(--bd);padding:12px 10px;flex:none;display:flex;flex-direction:column;gap:4px}
+.lights{display:flex;gap:8px;margin:2px 4px 14px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.srow{padding:7px 10px;border-radius:8px;color:var(--mut)}.srow.cur{background:rgba(127,127,127,.12);color:var(--fg)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.strip{height:44px;display:flex;align-items:flex-end;padding:0 10px 0 6px;gap:0;position:relative;transition:background calc(.2s*var(--k))}
+.nav{display:flex;gap:14px;align-items:center;height:36px;padding:0 10px;color:var(--ter);align-self:center}
+.nav b{color:var(--mut);font-weight:400}
+.tabs{display:flex;align-items:flex-end;flex:1;min-width:0;height:100%}
+.tab{position:relative;height:36px;display:flex;align-items:center;gap:8px;padding:0 12px;width:220px;min-width:0;color:var(--mut);cursor:pointer;
+  transition:background calc(.12s*var(--k)),color calc(.12s*var(--k))}
+.tab .ttl{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tab .x{opacity:0;color:var(--ter);transition:opacity calc(.1s*var(--k))}
+.tab:hover .x,.tab.on .x{opacity:1}
+.ic{width:16px;height:16px;flex:none;display:grid;place-items:center}
+.plus{width:28px;height:28px;margin:0 0 4px 6px;border-radius:7px;display:grid;place-items:center;color:var(--mut);cursor:pointer}
+.plus:hover{background:rgba(127,127,127,.14)}
+.right{margin-left:auto;align-self:center;display:flex;gap:10px;color:var(--mut)}
+.content{flex:1;background:var(--page);padding:24px 40px;color:var(--mut);position:relative}
+.composer{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;width:560px;height:70px;border-radius:14px;border:1px solid var(--bd);padding:12px;color:var(--ter);background:var(--page)}
+/* now: the reported state */
+.v-now .strip{background:var(--page)}
+.v-now .tab.on{background:var(--page);border:1px solid rgba(0,0,0,.14);border-bottom:0;border-radius:10px 10px 0 0;color:var(--fg)}
+:root[data-theme="dark"] .v-now .tab.on{border-color:rgba(255,255,255,.16)}
+.v-now .strip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(0,0,0,.14)}
+:root[data-theme="dark"] .v-now .strip::after{background:rgba(255,255,255,.16)}
+.v-now .tab.on{z-index:1}.v-now .tab.on::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--page)}
+/* merged tab (A and B): active tab is the page's colour and flows into it with concave feet */
+.merge .tab.on{background:var(--page);color:var(--fg);border-radius:10px 10px 0 0;z-index:1}
+.merge .tab.on::before,.merge .tab.on::after{content:"";position:absolute;bottom:0;width:10px;height:10px;pointer-events:none}
+.merge .tab.on::before{left:-10px;background:radial-gradient(circle at 0 0,transparent 9.5px,var(--page) 10px)}
+.merge .tab.on::after{right:-10px;background:radial-gradient(circle at 100% 0,transparent 9.5px,var(--page) 10px)}
+.merge .tab:not(.on):hover{background:var(--hov);border-radius:8px;height:30px;margin-bottom:4px}
+.merge .tab:not(.on){height:36px}
+.merge .tab:not(.on) + .tab:not(.on)::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:var(--sep)}
+.merge .tab:not(.on):hover + .tab::before,.merge .tab:not(.on):hover::before{opacity:0}
+/* A: accent strip */
+.v-a .strip{background:var(--strip-a);--hov:rgba(255,255,255,.35);--sep:rgba(27,27,29,.18)}
+.v-a .tab:not(.on){color:rgba(27,27,29,.72)}
+:root[data-theme="dark"] .v-a .strip{--hov:rgba(255,255,255,.08);--sep:rgba(255,255,255,.14)}
+:root[data-theme="dark"] .v-a .tab:not(.on){color:rgba(237,237,239,.7)}
+/* B: neutral strip */
+.v-b .strip{background:var(--strip-b);--hov:rgba(0,0,0,.05);--sep:rgba(0,0,0,.12)}
+:root[data-theme="dark"] .v-b .strip{--hov:rgba(255,255,255,.06);--sep:rgba(255,255,255,.12)}
+/* C: accent strip, floating pill tabs, no merge */
+.v-c .strip{background:var(--strip-a);align-items:center}
+.v-c .tabs{align-items:center;gap:4px}
+.v-c .tab{height:30px;border-radius:8px}
+.v-c .tab.on{background:var(--page);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.06)}
+.v-c .tab:not(.on){color:rgba(27,27,29,.72)}
+.v-c .tab:not(.on):hover{background:rgba(255,255,255,.35)}
+:root[data-theme="dark"] .v-c .tab:not(.on){color:rgba(237,237,239,.7)}
+:root[data-theme="dark"] .v-c .tab:not(.on):hover{background:rgba(255,255,255,.08)}
+.v-c .content{border-top:1px solid rgba(0,0,0,.06)}
+.v-c .plus{margin:0 0 0 6px}
+.lbl{font-weight:600;color:var(--fg)}
+/* with a wallpaper */
+:root.art{--page:rgba(250,250,252,.62);--side:rgba(246,246,248,.4)}
+:root.art[data-theme="dark"]{--page:rgba(11,11,13,.66);--side:rgba(11,11,13,.42)}
+:root.art .win{background:url(tab-near.webp) center bottom/cover no-repeat,url(tab-sky.webp) center/cover}
+:root.art .sb,:root.art .content,:root.art .tab.on{backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4)}
+:root.art .merge .tab.on::before,:root.art .merge .tab.on::after{background:var(--page);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4)}
+:root.art .merge .tab.on::before{-webkit-mask:radial-gradient(circle at 0 0,transparent 9.5px,#000 10px);mask:radial-gradient(circle at 0 0,transparent 9.5px,#000 10px)}
+:root.art .merge .tab.on::after{-webkit-mask:radial-gradient(circle at 100% 0,transparent 9.5px,#000 10px);mask:radial-gradient(circle at 100% 0,transparent 9.5px,#000 10px)}
+:root.art .v-now .strip{background:transparent}
+:root.art .v-a .strip,:root.art .v-c .strip{background:var(--strip-art);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4)}
+:root.art .v-b .strip{background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0));--hov:rgba(255,255,255,.22);--sep:rgba(255,255,255,.35)}
+:root.art .v-b .tab:not(.on),:root.art .v-b .nav,:root.art .v-b .nav b,:root.art .v-b .right,:root.art .v-b .plus,:root.art .v-now .tab:not(.on),:root.art .v-now .nav b,:root.art .v-now .right{color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+:root.art .v-c .tab.on{background:var(--page)}
+:root.art .v-c .content{border-top:0}
+
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="hint">Thử: bấm vào tab để chuyển, rê chuột lên tab không chọn, bấm + để thêm tab. Kéo thanh "Độ đậm" để chỉnh màu accent của dải tab.</span>
+  <span class="seg" id="art"><button data-a="0" class="on">Không ảnh</button><button data-a="1">Có hình nền</button></span>
+  <span class="seg" id="theme"><button data-t="light" class="on">Sáng</button><button data-t="dark">Tối</button></span>
+  <label style="color:var(--mut);display:flex;gap:6px;align-items:center">Độ đậm <input id="amt" type="range" min="6" max="40" value="18"></label>
+  <button class="btn" id="slow">Chậm x4</button>
+  <button class="btn" id="reset">Reset</button>
+</div>
+<div class="note" id="artnote"></div>
+<div class="stage" id="stage"></div>
+<script>
+const V=[
+ ["v-now","Hiện tại","Viền 1px bao tab và một đường kẻ ngang dưới dải: đây là chỗ Reina thấy khó chịu."],
+ ["v-a merge","A · Dải màu accent, tab chọn liền trang (kiểu Chrome)","Dải tab pha accent tím của app; tab đang chọn cùng màu trang, chân cong liền xuống nội dung; không viền. Tab khác: chữ mờ hơn, vạch ngăn mảnh, rê chuột hiện nền nhạt."],
+ ["v-b merge","B · Dải xám trung tính, tab chọn liền trang","Như A nhưng dải tab là xám nhạt thay vì tím. Yên hơn, ít cá tính hơn."],
+ ["v-c","C · Dải màu accent, tab dạng viên nổi","Dải accent như A, nhưng tab chọn là viên trắng bo tròn nổi trên dải, không liền xuống trang (kiểu Arc/Safari mới)."]
+];
+const TABS=[["✎","New session"],["◆","Refactor billing"],["◆","Ship the shop"]];
+let on=[0,0,0,0],count=[3,3,3,3];
+function mix(hex,amt,base){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const a=p(hex),b=p(base);return `rgb(${a.map((v,i)=>Math.round(b[i]+(v-b[i])*amt/100)).join(",")})`}
+function strips(){const dark=document.documentElement.dataset.theme==="dark";const amt=+document.getElementById("amt").value;
+  document.documentElement.style.setProperty("--strip-a",dark?mix("#9277b0",amt*.9,"#0f0f11"):mix("#7a55c4",amt,"#f3f3f5"));
+  document.documentElement.style.setProperty("--strip-b",dark?"#0f0f11":"#ececef");
+  const a=amt/100*1.6;document.documentElement.style.setProperty("--strip-art",dark?`rgba(46,34,66,${.35+a*.4})`:`rgba(122,85,196,${.12+a*.35})`)}
+const ARTNOTE={0:"Không ảnh: A, B, C như mô tả dưới mỗi khung.",1:"Có hình nền: sidebar, trang và tab đang chọn là kính mờ trên ảnh. A: dải tab là kính mờ pha accent, tab chọn liền trang. B: dải tab trong suốt, thấy ảnh trực tiếp (chữ trắng có bóng), tab chọn kính mờ liền trang. C: dải kính pha accent, tab chọn là viên kính nổi."};
+function render(){document.getElementById("artnote").textContent=ARTNOTE[document.documentElement.classList.contains("art")?1:0];
+  const st=document.getElementById("stage");st.innerHTML="";
+  V.forEach(([cls,name,desc],vi)=>{
+    const cap=document.createElement("div");cap.className="cap";cap.innerHTML=`<span class="lbl">${name}</span> · ${desc}`;st.appendChild(cap);
+    const w=document.createElement("div");w.className="win "+cls;
+    const tabs=[];for(let i=0;i<count[vi];i++){const t=TABS[i%3];tabs.push(`<div class="tab ${i===on[vi]?"on":""}" data-v="${vi}" data-i="${i}"><span class="ic" style="color:${i?"var(--acc)":"#d97706"}">${t[0]}</span><span class="ttl">${i>=3?"New session":t[1]}</span><span class="x">✕</span></div>`)}
+    w.innerHTML=`<div class="sb"><div class="lights"><i></i><i></i><i></i></div><div class="srow cur">New session</div><div class="srow">Refactor billing</div><div class="srow">Ship the shop</div></div>
+     <div class="main"><div class="strip"><div class="nav"><b>‹</b><b>›</b></div><div class="tabs">${tabs.join("")}<div class="plus" data-add="${vi}">+</div></div><div class="right">⌂ ↓</div></div>
+     <div class="content">Bắt đầu một cuộc trò chuyện…<div class="composer">Nhắn cho agent…</div></div></div>`;
+    st.appendChild(w)});
+  st.querySelectorAll(".tab").forEach(t=>t.onclick=e=>{if(e.target.classList.contains("x")){const v=+t.dataset.v;if(count[v]>1){count[v]--;on[v]=Math.min(on[v],count[v]-1)}render();return}on[+t.dataset.v]=+t.dataset.i;render()});
+  st.querySelectorAll("[data-add]").forEach(p=>p.onclick=()=>{const v=+p.dataset.add;if(count[v]<5){count[v]++;on[v]=count[v]-1}render()});
+}
+document.getElementById("theme").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b));strips()};
+document.getElementById("amt").oninput=strips;
+document.getElementById("art").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.documentElement.classList.toggle("art",b.dataset.a==="1");[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b));render()};
+document.getElementById("slow").onclick=e=>{const k=getComputedStyle(document.documentElement).getPropertyValue("--k").trim()==="4"?1:4;document.documentElement.style.setProperty("--k",k);e.target.textContent=k===1?"Chậm x4":"Tốc độ thường"};
+document.getElementById("reset").onclick=()=>{on=[0,0,0,0];count=[3,3,3,3];document.getElementById("amt").value=18;strips();render()};
+strips();render();
+</script>
+</body>
+</html>

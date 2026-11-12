@@ -1,0 +1,93 @@
+   Compiling zeron-doc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/doc)
+warning: unused import: `IpAddr`
+ --> crates/preview/src/discovery.rs:7:11
+  |
+7 |     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+  |           ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/preview/src/mux.rs:368:34
+    |
+368 | ...                   .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |                        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+368 -                                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+368 +                                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |
+
+warning: `zeron-preview` (lib) generated 2 warnings (run `cargo fix --lib -p zeron-preview` to apply 2 suggestions)
+   Compiling zeron-sync v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/sync)
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling zeron-rpc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/rpc)
+warning: `zeron-sync` (lib) generated 2 warnings
+   Compiling zeron-voice-session v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/voice-session)
+   Compiling zeron-term-link v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/term-link)
+   Compiling zeron-client v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/client)
+warning: unused import: `TOOL_GROUPS`
+ --> crates/client/src/host_settings/profile_tools.rs:2:27
+  |
+2 |     HarnessToolInventory, TOOL_GROUPS, ToolGroup, ToolSettingsState, listed_tool_groups, rules_on,
+  |                           ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-client` (lib) generated 1 warning (run `cargo fix --lib -p zeron-client` to apply 1 suggestion)
+   Compiling zeron-mobile v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/mobile)
+warning: unused import: `cloud::*`
+  --> crates/mobile/src/client_ffi/mod.rs:35:9
+   |
+35 | pub use cloud::*;
+   |         ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-mobile` (lib test) generated 1 warning (run `cargo fix --lib -p zeron-mobile --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.35s
+     Running unittests src/lib.rs (target/debug/deps/zeron_mobile-2999228ab0da2887)
+
+running 3 tests
+test layout::tests::computer_tools_take_the_desktop_label_and_never_repeat_arguments_in_detail ... FAILED
+test layout::tests::computer_cards_paint_what_they_measure_at_narrow_widths ... ok
+test layout::tests::computer_notes_take_the_desktop_shapes_and_other_system_text_is_a_divider ... ok
+
+failures:
+
+---- layout::tests::computer_tools_take_the_desktop_label_and_never_repeat_arguments_in_detail stdout ----
+
+thread 'layout::tests::computer_tools_take_the_desktop_label_and_never_repeat_arguments_in_detail' (2463221) panicked at crates/mobile/src/layout/tests.rs:1423:5:
+Used the desktop · 1 actionTyped text in App
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    layout::tests::computer_tools_take_the_desktop_label_and_never_repeat_arguments_in_detail
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 116 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p zeron-mobile --lib`

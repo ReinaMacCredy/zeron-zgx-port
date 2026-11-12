@@ -1,0 +1,16 @@
+crates/ui/src/annotations.rs
+crates/ui/src/browser/annotate.js
+crates/ui/src/browser/annotate/annotate.generated.js
+crates/ui/src/browser/annotate/bun.lock
+crates/ui/src/browser/annotate/grab.generated.js
+crates/ui/src/browser/annotate/grab.ts
+crates/ui/src/browser/annotate/hook.generated.js
+crates/ui/src/browser/annotate/hook.ts
+crates/ui/src/browser/annotate/mod.rs
+crates/ui/src/browser/annotate/overlay.ts
+crates/ui/src/browser/annotate/package.json
+crates/ui/src/browser/annotate/styles.generated.ts
+crates/ui/src/browser/annotate/tsconfig.json
+crates/ui/src/browser/annotate/well-formed.ts
+crates/ui/src/composer/annotation_chip.rs
+crates/ui/src/quotes.rs

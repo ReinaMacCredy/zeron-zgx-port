@@ -1,0 +1,454 @@
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.4
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling memchr v2.8.3
+   Compiling once_cell v1.21.4
+   Compiling objc2-encode v4.1.0
+   Compiling log v0.4.34
+   Compiling libm v0.2.16
+   Compiling objc2 v0.6.4
+   Compiling version_check v0.9.5
+   Compiling stable_deref_trait v1.2.1
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling writeable v0.6.4
+   Compiling lock_api v0.4.14
+   Compiling cfg_aliases v0.2.2
+   Compiling pin-project-lite v0.2.17
+   Compiling itoa v1.0.18
+   Compiling autocfg v1.5.1
+   Compiling litemap v0.8.3
+   Compiling num-traits v0.2.19
+   Compiling arrayvec v0.7.8
+   Compiling zerocopy v0.8.63
+   Compiling core-foundation-sys v0.8.7
+   Compiling simd-adler32 v0.3.10
+   Compiling adler2 v2.0.1
+   Compiling crc32fast v1.5.3
+   Compiling serde v1.0.229
+   Compiling utf8_iter v1.0.4
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling block2 v0.6.2
+   Compiling miniz_oxide v0.9.1
+   Compiling jobserver v0.1.35
+   Compiling errno v0.3.14
+   Compiling cc v1.10.0
+   Compiling parking_lot v0.12.5
+   Compiling foldhash v0.2.0
+   Compiling flate2 v1.1.10
+   Compiling bitflags v2.13.2
+   Compiling unicode-width v0.2.3
+   Compiling dispatch2 v0.3.1
+   Compiling bytes v1.12.1
+   Compiling tracing-core v0.1.36
+   Compiling equivalent v1.0.3
+   Compiling thiserror v2.0.21
+   Compiling signal-hook-registry v1.4.8
+   Compiling zmij v1.0.23
+   Compiling hashbrown v0.16.1
+   Compiling futures-core v0.3.34
+   Compiling typenum v1.20.1
+   Compiling objc2-core-foundation v0.3.2
+   Compiling hashbrown v0.17.1
+   Compiling raw-window-handle v0.6.2
+   Compiling serde_json v1.0.154
+   Compiling core-foundation v0.9.4
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling base64 v0.22.1
+   Compiling object v0.39.1
+   Compiling ryu v1.0.23
+   Compiling indexmap v2.14.2
+   Compiling ring v0.17.14
+   Compiling http v1.5.0
+   Compiling naga v29.0.4
+   Compiling percent-encoding v2.3.2
+   Compiling synstructure v0.14.0
+   Compiling zeroize v1.9.1
+   Compiling unicode-xid v0.2.6
+   Compiling icu_locale_fallback_data v2.4.0
+   Compiling termcolor v1.4.1
+   Compiling objc-sys v0.3.5
+   Compiling bit-vec v0.9.1
+   Compiling pkg-config v0.3.34
+   Compiling codespan-reporting v0.13.1
+   Compiling bit-set v0.9.1
+   Compiling rustls-pki-types v1.15.1
+   Compiling pp-rs v0.2.1
+   Compiling objc2-core-services v0.3.2
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling bytemuck_derive v1.12.1
+   Compiling displaydoc v0.2.7
+   Compiling zerovec-derive v0.11.7
+   Compiling objc2-foundation v0.3.2
+   Compiling zerocopy-derive v0.8.63
+   Compiling objc2-core-graphics v0.3.2
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling zerofrom v0.1.8
+   Compiling bytemuck v1.25.2
+   Compiling tracing-attributes v0.1.31
+   Compiling core_maths v0.1.1
+   Compiling wgpu-hal v29.0.4 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling yoke v0.8.4
+   Compiling slotmap v1.1.1
+   Compiling rustc-hash v1.1.0
+   Compiling hexf-parse v0.2.1
+   Compiling rand_core v0.10.1
+   Compiling zune-core v0.5.3
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tracing v0.1.44
+   Compiling getrandom v0.4.3
+   Compiling futures-sink v0.3.34
+   Compiling icu_properties_data v2.4.0
+   Compiling httparse v1.10.1
+   Compiling rustc-hash v2.1.3
+   Compiling icu_normalizer_data v2.4.0
+   Compiling bitflags v1.3.2
+   Compiling ar_archive_writer v0.5.3
+   Compiling tokio-macros v2.7.2
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling socket2 v0.6.5
+   Compiling getrandom v0.2.17
+   Compiling mio v1.2.4
+   Compiling untrusted v0.9.0
+   Compiling weezl v0.1.12
+   Compiling quick-error v2.0.1
+   Compiling objc2 v0.5.3
+   Compiling tokio v1.54.1
+   Compiling psm v0.1.32
+   Compiling icu_provider v2.4.0
+   Compiling futures-channel v0.3.34
+   Compiling zune-jpeg v0.5.15
+   Compiling wgpu-types v29.0.4
+   Compiling futures-macro v0.3.34
+   Compiling generic-array v0.14.7
+   Compiling objc2-io-surface v0.3.2
+   Compiling icu_locale_fallback v2.4.0
+   Compiling objc2-metal v0.3.2
+   Compiling fax v0.2.7
+   Compiling futures-task v0.3.34
+   Compiling half v2.7.1
+   Compiling base64 v0.23.1
+   Compiling unicode-segmentation v1.13.3
+   Compiling rustls v0.23.46
+   Compiling icu_segmenter_data v2.4.0
+   Compiling futures-io v0.3.34
+   Compiling byteorder-lite v0.1.0
+   Compiling tinyvec v1.13.3
+   Compiling slab v0.4.12
+   Compiling icu_plurals_data v2.4.0
+   Compiling pxfm v0.1.30
+   Compiling icu_decimal_data v2.4.0
+   Compiling futures-util v0.3.34
+   Compiling image-webp v0.2.4
+   Compiling tiff v0.11.3
+   Compiling rustls-webpki v0.103.16
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling moxcms v0.8.1
+   Compiling block2 v0.5.1
+   Compiling fixed_decimal v0.7.3
+   Compiling foreign-types-macros v0.2.4
+   Compiling png v0.18.1
+   Compiling stacker v0.1.25
+   Compiling luau0-src v0.22.0+luau740
+   Compiling winit v0.30.13 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling subtle v2.6.1
+   Compiling profiling v1.0.18
+   Compiling foreign-types-shared v0.3.1
+   Compiling dispatch v0.2.0
+   Compiling cursor-icon v1.2.0
+   Compiling float-cmp v0.9.0
+   Compiling objc2-foundation v0.2.2
+   Compiling strict-num v0.1.1
+   Compiling foreign-types v0.5.0
+   Compiling mlua-sys v0.13.0
+   Compiling idna_adapter v1.2.2
+   Compiling font-types v0.11.3
+   Compiling objc2-quartz-core v0.3.2
+   Compiling font-types v0.12.7
+   Compiling ttf-parser v0.25.1
+   Compiling webpki-roots v1.0.11
+   Compiling http-body v1.1.0
+   Compiling form_urlencoded v1.2.2
+   Compiling polycool v0.4.0
+   Compiling raw-window-metal v1.1.0
+   Compiling wgpu-core v29.0.4
+   Compiling aho-corasick v1.1.5
+   Compiling litrs v1.0.1
+   Compiling unicode-linebreak v0.1.5
+   Compiling arrayref v0.3.9
+   Compiling regex-syntax v0.8.11
+   Compiling grid v0.18.0
+   Compiling rustix v1.1.6
+   Compiling system-configuration-sys v0.6.0
+   Compiling image v0.25.10
+   Compiling zgx-taffy v0.9.1 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling document-features v0.2.12
+   Compiling objc2-app-kit v0.2.2
+   Compiling tiny-skia-path v0.11.4
+   Compiling regex-automata v0.4.18
+   Compiling kurbo v0.13.1
+   Compiling read-fonts v0.41.0
+   Compiling wgpu-naga-bridge v29.0.4
+   Compiling read-fonts v0.37.0
+   Compiling icu_plurals v2.4.0
+   Compiling wgpu-core-deps-apple v29.0.4
+   Compiling objc2-core-video v0.3.2
+   Compiling icu_decimal v2.4.0
+   Compiling icu_segmenter v2.4.0
+   Compiling idna v1.1.0
+   Compiling unicode-normalization v0.1.26
+   Compiling uuid v1.29.0
+   Compiling core-graphics-types v0.1.3
+   Compiling png v0.17.16
+   Compiling wgpu v29.0.4
+   Compiling accesskit_consumer v0.38.0 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling try-lock v0.2.5
+   Compiling tower-service v0.3.3
+   Compiling siphasher v1.0.4
+   Compiling dpi v0.1.2
+   Compiling svgtypes v0.16.1
+   Compiling want v0.3.2
+   Compiling zgx v0.1.9 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling core-graphics v0.23.2
+   Compiling url v2.5.8
+   Compiling skrifa v0.44.0
+   Compiling objc2-app-kit v0.3.2
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling memmap2 v0.9.12
+   Compiling bstr v1.13.1
+   Compiling roxmltree v0.21.2
+   Compiling simplecss v0.2.2
+   Compiling pico-args v0.5.0
+   Compiling yazi v0.2.1
+   Compiling static_assertions v1.1.0
+   Compiling data-url v0.3.2
+   Compiling imagesize v0.14.0
+   Compiling smol_str v0.2.2
+   Compiling either v1.19.0
+   Compiling utf8parse v0.2.2
+   Compiling signal-hook v0.4.6
+   Compiling zeno v0.3.3
+   Compiling crossbeam-utils v0.8.23
+   Compiling lazy_static v1.5.1
+   Compiling atomic-waker v1.1.2
+   Compiling ucd-trie v0.1.7
+   Compiling xmlwriter v0.1.0
+   Compiling swash v0.2.10
+   Compiling usvg v0.46.0
+   Compiling pest v2.9.2
+   Compiling hyper v1.12.0
+   Compiling anstyle-parse v1.0.0
+   Compiling fontdb v0.23.0
+   Compiling digest v0.10.7
+   Compiling system-configuration v0.7.0
+   Compiling zgx-harfrust v0.5.3 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling skrifa v0.40.0
+   Compiling tiny-skia v0.11.4
+   Compiling accesskit v0.24.1
+   Compiling rgb v0.8.53
+   Compiling hybrid-array v0.4.15
+   Compiling libmimalloc-sys v0.1.49
+   Compiling sync_wrapper v1.0.2
+   Compiling cpufeatures v0.2.17
+   Compiling ahash v0.8.12
+   Compiling anstyle-query v1.1.5
+   Compiling zgx-ghostty-sys v0.1.9 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling sys-locale v0.3.2
+   Compiling tower-layer v0.3.3
+   Compiling inflections v1.1.1
+   Compiling self_cell v1.3.0
+   Compiling colorchoice v1.0.5
+   Compiling zgx-gpu v0.1.9 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling pollster v0.4.0
+   Compiling linebender_resource_handle v0.1.1
+   Compiling unicase v2.10.0
+   Compiling unicode-bidi v0.3.18
+   Compiling ipnet v2.12.2
+   Compiling smol_str v0.3.7
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anyhow v1.0.104
+   Compiling rangemap v1.8.0
+   Compiling unicode-script v0.5.8
+   Compiling anstyle v1.0.14
+   Compiling zgx-cosmic-text v0.19.10 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling anstream v1.0.0
+   Compiling hyper-util v0.1.21
+   Compiling gltf-derive v1.4.1
+   Compiling tower v0.5.3
+   Compiling sha2 v0.10.9
+   Compiling resvg v0.46.0
+   Compiling pest_meta v2.9.2
+   Compiling rustix-openpty v0.2.0
+   Compiling polling v3.11.0
+   Compiling tokio-rustls v0.26.6
+   Compiling vte v0.15.0
+   Compiling gif v0.14.2
+   Compiling zgx-zune-jpeg v0.5.15 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling heck v0.5.0
+   Compiling foldhash v0.1.5
+   Compiling home v0.5.12
+   Compiling rfd v0.17.2
+   Compiling pulldown-cmark v0.13.5
+   Compiling clap_lex v1.1.1
+   Compiling vcpkg v0.2.15
+   Compiling allocator-api2 v0.2.21
+   Compiling strsim v0.11.1
+   Compiling libsqlite3-sys v0.30.1
+   Compiling clap_builder v4.6.7
+   Compiling hashbrown v0.15.5
+   Compiling zgx-alacritty-terminal v0.26.1 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling clap_derive v4.6.7
+   Compiling pest_generator v2.9.2
+   Compiling hyper-rustls v0.27.10
+   Compiling crossbeam-channel v0.5.17
+   Compiling accesskit_macos v0.26.3 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling tower-http v0.6.11
+   Compiling gltf-json v1.4.1
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling serde_urlencoded v0.7.1
+   Compiling http-body-util v0.1.5
+   Compiling futures-executor v0.3.34
+   Compiling tokio-util v0.7.20
+   Compiling keyboard-types v0.7.0
+   Compiling base64 v0.13.1
+   Compiling powerfmt v0.2.1
+   Compiling zgx-desktop v0.1.9 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling pulldown-cmark v0.12.2
+   Compiling byteorder v1.5.0
+   Compiling deranged v0.5.9
+   Compiling zgx-script v0.1.9 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling time-core v0.1.9
+   Compiling urlencoding v2.1.3
+   Compiling const-oid v0.10.2
+   Compiling num-conv v0.2.2
+   Compiling digest v0.11.3
+   Compiling muda v0.18.0
+   Compiling reqwest v0.12.28
+   Compiling clap v4.6.7
+   Compiling time v0.3.55
+   Compiling gltf v1.4.1
+   Compiling futures v0.3.34
+   Compiling zgx-terminal v0.1.9 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling accesskit_winit v0.33.2
+   Compiling hashbrown v0.14.5
+   Compiling fontdue v0.9.5
+   Compiling pest_derive v2.9.2
+   Compiling mimalloc v0.1.52
+   Compiling zgx-components v0.1.9 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling arboard v3.7.0
+   Compiling objc2-web-kit v0.3.2
+   Compiling sharded-slab v0.1.7
+   Compiling matchers v0.2.0
+   Compiling softbuffer v0.4.8
+   Compiling ureq-proto v0.6.5
+   Compiling objc2-user-notifications v0.3.2
+   Compiling chacha20 v0.10.2
+   Compiling tracing-log v0.2.0
+   Compiling getopts v0.2.24
+   Compiling core-foundation v0.10.1
+   Compiling open v5.4.4
+   Compiling cpufeatures v0.3.1
+   Compiling malloc_buf v0.0.6
+   Compiling iana-time-zone v0.1.65
+   Compiling quick-xml v0.42.0
+   Compiling thread_local v1.1.10
+   Compiling pulldown-cmark-escape v0.11.0
+   Compiling utf8-zero v0.8.1
+   Compiling nu-ansi-term v0.50.3
+   Compiling ureq v3.5.0
+   Compiling plist v1.10.3
+   Compiling tracing-subscriber v0.3.23
+   Compiling chrono v0.4.45
+   Compiling objc v0.2.7
+   Compiling sha1 v0.11.0
+   Compiling core-graphics-types v0.2.0
+   Compiling rand v0.10.3
+   Compiling json5 v0.4.1
+   Compiling hashlink v0.9.1
+   Compiling zeron-update v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/update)
+   Compiling webpki-roots v0.26.11
+   Compiling zeron-launch v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/launch)
+   Compiling zeron-zgx v0.0.0 (/Users/reinamaccredy/Code/zeron-fork/apps/zgx)
+   Compiling fallible-iterator v0.3.0
+   Compiling data-encoding v2.11.1
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling zeron-cli v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/cli)
+   Compiling tungstenite v0.30.0
+   Compiling zeron-theme v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/theme)
+   Compiling ureq v2.12.1
+   Compiling core-graphics v0.24.0
+   Compiling zeron-proto v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/proto)
+   Compiling zeron-notify v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/notify)
+   Compiling zatex v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/zatex)
+   Compiling zeron-plugin-guard v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/plugin-guard)
+   Compiling zeron-preview-label v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/preview-label)
+   Compiling similar v2.7.0
+   Compiling zeron-zgx-pixels v0.0.0 (/Users/reinamaccredy/Code/zeron-fork/apps/zgx/pixels)
+   Compiling block v0.1.6
+   Compiling mlua v0.12.2
+   Compiling zgx-mlua v0.12.7 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+   Compiling zeron-visual v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/visual)
+   Compiling zeron-visual-gpu v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/visual-gpu)
+   Compiling rusqlite v0.32.1
+   Compiling zgx-run v0.1.9 (https://github.com/zeronsh/zgx?rev=99a50ad527f18be4dcf1ffb9772da8c735cdbb00#99a50ad5)
+warning: unused import: `Choice`
+  --> src/themes.rs:30:32
+   |
+30 | pub use zeron_theme::catalog::{Choice, TemplateTheme, chosen, choice_of, find_builtin, save_choice};
+   |                                ^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `a`
+   --> src/sessions.rs:224:13
+    |
+224 |         let a = a.clone();
+    |             ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `SWITCHES` is never used
+  --> src/dev.rs:16:11
+   |
+16 | pub const SWITCHES: &[&str] = &[
+   |           ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `SMOKE_SWITCHES` is never used
+  --> src/dev.rs:29:11
+   |
+29 | pub const SMOKE_SWITCHES: &[&str] = &["ZERON_ZGX_UI", "ZERON_ZGX_NO_BROWSER"];
+   |           ^^^^^^^^^^^^^^
+
+warning: field `0` is never read
+   --> src/engine/rpc.rs:541:23
+    |
+541 | pub struct SetUpWatch(Rc<RefCell<Option<Watch>>>);
+    |            ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |            |
+    |            field in this struct
+    |
+    = help: consider removing this field
+
+warning: `zeron-zgx` (bin "zeron-zgx") generated 5 warnings (run `cargo fix --bin "zeron-zgx" -p zeron-zgx` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 4m 00s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

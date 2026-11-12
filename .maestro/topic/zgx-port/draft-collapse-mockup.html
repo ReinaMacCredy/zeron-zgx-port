@@ -1,0 +1,133 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:var(--background,#141416);--fg:var(--foreground,#ececee);--mut:var(--muted-foreground,#9a9aa2);
+  --faint:var(--faint-foreground,#6b6b73);--bd:var(--border,#2a2a2f);--card-bg:var(--popover,#1d1d21);
+  --hv:var(--hover,rgba(255,255,255,.06));--acc:var(--accent,#7c8cff);
+}
+body{font-family:var(--font-sans,-apple-system,system-ui,sans-serif);font-size:13px;color:var(--fg);background:var(--bg)}
+.hint{color:var(--mut);font-size:12px;margin-bottom:8px;line-height:1.5}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.seg{border:1px solid var(--bd);background:transparent;color:var(--mut);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.seg.on{color:var(--fg);background:var(--hv);border-color:var(--faint)}
+.sp{flex:1}
+.cost{color:var(--mut);font-size:12px;margin:0 0 8px;min-height:34px;line-height:1.45}
+.stage{height:680px;border:1px solid var(--bd);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.transcript{flex:1;min-height:0;overflow:hidden;padding:14px 18px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end}
+.msg{display:flex;flex-direction:column;gap:5px}
+.ln{height:9px;border-radius:5px;background:rgba(127,127,127,.18)}
+.tool{color:var(--faint);font-size:12px}
+.free{font-size:11px;color:var(--faint);text-align:center;padding:2px 0}
+.dock{padding:0 14px 10px}
+.pill{border:1px solid var(--bd);border-radius:14px;background:rgba(255,255,255,.025);padding:8px 10px;position:relative;transition:padding .2s ease}
+.tog{position:absolute;top:6px;right:8px;height:24px;padding:0 8px;border-radius:6px;display:flex;align-items:center;gap:5px;color:var(--mut);font-size:11px;cursor:pointer;border:none;background:transparent;font-family:inherit;z-index:2}
+.tog:hover{background:var(--hv);color:var(--fg)}
+.tog svg{transition:transform .2s ease}
+.atts{display:grid;grid-template-columns:repeat(auto-fill,88px);gap:8px;margin:2px 72px 8px 0;overflow:hidden;transition:max-height .22s ease}
+.att{aspect-ratio:1/1;border-radius:9px;border:1px solid var(--bd);background:linear-gradient(135deg,rgba(127,127,127,.18),rgba(127,127,127,.06))}
+.att.v{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:11px}
+.strip{display:none;align-items:center;gap:5px;margin:2px 72px 6px 0}
+.mini{width:28px;height:28px;border-radius:6px;border:1px solid var(--bd);background:linear-gradient(135deg,rgba(127,127,127,.2),rgba(127,127,127,.07));flex:none}
+.more{font-size:11px;color:var(--mut);padding:0 4px}
+.text{line-height:22px;font-size:14px;outline:none;overflow:hidden;position:relative;transition:max-height .22s ease;max-height:600px;padding-right:8px}
+.text p{margin:0}
+.text p::before{content:"+ ";color:var(--faint)}
+.caret{display:inline-block;width:1.5px;height:16px;background:var(--acc);vertical-align:-3px;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.round{width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.send{width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center}
+.foot{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;padding:8px 6px 0}
+/* A collapsed: last 3 lines, mini strip */
+.A.c .atts{display:none}
+.A.c .strip{display:flex}
+.A.c .text{max-height:66px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px)}
+.A.c .text .inner{transform:translateY(calc(66px - var(--h)))}
+.A .text .inner{transition:transform .22s ease}
+/* B: capped, scrolls */
+.B .atts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:64px;overflow-x:auto;scrollbar-width:none}
+.B .text{max-height:132px;overflow-y:auto;scrollbar-width:thin}
+.B .tog{display:none}
+/* C collapsed: one line */
+.C.c .atts,.C.c .text,.C.c .bar{display:none}
+.sum{display:none}
+.C.c .sum{display:flex;align-items:center;gap:8px;height:30px;cursor:pointer;color:var(--mut);font-size:13px;padding-right:80px}
+.C.c .sum b{color:var(--fg);font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:330px}
+.C.c .pill{padding:5px 10px}
+.pickrow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.pick{border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.pick[data-zeron-chosen]{border-color:var(--acc);color:var(--acc)}
+.note{font-size:11px;color:var(--faint);margin-top:8px;line-height:1.5}
+kbd{font-family:inherit;font-size:10px;border:1px solid var(--bd);border-radius:4px;padding:0 4px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="hint">Bấm A / B / C để đổi phương án trên cùng một nháp dài (10 tệp, 11 dòng). Bấm nút thu gọn ở góc phải trên của composer, gõ thêm (bấm "Gõ thêm 1 dòng"), xem phần transcript phía trên được trả lại bao nhiêu chỗ.</div>
+<div class="top">
+  <button class="seg on" data-o="A">A. Thu còn 3 dòng cuối</button>
+  <button class="seg" data-o="B">B. Giới hạn chiều cao, cuộn</button>
+  <button class="seg" data-o="C">C. Gập thành 1 dòng</button>
+  <span class="sp"></span>
+  <button class="seg" id="type">Gõ thêm 1 dòng</button>
+  <button class="seg" id="reset">Reset</button>
+</div>
+<p class="cost" id="cost"></p>
+<div class="stage">
+  <div class="transcript" id="tr"></div>
+  <div class="dock">
+    <div class="pill-wrap A" id="wrap">
+      <div class="pill">
+        <button class="tog" id="tog"><span id="toglbl">Thu gọn</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="sum" id="sum"><svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="2.5" width="10" height="9" rx="2" stroke="currentColor" fill="none" stroke-width="1.2"/><path d="M4.5 6h5M4.5 8.5h3" stroke="currentColor" stroke-width="1.2"/></svg><b id="sumtxt"></b><span id="sumcount"></span></div>
+        <div class="atts" id="atts"></div>
+        <div class="strip" id="strip"></div>
+        <div class="text" id="text"><div class="inner" id="inner"></div></div>
+        <div class="bar"><div class="round">+</div><div style="display:flex;gap:10px;align-items:center;color:var(--mut)">🎙<div class="send">↑</div></div></div>
+      </div>
+      <div class="foot"><span>🔒 Full access &nbsp; 📁 Ship the shop › main</span><span>✳ Opus 5.5 High</span></div>
+    </div>
+  </div>
+</div>
+<div class="pickrow">
+  <button class="pick" data-zeron-pick="R14A" data-zeron-group="R14" data-zeron-group-label="Thu gọn nháp dài" data-zeron-label="A: thu còn 3 dòng cuối + dải ảnh nhỏ">Chọn A</button>
+  <button class="pick" data-zeron-pick="R14B" data-zeron-group="R14" data-zeron-group-label="Thu gọn nháp dài" data-zeron-label="B: giới hạn chiều cao, tự cuộn">Chọn B</button>
+  <button class="pick" data-zeron-pick="R14C" data-zeron-group="R14" data-zeron-group-label="Thu gọn nháp dài" data-zeron-label="C: gập thành 1 dòng tóm tắt">Chọn C</button>
+</div>
+<div class="note">Mình chọn A: thu gọn mà vẫn gõ tiếp được ngay (3 dòng cuối là chỗ con trỏ đang đứng), ảnh còn thấy dưới dạng dải nhỏ "+6". Nút chỉ hiện khi nháp vượt 6 dòng hoặc có hơn 1 hàng tệp; gửi xong composer tự mở lại. Phím tắt đề xuất <kbd>⌘⇧↓</kbd> (tuỳ Reina).</div>
+<script>
+const COST={
+  A:'Nút "Thu gọn" ở góc composer. Gọn lại: chữ còn 3 dòng cuối (vẫn gõ được, mờ dần ở mép trên), 10 tệp thành dải ô nhỏ "+6". Giá: muốn sửa đoạn đầu phải mở ra.',
+  B:'Không có nút: composer luôn cao tối đa ~6 dòng và tự cuộn, tệp thành một hàng cuộn ngang. Giá: không bao giờ thấy hết nháp một lúc, cuộn lồng trong cuộn.',
+  C:'Nút gập cả composer thành 1 dòng "Nháp · 214 từ · 10 tệp". Gọn nhất. Giá: không gõ được khi đang gập, phải bấm mở trước.'};
+const LINES=['vào phần setup và kiểm tra lại cấu hình dev','khi đang để con trỏ ở composer rồi mở tab khác và quay lại bằng vuốt, con trỏ bị nhảy','icon của skill và command chưa thẳng hàng khi hiển thị','trang Tools nhiều chỗ lệch','appshot và quicktab không chạy','thiếu phím chuyển tab vòng tròn và kéo để chia đôi','cây thư mục kéo đổi độ rộng như sidebar','footer composer thiếu thời gian cache','long context quên mốc đã chọn','hai vòng ở footer cần thiết kế lại','khi nháp dài thì cần nút thu gọn'];
+let o='A',collapsed=false,lines=[...LINES];
+const $=id=>document.getElementById(id);
+function build(){
+  $('tr').innerHTML='';
+  for(let i=0;i<9;i++){const m=document.createElement('div');m.className='msg';
+    m.innerHTML=i%3===1?'<div class="tool">✓ Ran 2 commands · edited 1 file</div>':`<div class="ln" style="width:${70+((i*13)%25)}%"></div><div class="ln" style="width:${40+((i*29)%40)}%"></div>`;$('tr').appendChild(m)}
+  $('atts').innerHTML=Array.from({length:10},(_,i)=>`<div class="att${i===2||i===3?' v':''}">${i===2||i===3?'▶ video':''}</div>`).join('');
+  $('strip').innerHTML=Array.from({length:4},()=>'<div class="mini"></div>').join('')+'<span class="more">+6</span>';
+  $('inner').innerHTML=lines.map((l,i)=>`<p>${l}${i===lines.length-1?'<span class="caret"></span>':''}</p>`).join('');
+  const words=lines.join(' ').split(/\s+/).length;
+  $('sumtxt').textContent='Nháp: '+lines[0];$('sumcount').textContent=`· ${words} từ · 10 tệp`;
+  $('wrap').className='pill-wrap '+o+(collapsed?' c':'');
+  $('toglbl').textContent=collapsed?'Mở rộng':'Thu gọn';
+  $('tog').querySelector('svg').style.transform=collapsed?'rotate(180deg)':'';
+  $('cost').textContent=COST[o];
+  $('inner').style.setProperty('--h',$('inner').scrollHeight+'px');
+  if(o==='B'){$('text').scrollTop=1e5}
+}
+document.querySelectorAll('.seg[data-o]').forEach(b=>b.onclick=()=>{o=b.dataset.o;collapsed=false;document.querySelectorAll('.seg[data-o]').forEach(x=>x.classList.toggle('on',x===b));build()});
+$('tog').onclick=()=>{collapsed=!collapsed;build()};
+$('sum').onclick=()=>{collapsed=false;build()};
+$('type').onclick=()=>{if(o==='C'&&collapsed){collapsed=false}lines.push('thêm một dòng mới vừa gõ');build()};
+$('reset').onclick=()=>{collapsed=false;lines=[...LINES];build()};
+document.addEventListener('keydown',e=>{if(e.metaKey&&e.shiftKey&&e.key==='ArrowDown'){collapsed=!collapsed;build()}});
+build();
+</script>
+</body>
+</html>

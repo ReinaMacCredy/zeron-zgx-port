@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Deck và Activity</title>
+<style>
+:root{--bg:var(--background,#141416);--fg:var(--foreground,#ececef);--mut:var(--muted-foreground,#8d8d96);--card:var(--card,#1d1d21);--bd:var(--border,#2c2c32);--hov:var(--hover,#26262c);--acc:#6aa7ff;--warn:#e7b04a;--ok:#5cc58a;--font:var(--font-sans,-apple-system,BlinkMacSystemFont,"Inter",sans-serif)}
+@media (prefers-color-scheme: light){:root:not([data-theme=dark]){--bg:var(--background,#f4f4f6);--fg:var(--foreground,#1b1b1f);--mut:var(--muted-foreground,#6c6c75);--card:var(--card,#ffffff);--bd:var(--border,#e2e2e7);--hov:var(--hover,#ececf0)}}
+:root[data-theme=light]{--bg:#f4f4f6;--fg:#1b1b1f;--mut:#6c6c75;--card:#fff;--bd:#e2e2e7;--hov:#ececf0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 var(--font)}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--bd)}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}.seg button{background:none;border:0;color:var(--mut);padding:5px 12px;font:inherit;cursor:pointer}.seg button.on{background:var(--hov);color:var(--fg)}
+.hint{color:var(--mut);font-size:12px}
+.win{margin:16px;border:1px solid var(--bd);border-radius:12px;height:600px;display:flex;overflow:hidden;position:relative;background:var(--bg)}
+.rail{width:52px;border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:14px;color:var(--mut)}
+.rail div{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-size:13px;position:relative}.rail .on{background:var(--hov);color:var(--fg)}
+.badge{position:absolute;top:-3px;right:-4px;background:var(--acc);color:#fff;font-size:9px;border-radius:7px;padding:0 4px}
+.side{width:250px;border-right:1px solid var(--bd);padding:10px 8px;overflow:auto}
+.side h6{margin:12px 6px 4px;font-size:11px;color:var(--mut);font-weight:500}
+.row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:default}.row:hover{background:var(--hov)}.row .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .c{color:var(--mut);font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}.d-ask{background:var(--warn)}.d-run{background:var(--acc)}.d-done{background:var(--ok)}.d-idle{background:var(--bd)}
+.shelf{color:var(--mut);display:flex;gap:6px;padding:6px 8px;cursor:pointer}.shelf:hover{color:var(--fg)}
+.main{flex:1;display:flex;flex-direction:column;position:relative}
+.msgs{flex:1;padding:28px 60px;color:var(--mut)}.msgs p{margin:0 0 10px}.bar{height:9px;border-radius:5px;background:var(--hov);margin:8px 0}
+.dock{padding:0 60px 18px;position:relative}
+.comp{border:1px solid var(--bd);background:var(--card);border-radius:16px;padding:10px 12px;position:relative}
+.comp .in{color:var(--mut);height:40px}.comp .foot{display:flex;gap:10px;color:var(--mut);font-size:12px;align-items:center}.comp .foot .sp{flex:1}
+.send{width:26px;height:26px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:12px}
+.pillrow{display:flex;gap:6px;margin-bottom:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--card);border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer;color:var(--fg)}.pill:hover{background:var(--hov)}
+.tiles{display:inline-flex}.tile{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--card);margin-left:-5px;display:grid;place-items:center;font-size:8px;color:#fff;font-weight:600}.tile:first-child{margin-left:0}
+.tc{background:#d97757}.tx{background:#10a37f}.tg{background:#4285f4}
+.deckpill{position:absolute;left:50%;transform:translateX(-50%);top:-30px;z-index:2}
+.deck{border-bottom:1px solid var(--bd);margin:-10px -12px 10px;padding:8px 12px;display:none}.deck.open{display:block}
+.tabs{display:flex;gap:4px;margin-bottom:6px;align-items:center}.tabs span{padding:3px 9px;border-radius:7px;color:var(--mut);cursor:pointer;font-size:12px}.tabs span.on{background:var(--hov);color:var(--fg)}.tabs .x{margin-left:auto}
+.alert{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--warn) 14%,transparent);margin-bottom:6px;font-size:12px}.alert .sp{flex:1}.alert b{font-weight:500}
+.drow{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;font-size:12px}.drow:hover{background:var(--hov)}.drow .sp{flex:1}.drow .m{color:var(--mut)}
+.btn{border:1px solid var(--bd);border-radius:6px;padding:1px 8px;font-size:11px;background:var(--card);color:var(--fg);cursor:pointer}
+.page{flex:1;padding:28px 40px;overflow:auto}.page h2{margin:0 0 4px;font-size:18px}.page .sub{color:var(--mut);margin-bottom:16px}
+.banner{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:16px;display:flex;gap:8px;align-items:center}
+.note{margin:0 16px 8px;padding:10px 14px;border:1px solid var(--bd);border-radius:10px;font-size:12.5px}
+.note b{font-weight:600}.note .cost{color:var(--mut)}
+.strike{opacity:.4;text-decoration:line-through}
+.chev{color:var(--mut);cursor:pointer}
+</style></head><body>
+<div class="top">
+  <div class="seg" id="q"><button data-q="1" class="on">1. Deck và hàng pill</button><button data-q="2">2. Activity và Inbox</button></div>
+  <div class="seg" id="opt"><button data-o="A" class="on">A</button><button data-o="B">B</button><button data-o="C">C</button></div>
+  <div class="seg" id="th"><button data-t="dark" class="on">Tối</button><button data-t="light">Sáng</button></div>
+  <button class="btn" id="reset">Reset</button>
+  <span class="hint" id="hint"></span>
+</div>
+<div class="note" id="note"></div>
+<div class="win" id="win"></div>
+<script>
+const S={q:"1",o:"A",deck:false,tab:"sub",shelf:{},answered:false};
+const NOTES={
+"1A":["<b>A. Deck của họ, bỏ hàng pill.</b> Gập lại: một pill nổi trên composer, mỗi thứ đang chờ một glyph và số. Bấm: deck mở thành phần trên của composer, tab Subagents / Processes / Queue / Plan, alert (câu hỏi đang chờ) đứng đầu. Tile fan chỉ còn ở tab, dòng sidebar, Sidecar.","Mất: tile hãng trên pill, card trả lời có tab nhiều câu hỏi của mình, Stop từng dòng kiểu gpui. Được: bám upstream, merge sau này nhẹ."],
+"1B":["<b>B. Giữ hàng pill của mình ở trên, deck của họ ở dưới.</b> Pill Agents (tile hãng), ? Waiting, Shells như U17; deck chỉ còn Queue và Plan.","Hai chỗ cho cùng thứ (agent đang chạy hiện ở pill lẫn deck nếu không cắt deck): đúng kiểu 'nhiều cửa' Reina hay chê. Mỗi lần merge upstream phải gỡ lại deck."],
+"1C":["<b>C. Deck của họ, mang đồ của mình vào trong.</b> Một chỗ duy nhất là deck. Pill gập dùng tile hãng cho agent và '? 1 Waiting' của mình; mở ra, tab Waiting là card trả lời nhiều câu hỏi của U17, tab Subagents có Stop từng dòng.","Vẫn bám khung deck của họ (merge nhẹ hơn B), giữ thói quen U17. Tốn: ba chỗ vá nhỏ trên deck, phải giữ khi merge. Mình chọn C."],
+"2A":["<b>A. Chỉ Activity (của họ).</b> Sidebar bật view Activity: một danh sách chat cần Reina, cái mới về ở trên; Working / Asleep / Archived gập ở chân. Bỏ trang Inbox của U26; 'việc hôm nay' nằm ở trang Tasks.","Một cửa, upstream bảo trì, có Sleep/Wake. Mất: banner và mục Today's tasks của Inbox. Mình chọn A."],
+"2B":["<b>B. Chỉ Inbox (của mình, U26).</b> Trang Inbox trên rail: banner, Today, Today's tasks. Tắt view Activity của họ.","Giữ đúng gpui. Mất: Sleep, Stop waiting, shelf Working; phải chặn Activity mỗi lần merge."],
+"2C":["<b>C. Cả hai.</b> Activity ở sidebar cho chat; Inbox trên rail chỉ còn banner + Today's tasks (bỏ phần chat để khỏi trùng).","Hai cửa cho 'cái gì cần tôi': chat ở sidebar, việc ở trang. Rõ hơn B nhưng vẫn thêm một chỗ phải nhớ."]};
+const HINT={"1":"Bấm pill trên composer để mở deck, bấm tab, Esc hoặc bấm ra ngoài để gập.","2":"Bấm tiêu đề Working / Asleep / Archived ở chân sidebar để mở; bấm Inbox trên rail ở B, C."};
+function tiles(){return '<span class="tiles"><span class="tile tc">C</span><span class="tile tx">X</span><span class="tile tg">G</span></span>'}
+function sidebarChats(){return `<h6>Atlas</h6>
+<div class="row"><span class="dot d-ask"></span><span class="t">Ship the shop</span><span class="c">hỏi</span></div>
+<div class="row"><span class="dot d-run"></span><span class="t">Fix the build</span>${S.o==="A"&&S.q==="1"?"":tiles()}</div>
+<div class="row"><span class="dot d-done"></span><span class="t">Rename the API</span><span class="c">2m</span></div>
+<div class="row"><span class="dot d-idle"></span><span class="t">Docs for billing</span><span class="c">1h</span></div>
+<h6>Harbor</h6><div class="row"><span class="dot d-idle"></span><span class="t">Release notes</span><span class="c">3h</span></div>`}
+function activitySide(){const sh=(k,n,rows)=>`<div class="shelf" data-shelf="${k}">${S.shelf[k]?"▾":"▸"} ${n}</div>`+(S.shelf[k]?rows:"");
+return `<h6>Activity</h6>
+<div class="row"><span class="dot d-ask"></span><span class="t">Ship the shop</span><span class="c">vừa xong · hỏi</span></div>
+<div class="row"><span class="dot d-done"></span><span class="t">Rename the API</span><span class="c">2m</span></div>
+<div class="row"><span class="dot d-idle"></span><span class="t">Docs for billing</span><span class="c">1h</span></div>
+<div class="row"><span class="dot d-idle"></span><span class="t">Release notes</span><span class="c">3h</span></div>
+<div style="height:10px"></div>
+${sh("w","Working 2",`<div class="row"><span class="dot d-run"></span><span class="t">Fix the build</span>${tiles()}</div><div class="row"><span class="dot d-run"></span><span class="t">Run the tests</span><span class="c">chờ test</span><button class="btn">Stop waiting</button></div>`)}
+${sh("s","Asleep 1",`<div class="row"><span class="dot d-idle"></span><span class="t">Check the deploy</span><span class="c">dậy sau 40m</span></div>`)}
+${sh("a","Archived 12",`<div class="row"><span class="dot d-idle"></span><span class="t">Old spike</span><span class="c">5d</span></div>`)}`}
+function deckInner(){const our=S.o==="C";const tabs=[["ask",our?"Waiting 1":null],["sub","Subagents 3"],["proc","Processes 1"],["queue","Queue 1"],["plan","Plan"]].filter(t=>t[1]);
+let body="";
+if(S.tab==="ask"&&our){body=`<div class="drow"><b>Ship the shop</b><span class="m">hỏi: Dùng Stripe hay Paddle?</span></div><div class="drow"><button class="btn">Stripe</button><button class="btn">Paddle</button><span class="sp"></span><span class="m">trả lời ở đây, không nhảy sang thread</span></div>`}
+else if(S.tab==="sub"){body=["Explore the API","Write the tests","Review the diff"].map((n,i)=>`<div class="drow">${our?`<span class="tile ${["tc","tx","tg"][i]}">${"CXG"[i]}</span>`:'<span class="dot d-run"></span>'}<span>${n}</span><span class="sp"></span><span class="m">${["12k tok","4k tok","đang chạy"][i]}</span>${our?'<button class="btn">Stop</button>':""}</div>`).join("")}
+else if(S.tab==="proc"){body=`<div class="drow"><span class="dot d-run"></span><span>cargo test --workspace</span><span class="sp"></span><span class="m">3m</span><button class="btn">Stop</button></div>`}
+else if(S.tab==="queue"){body=`<div class="drow"><span class="m">1.</span><span>Then update the changelog</span><span class="sp"></span><button class="btn">Steer</button></div>`}
+else body=`<div class="drow">☐ Split the module</div><div class="drow">☑ Add the fixture</div>`;
+const alert=!our&&!S.answered?`<div class="alert">? <b>Ship the shop</b> hỏi: Dùng Stripe hay Paddle?<span class="sp"></span><button class="btn" id="ans">Trả lời</button><button class="btn" id="dis">✕</button></div>`:"";
+return alert+`<div class="tabs">${tabs.map(t=>`<span data-tab="${t[0]}" class="${S.tab===t[0]?"on":""}">${t[1]}</span>`).join("")}<span class="x chev" id="fold">⌄</span></div>`+body}
+function composer(){const o=S.o;let above="",pill="";
+if(o==="B"){above=`<div class="pillrow"><span class="pill">${tiles()} Agents 3</span><span class="pill" style="color:var(--warn)">? 1 Waiting</span><span class="pill">▸ 1 shell</span></div>`}
+if(!S.deck&&o!=="B"){pill=`<span class="pill deckpill" id="dp">${o==="C"?tiles()+" 3 · <span style='color:var(--warn)'>? 1</span> · ▸ 1":"◎ 3 · ? 1 · ▸ 1 · ≡ 1"}</span>`}
+if(!S.deck&&o==="B"){pill=`<span class="pill deckpill" id="dp">≡ 1 · ☐ Plan</span>`}
+return `<div class="dock">${above}<div class="comp">${pill}<div class="deck ${S.deck?"open":""}">${S.deck?deckInner():""}</div><div class="in">Ask anything, @ to mention…</div><div class="foot"><span>＋</span><span>🔒 Full access</span><span>▭ MacBook › atlas › main</span><span class="sp"></span><span>Mock 1 Medium</span><span class="send">↑</span></div></div></div>`}
+function chat(){return `<div class="main"><div class="msgs"><p>Fix the build</p><div class="bar" style="width:70%"></div><div class="bar" style="width:55%"></div><div class="bar" style="width:62%"></div></div>${composer()}</div>`}
+function inboxPage(){const trimmed=S.o==="C";return `<div class="main"><div class="page"><h2>Inbox</h2><div class="sub">Hôm nay</div>
+<div class="banner">? 1 câu hỏi đang chờ, 2 chat vừa xong <span style="flex:1"></span><button class="btn">Xem</button></div>
+${trimmed?"":`<h6 style="color:var(--mut);margin:0 0 6px">Chat</h6><div class="row"><span class="dot d-ask"></span><span class="t">Ship the shop</span></div><div class="row"><span class="dot d-done"></span><span class="t">Rename the API</span></div>`}
+<h6 style="color:var(--mut);margin:14px 0 6px">Today's tasks</h6><div class="row">☐ <span class="t">Send the invoice</span></div><div class="row">☐ <span class="t">Review the PR</span></div></div></div>`}
+let page="chat";
+function render(){document.documentElement.dataset.theme=S.t||"dark";const k=S.q+S.o;
+document.getElementById("note").innerHTML=NOTES[k][0]+'<br><span class="cost">'+NOTES[k][1]+"</span>";
+document.getElementById("hint").textContent=HINT[S.q];
+const inboxOn=S.q==="2"&&S.o!=="A";
+const rail=`<div class="rail"><div>✎</div>${inboxOn?`<div class="${page==="inbox"?"on":""}" id="ri">✉<span class="badge">1</span></div>`:""}<div>☰</div><div>⚙</div><div class="${page==="chat"?"on":""}" id="rc">💬</div></div>`;
+const side=`<div class="side">${S.q==="2"&&S.o!=="B"?activitySide():sidebarChats()}</div>`;
+document.getElementById("win").innerHTML=rail+side+(page==="inbox"&&inboxOn?inboxPage():chat());}
+function seg(id,key,attr){document.getElementById(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset[attr];[...document.getElementById(id).children].forEach(x=>x.classList.toggle("on",x===b));if(key!=="t"){S.deck=false;S.tab=S.o==="C"?"ask":"sub";page="chat"}render()}}
+seg("q","q","q");seg("opt","o","o");seg("th","t","t");
+document.getElementById("win").addEventListener("click",e=>{const t=e.target;
+if(t.closest("#dp")){S.deck=true;S.tab=S.o==="C"?"ask":(S.o==="B"?"queue":"sub");render();return}
+if(t.closest("#fold")){S.deck=false;render();return}
+const tb=t.closest("[data-tab]");if(tb){S.tab=tb.dataset.tab;render();return}
+if(t.closest("#ans")){S.answered=true;render();return}if(t.closest("#dis")){S.answered=true;render();return}
+const sh=t.closest("[data-shelf]");if(sh){S.shelf[sh.dataset.shelf]=!S.shelf[sh.dataset.shelf];render();return}
+if(t.closest("#ri")){page="inbox";render();return}if(t.closest("#rc")){page="chat";render();return}
+if(S.deck&&!t.closest(".comp")){S.deck=false;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.deck){S.deck=false;render()}});
+document.getElementById("reset").onclick=()=>{S.deck=false;S.shelf={};S.answered=false;page="chat";render()};
+render();
+</script></body></html>

@@ -1,0 +1,128 @@
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-sync` (lib) generated 2 warnings
+warning: unused import: `IpAddr`
+ --> crates/preview/src/discovery.rs:7:11
+  |
+7 |     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+  |           ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/preview/src/mux.rs:368:34
+    |
+368 | ...                   .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |                        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+368 -                                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+368 +                                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |
+
+warning: `zeron-preview` (lib) generated 2 warnings (run `cargo fix --lib -p zeron-preview` to apply 2 suggestions)
+warning: unused doc comment
+    --> crates/engine/src/sessions.rs:7414:1
+     |
+7414 | / /// Test-only instrumentation: how often `drive_run`'s coalesced commit branch
+7415 | | /// fires. The sink-dirty regression test proves the branch ticks once per
+7416 | | /// commit window instead of spinning on a deadline left in the past.
+7417 | | /// Thread-local so parallel tests' runs can't bleed into the count: the
+7418 | | /// test's current-thread runtime runs its spawned `drive_run` on its own
+7419 | | /// thread.
+     | |_----------^
+     |   |
+     |   rustdoc does not generate documentation for macro invocations
+     |
+     = help: to document an item produced by a macro, the macro must produce the documentation as part of its expansion
+     = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/engine/src/computer/frame_route.rs:41:14
+   |
+41 |             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+41 -             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+41 +             .try_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/engine/src/computer/tools/tests/ref_tokens.rs:385:18
+    |
+385 |                 .fetch_update(
+    |                  ^^^^^^^^^^^^
+    |
+help: replace the use of the deprecated method
+    |
+385 -                 .fetch_update(
+385 +                 .try_update(
+    |
+
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `zeron-engine` (lib test) generated 4 warnings (run `cargo fix --lib -p zeron-engine --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running unittests src/lib.rs (target/debug/deps/zeron_engine-1a5266fe7a3f41a0)
+
+running 30 tests
+test computer::js_tool::tests::a_long_action_list_stays_within_the_doc_summary_limit ... ok
+test computer::js_tool::tests::a_tab_in_the_users_chrome_attaches_through_the_profile_route_and_opens_in_the_background ... ok
+test computer::js_tool::tests::a_refusal_from_the_pipeline_surfaces_as_a_thrown_error_with_its_message ... ok
+test computer::js_tool::tests::a_refused_browser_call_throws_its_refusal_instead_of_continuing ... ok
+test computer::js_tool::tests::a_mid_line_redeclaration_after_a_semicolon_is_reassigned_too ... ok
+test computer::js_tool::tests::a_script_error_is_one_line_that_names_the_scripts_own_line ... ok
+test computer::js_tool::tests::a_successful_result_leads_with_a_short_action_summary_and_has_no_structured_content ... ok
+test computer::js_tool::tests::a_failed_top_level_declaration_leaves_its_name_usable ... ok
+test computer::js_tool::tests::a_native_error_throws_its_code_and_message_without_typed_tool_guidance ... ok
+test computer::js_tool::tests::an_isolated_tab_binds_with_the_prepared_pid ... ok
+test computer::js_tool::tests::a_type_text_readback_warning_reaches_the_script_output ... ok
+test computer::js_tool::tests::an_action_the_driver_refuses_throws_instead_of_passing_silently ... ok
+test computer::js_tool::tests::a_dialog_over_the_bound_window_is_named_in_its_state ... ok
+test computer::js_tool::tests::only_top_level_declarations_become_var ... ok
+test computer::js_tool::tests::an_unchanged_window_still_returns_its_screenshot ... ok
+test computer::js_tool::tests::ending_a_script_with_getaxstate_prints_the_state_once ... ok
+test computer::js_tool::tests::every_cua_action_is_one_typed_tool_call_bound_to_the_visible_window ... ok
+test computer::js_tool::tests::get_app_by_name_refuses_when_several_instances_run ... ok
+test computer::js_tool::tests::list_windows_reports_pids_and_narrows_by_app_or_pid ... ok
+test computer::js_tool::tests::templates_and_comments_do_not_hide_or_fake_declarations ... ok
+test computer::js_tool::tests::bindings_persist_between_calls_in_one_chat_and_not_across_chats ... ok
+test computer::js_tool::tests::screenshots_reach_the_result_as_images_and_set_the_coordinate_frame ... ok
+test computer::js_tool::tests::redeclaring_a_top_level_binding_in_a_later_call_reassigns_it ... ok
+test computer::js_tool::tests::the_first_successful_call_in_a_chat_carries_the_api_documentation_once ... ok
+test computer::js_tool::tests::get_app_by_path_binds_the_running_copy_at_that_path_and_never_launches_one ... ok
+test computer::js_tool::tests::running_chromium_browsers_without_page_access_are_explained_in_the_state ... ok
+test computer::js_tool::tests::set_timeout_resolves_an_awaited_pause_like_node ... ok
+test computer::js_tool::tests::a_runaway_script_stops_at_its_timeout ... ok
+test computer::js_tool::tests::time_spent_in_the_engine_does_not_count_against_the_script_timeout ... ok
+test computer::js_tool::tests::get_app_waits_for_a_window_that_opens_after_launch_but_not_for_a_hidden_app ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 2529 filtered out; finished in 1.02s
+

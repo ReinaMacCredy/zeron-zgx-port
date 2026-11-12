@@ -1,0 +1,18 @@
+launch: building and opening Zeron Beta Dev 74 (port 49874); log /Users/reinamaccredy/Code/zeron-fork/target/zgx-dev74/launch.log
+launch: Zeron Beta Dev 74 15s: 
+launch: Zeron Beta Dev 74 30s: 
+launch: Zeron Beta Dev 74 45s: 
+launch: Zeron Beta Dev 74 60s: gc: no crate over 8G in /Users/reinamaccredy/Code/zeron-fork/target/debug
+launch: Zeron Beta Dev 74 75s:    Compiling zeron-ui v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/ui)
+launch: Zeron Beta Dev 74 90s:    Compiling zeron-ui v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/ui)
+launch: Zeron Beta Dev 74 105s:    Compiling zeron-ui v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/ui)
+launch: Zeron Beta Dev 74 120s:     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+launch: Zeron Beta Dev 74 135s: note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+{
+  "label": "Zeron Beta Dev 74",
+  "pid": 4992,
+  "port": 49874,
+  "root": "/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev74",
+  "log": "/Users/reinamaccredy/Code/zeron-fork/target/zgx-dev74/launch.log",
+  "bundleId": null
+}

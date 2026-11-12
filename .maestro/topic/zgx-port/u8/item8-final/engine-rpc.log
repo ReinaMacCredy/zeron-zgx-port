@@ -1,0 +1,150 @@
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-sync` (lib) generated 2 warnings
+warning: unused import: `IpAddr`
+ --> crates/preview/src/discovery.rs:7:11
+  |
+7 |     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+  |           ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/preview/src/mux.rs:368:34
+    |
+368 | ...                   .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |                        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+368 -                                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+368 +                                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |
+
+warning: `zeron-preview` (lib) generated 2 warnings (run `cargo fix --lib -p zeron-preview` to apply 2 suggestions)
+warning: unused doc comment
+    --> crates/engine/src/sessions.rs:7414:1
+     |
+7414 | / /// Test-only instrumentation: how often `drive_run`'s coalesced commit branch
+7415 | | /// fires. The sink-dirty regression test proves the branch ticks once per
+7416 | | /// commit window instead of spinning on a deadline left in the past.
+7417 | | /// Thread-local so parallel tests' runs can't bleed into the count: the
+7418 | | /// test's current-thread runtime runs its spawned `drive_run` on its own
+7419 | | /// thread.
+     | |_----------^
+     |   |
+     |   rustdoc does not generate documentation for macro invocations
+     |
+     = help: to document an item produced by a macro, the macro must produce the documentation as part of its expansion
+     = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/engine/src/computer/frame_route.rs:41:14
+   |
+41 |             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+41 -             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+41 +             .try_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/engine/src/computer/tools/tests/ref_tokens.rs:385:18
+    |
+385 |                 .fetch_update(
+    |                  ^^^^^^^^^^^^
+    |
+help: replace the use of the deprecated method
+    |
+385 -                 .fetch_update(
+385 +                 .try_update(
+    |
+
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `zeron-engine` (lib test) generated 4 warnings (run `cargo fix --lib -p zeron-engine --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.53s
+     Running unittests src/lib.rs (target/debug/deps/zeron_engine-1a5266fe7a3f41a0)
+
+running 52 tests
+test rpc::context_usage_tests::context_only_commits_reach_remote_watch_and_reconnect ... ok
+test rpc::context_usage_tests::reopening_rearms_history_for_previously_live_text ... ok
+test rpc::context_usage_tests::replay_cutoff_travels_with_coalesced_backfill_and_live_content ... ok
+test rpc::tasks::tests::a_dependency_is_a_known_task_other_than_itself_and_closes_no_cycle ... ok
+test rpc::tasks::tests::an_unstarted_step_above_a_running_one_may_drop_below_it ... ok
+test rpc::tasks::tests::only_the_moved_step_gets_a_new_key ... ok
+test rpc::context_usage_tests::replay_preserves_each_watchers_opening_cutoff_without_consuming_live_text ... ok
+test rpc::tasks::tests::started_steps_keep_their_place ... ok
+test rpc::tasks::tests::the_order_lists_every_step_once ... ok
+test rpc::tasks::tests::the_reads_block_marks_other_projects_and_working_chats ... ok
+test rpc::context_usage_tests::replay_metadata_and_backfill_leave_interleaved_local_content_live ... ok
+test rpc::tests::agent_account_params_accept_ui_shape ... ok
+test rpc::agent_gate::tests::an_agent_cannot_raise_a_chats_config ... ok
+test rpc::tests::antigravity_disable_does_not_launch_the_server ... ok
+test rpc::agent_gate::tests::an_agents_new_chat_never_has_more_access_than_its_own ... ok
+test rpc::agent_gate::tests::only_a_full_access_agent_approves_another_chats_request ... ok
+test rpc::agent_gate::tests::an_agents_run_runs_as_the_chat_is_set ... ok
+test rpc::agent_gate::tests::the_sender_label_cannot_be_forged ... ok
+test rpc::tests::create_thread_params_refuse_an_unknown_harness_or_reasoning_level ... ok
+test rpc::tests::chat_image_folders_fail_closed ... ok
+test rpc::tests::dropping_a_spawned_rpc_capture_cancels_its_task ... ok
+test rpc::agent_gate::tests::an_agents_tools_follow_its_access_and_the_switches ... ok
+test rpc::tests::engine_info_advertises_source_control_through_the_wire ... ok
+test rpc::tests::forward_deadlines_are_tiered_and_bounded ... ok
+test rpc::tests::chats_created_by_a_voice_orchestrator_are_top_level ... ok
+test rpc::tests::a_commit_sha_that_is_a_git_option_never_reaches_git ... ok
+test rpc::tests::generate_commit_message_reads_the_staged_change_and_replies_through_the_wire ... ok
+test rpc::tests::an_agent_that_starts_while_a_git_action_waits_for_the_lock_still_blocks_it ... ok
+test rpc::tests::explicit_install_rpc_verifies_archive_and_refreshes_descriptors ... ok
+test rpc::tests::installer_rpc_npm ... ignored, downloads the official npm package into an isolated temporary prefix
+test rpc::tests::get_working_tree_reads_space_checkouts_only_and_survives_the_wire ... ok
+test rpc::tests::list_models_force_is_optional_and_backward_compatible ... ok
+test rpc::tests::local_device_is_not_forwardable ... ok
+test rpc::tests::local_opening_tail_arrives_before_full_mirror_and_keeps_all_history ... ok
+test rpc::tests::open_terminal_cwd_prefers_explicit_then_chat_then_space_then_home ... ok
+test rpc::tests::pull_request_errors_are_stable_and_sanitized ... ok
+test rpc::tests::sidebar_preferences_mutation_accepts_desktop_wire_shape ... ok
+test rpc::tests::checkout_diffs_run_on_their_own_task_for_every_mode ... ok
+test rpc::tests::tool_file_paths_keep_workspace_activity_only ... ok
+test rpc::tests::voice_origin_uses_normal_remote_routing ... ok
+test rpc::tests::voice_owner_is_shared_across_services_and_shutdown_retires_it ... ok
+test rpc::tests::a_project_in_a_subfolder_keeps_whole_repository_writes_out_of_the_rest ... ok
+test rpc::tests::installer_rpc_missing ... ok
+test rpc::tests::installer_rpc_failure ... ok
+test rpc::tests::installer_rpc_cancel ... ok
+test rpc::tests::installer_rpc_success ... ok
+test rpc::tests::a_git_action_behind_a_long_one_is_refused_instead_of_waiting_out_its_timeout ... ok
+test rpc::tests::discard_and_stash_run_by_revision_and_oid_behind_the_busy_policy ... ok
+test rpc::tests::sync_branch_checks_the_head_and_the_busy_policy_and_replies_through_the_wire ... ok
+test rpc::tests::commit_detail_writes_follow_the_revision_and_the_busy_policy ... ok
+test rpc::tests::working_tree_actions_check_the_revision_the_target_and_the_busy_policy ... ok
+test rpc::voice_chat::tests::calls_reuse_the_hosts_chat_and_rotate_a_long_transcript_keeping_the_thread ... ok
+
+test result: ok. 51 passed; 0 failed; 1 ignored; 0 measured; 2507 filtered out; finished in 16.09s
+

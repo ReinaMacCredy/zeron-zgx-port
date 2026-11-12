@@ -1,0 +1,354 @@
+FAIL Settings → Appshots says what each permission needs, and nothing once granted (ui/tests/appshots.test.luau)
+     ui/tests/appshots.test.luau:132: expected false to be true
+FAIL Settings → Appshots records a new shortcut, and Escape keeps the old one (ui/tests/appshots.test.luau)
+     ui/tests/appshots.test.luau:159: expected "ctrl+shift+k" to be "shift+cmd+k"
+warning: screens/panel/browser_suggest.luau:808: design lint: `mx = 12` hard-codes a spacing. Use a theme token, so it follows the theme and stays on the design system's scale. "$space.3" is exactly this in the current theme: `mx = "$space.3"`. If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `mx = ui.raw(12, "why")`.
+warning: screens/panel/browser_suggest.luau:809: design lint: `p = 4` hard-codes a spacing. Use a theme token, so it follows the theme and stays on the design system's scale. "$space.1" is exactly this in the current theme: `p = "$space.1"`. If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `p = ui.raw(4, "why")`.
+warning: screens/panel/browser_suggest.luau:786: design lint: `rounded_br = 14` hard-codes a corner radius. Use a theme token, so it follows the theme and stays on the design system's scale. The nearest is "$radius.xl" (12). If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `rounded_br = ui.raw(14, "why")`.
+FAIL a chat's footer says where it works and opens its own branch list, not the new chat's picker (ui/tests/chat_actions.test.luau)
+     ui/tests/chat_actions.test.luau:934: nothing matches `#composer-place-label`
+warning: ds/user_message.luau:210: design lint: `rounded = 1` hard-codes a corner radius. Use a theme token, so it follows the theme and stays on the design system's scale. The nearest is "$radius.sm" (4). If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `rounded = ui.raw(1, "why")`.
+ok   annotations: the pill's Add to chat takes a comment, and the prompt carries both in Zeron's block (850 ms)
+warning: ds/user_message.luau:210: design lint: `rounded = 1` hard-codes a corner radius. Use a theme token, so it follows the theme and stays on the design system's scale. The nearest is "$radius.sm" (4). If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `rounded = ui.raw(1, "why")`.
+FAIL compaction: the ring's card: the plan's section and dot, why Compact context can't, the idle line (ui/tests/chat_compaction.test.luau)
+     ui/tests/chat_compaction.test.luau:334: expected false to be true
+ok   compaction: Find finds a compaction by its label's words (344 ms)
+ok   compaction: a /context card: its bar's legend with the buffer and what is free, and its actions (341 ms)
+FAIL compaction: a copy compacting in the background shows its clock in the footer, then why it waits (ui/tests/chat_compaction.test.luau)
+     ui/tests/chat_compaction.test.luau:397: nothing matches `#composer-copy-chip`
+ok   Escape lets go of files carried over the chat (232 ms)
+ok   the pointer back over the chat lets go of files carried over it (231 ms)
+ok   files carried with no word of them for a while are let go of (228 ms)
+FAIL a draft whose last word is a trigger nothing matches still sends on Enter (ui/tests/chat_invocations.test.luau)
+     ui/tests/chat_invocations.test.luau:102: expected false to be true
+ok   Zeron's own commands end the `/` list, named clear of the agent's, and only a chat's in a chat (348 ms)
+ok   one of Zeron's own picked runs at once, its token gone and the rest kept; a draft of only it runs as it's sent (272 ms)
+ok   every one of Zeron's own runs from the chat page without an error (1583 ms)
+FAIL a second use of a picked token opens its menu; the picked one stays quiet (ui/tests/chat_invocations.test.luau)
+     ui/tests/chat_invocations.test.luau:187: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the catalog: rows flagged plain go in as words, blocked ones won't go, terminal ones are tagged (ui/tests/chat_invocations.test.luau)
+     ui/tests/chat_invocations.test.luau:200: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the catalog: Zeron's own rows stay after the agent's (ui/tests/chat_invocations.test.luau)
+     ui/tests/chat_invocations.test.luau:230: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the catalog: rows wait behind a skeleton only with none to show, and an empty list says so by mode (ui/tests/chat_invocations.test.luau)
+     ui/tests/chat_invocations.test.luau:241: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the catalog: a list that failed says so over what came, by the list's kind (ui/tests/chat_invocations.test.luau)
+     ui/tests/chat_invocations.test.luau:272: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the catalog: why neither list came is said in gpui's words (ui/tests/chat_invocations.test.luau)
+     ui/tests/chat_invocations.test.luau:295: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the catalog: warm prefetch reads once 400 ms after the identity changes, not with a token open (ui/tests/chat_invocations.test.luau)
+     ui/tests/chat_invocations.test.luau:318: expected 0 to be 1
+ok   relative, absolute and file:// links resolve inside the project, with their line (0 ms)
+ok   paths decode once; unsafe decodes never resolve (0 ms)
+ok   every line form opens at its first line; zero and backwards aren't links (0 ms)
+FAIL the shells pill is shells alone, as the Sidecar's list, and an agent is no shell (ui/tests/chat_pills.test.luau)
+     ui/tests/chat_pills.test.luau:290: expected true to be false
+FAIL a device that can't stop a shell offers no Stop, and still lists it (ui/tests/chat_pills.test.luau)
+     ui/tests/chat_pills.test.luau:300: expected true to be false
+warning: ds/agent_fan.luau:49: design lint: `color = "#26251e"` hard-codes a colour. Use a theme token, so it follows the theme and stays on the design system's scale. The nearest is "$palette.gray.950" (#252527). If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `color = ui.raw("#26251e", "why")`.
+ok   a drill-in follows its run: tokens, state and Stop live, and its leaving clears it (659 ms)
+warning: ds/agent_fan.luau:49: design lint: `color = "#26251e"` hard-codes a colour. Use a theme token, so it follows the theme and stays on the design system's scale. The nearest is "$palette.gray.950" (#252527). If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `color = ui.raw("#26251e", "why")`.
+FAIL @ tasks: open tasks listed under Tasks, done ones left out with no query (ui/tests/chat_task_mentions.test.luau)
+     ui/tests/chat_task_mentions.test.luau:21: no state named `tasks.list`
+FAIL @task scope: only tasks, past the space, done ones too, and Enter puts the task's link in the draft (ui/tests/chat_task_mentions.test.luau)
+     ui/tests/chat_task_mentions.test.luau:21: no state named `tasks.list`
+FAIL @ tasks: a title's brackets are escaped in its link (ui/tests/chat_task_mentions.test.luau)
+     ui/tests/chat_task_mentions.test.luau:21: no state named `tasks.list`
+FAIL @ tasks: a title holding a mention lists and links by its words alone (ui/tests/chat_task_mentions.test.luau)
+     ui/tests/chat_task_mentions.test.luau:21: no state named `tasks.list`
+ok   Stop on a background process asks its host, says Stopping, and says when it couldn't (285 ms)
+ok   a shell's Stop that fails gives its Stop back and says so (285 ms)
+ok   a background process outlives the turn: its pill stays as the turn ends (328 ms)
+FAIL @ threads: listed under Threads, the open chat and another device's left out (ui/tests/chat_thread_mentions.test.luau)
+     ui/tests/chat_thread_mentions.test.luau:17: expected false to be true
+FAIL @ threads: searched as typed, by title or the start of its id (ui/tests/chat_thread_mentions.test.luau)
+     ui/tests/chat_thread_mentions.test.luau:34: expected false to be true
+FAIL @ threads: Enter takes the lit thread: its token goes, its chip comes, and it's sent as the chat link (ui/tests/chat_thread_mentions.test.luau)
+     ui/tests/chat_thread_mentions.test.luau:44: expected false to be true
+FAIL @ threads: Tab takes it too, and the arrows reach the files below (ui/tests/chat_thread_mentions.test.luau)
+     ui/tests/chat_thread_mentions.test.luau:67: expected true to be false
+ok   @ threads: the open chat can't be mentioned, dropped or typed (256 ms)
+ok   threads: Started thread names the thread as it's listed, and Open opens it in this chat's panel (313 ms)
+ok   threads: a delegate says its harness, role and model, route, and how it stands in words (278 ms)
+FAIL threads: spawn cards say their tag and state, and open their subagent (ui/tests/chat_threads.test.luau)
+     ui/tests/chat_threads.test.luau:63: expected "watch_device:,open:s1,open_subagent:s1:s1--sub--1" to contain "lane:s1:subagent:s1--sub--1"
+ok   threads: a message to another chat reads its state in words: on its way, sent, failed (281 ms)
+ok   threads: a native route is the delegate chip on the chat's own agent, its badge, nothing to open (295 ms)
+ok   threads: a peer's message is prose under From, a wake a line with Open subagent, a self-sent turn Auto-continue (288 ms)
+FAIL threads: a spawn and delegates bound after their cards are built open, and the limited one gets its card (ui/tests/chat_threads.test.luau)
+     ui/tests/chat_threads.test.luau:172: expected "watch_device:,open:s1,open_subagent:s1:s1--sub--1" to contain "lane:s1:subagent:s1--sub--1"
+ok   threads: a thread an agent started gets its limit card under its group (257 ms)
+ok   a new chat names the project's current branch, read from git where it is (2055 ms)
+FAIL another device brings its projects and their branches (ui/tests/chat_where.test.luau)
+     ui/tests/chat_where.test.luau:43: nothing matches `role:button "Device"`
+FAIL a device out of reach shows why, and can't be picked (ui/tests/chat_where.test.luau)
+     ui/tests/chat_where.test.luau:122: nothing matches `role:button "Device"`
+ok   the branch search filters the branches (244 ms)
+FAIL a send in a new worktree goes off the chosen ref (ui/tests/chat_where.test.luau)
+     ui/tests/chat_where.test.luau:43: `role:button "Checkout"` doesn't show: @548 button "Checkout" 278,518 270x28 hidden (open what holds it first)
+FAIL a folder with no git runs in place, though a worktree was picked (ui/tests/chat_where.test.luau)
+     ui/tests/chat_where.test.luau:43: nothing matches `role:button "Checkout"`
+FAIL a worktree picked waits out a folder with no git for the next repository (ui/tests/chat_where.test.luau)
+     ui/tests/chat_where.test.luau:43: nothing matches `role:button "Checkout"`
+FAIL a local checkout of a ref with its own worktree runs there (ui/tests/chat_where.test.luau)
+     ui/tests/chat_where.test.luau:43: nothing matches `role:button "Checkout"`
+FAIL a send on another device's project goes to that project there (ui/tests/chat_where.test.luau)
+     ui/tests/chat_where.test.luau:43: nothing matches `role:button "Device"`
+FAIL no project: made on the device chosen, no ref (ui/tests/chat_where.test.luau)
+     ui/tests/chat_where.test.luau:211: nothing matches `role:button "Project"`
+FAIL picking a device leaves the panel open, on to its project (ui/tests/chat_where.test.luau)
+     ui/tests/chat_where.test.luau:43: nothing matches `role:button "Device"`
+ok   the device comes first: on top of the panel, and first on the chip (356 ms)
+FAIL Cloud is offered for a project it can open, and only while it's on (ui/tests/chat_where_cloud.test.luau)
+     ui/tests/chat_where_cloud.test.luau:33: nothing matches `role:button "Device"`
+FAIL on Cloud, the branches are GitHub's and there's no checkout to choose (ui/tests/chat_where_cloud.test.luau)
+     ui/tests/chat_where_cloud.test.luau:33: nothing matches `role:button "Device"`
+FAIL a send on Cloud makes the chat there and runs it in its machine's checkout (ui/tests/chat_where_cloud.test.luau)
+     ui/tests/chat_where_cloud.test.luau:33: nothing matches `role:button "Device"`
+FAIL Cloud turned off while picked falls back to the project's device (ui/tests/chat_where_cloud.test.luau)
+     ui/tests/chat_where_cloud.test.luau:33: nothing matches `role:button "Device"`
+ok   working row: the live rate shows beside the clock and goes when it stops (239 ms)
+ok   working row: consulting its advisor (296 ms)
+ok   working row: a remote chat whose sync stalled says Queued, as gpui's (232 ms)
+FAIL footer: no chip and no pull request's place on a project with no git, the ring and terminal kept (ui/tests/chat_working_row.test.luau)
+     ui/tests/chat_working_row.test.luau:58: expected false to be true
+ok   working row: what a send waits on, no rate and no clock meanwhile (504 ms)
+FAIL footer: the chip after the branch, the terminal toggle at the end (ui/tests/chat_working_row.test.luau)
+     ui/tests/chat_working_row.test.luau:98: nothing matches `#session-stats-label`
+ok   Cloud and Billing are listed only while the account has Cloud (373 ms)
+ok   Cloud shows its usage, GitHub and the repositories it can open (352 ms)
+ok   another range asks for its days (291 ms)
+FAIL Shift+Tab in the draft flips plan, not the window's focus (ui/tests/composer_habits.test.luau)
+     ui/tests/composer_habits.test.luau:30: nothing matches `#composer-plan`
+ok   a prediction shows on an empty draft and after what it starts with, and Tab takes it (250 ms)
+ok   a draft the prediction doesn't start with shows none, and Tab leaves it (250 ms)
+FAIL a stopped turn offers Resume with an empty draft, and it sends the words Zeron's does (ui/tests/composer_habits.test.luau)
+     ui/tests/composer_habits.test.luau:67: expected false to be true
+ok   words typed over a stopped turn take Resume's place (258 ms)
+warning: ds/button.luau:111: design lint: `px = 12` hard-codes a spacing. Use a theme token, so it follows the theme and stays on the design system's scale. "$space.3" is exactly this in the current theme: `px = "$space.3"`. If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `px = ui.raw(12, "why")`.
+ok   a limit says who and when, and waiting says something else (257 ms)
+FAIL Resume sends its words over a stray space in the draft (ui/tests/composer_habits.test.luau)
+     ui/tests/composer_habits.test.luau:126: nothing matches `#composer-resume`
+FAIL a pick is the only thing that moves a chat, and the row it's on already moves nothing (ui/tests/composer_habits.test.luau)
+     ui/tests/composer_habits.test.luau:135: nothing matches `#composer-session-branch`
+FAIL a branch with no worktree says so under its list, which stays open, and moves nothing (ui/tests/composer_habits.test.luau)
+     ui/tests/composer_habits.test.luau:156: nothing matches `#composer-session-branch`
+FAIL a short draft folds back to one line where the chips' words have folded (ui/tests/composer_habits.test.luau)
+     ui/tests/composer_habits.test.luau:186: expected false to be true
+FAIL with no project chosen / and @ resolve and /model takes no turn (ui/tests/composer_habits.test.luau)
+     ui/tests/composer_habits.test.luau:203: expected false to be true
+ok   a new chat with nowhere to start keeps its draft and chips (248 ms)
+ok   a file over the limit on another device is refused with its name, and the draft stays (244 ms)
+ok   out of Cloud credits a send keeps the draft (247 ms)
+FAIL a notice that moves on stays one row of the alerts (ui/tests/composer_in_place.test.luau)
+     ui/tests/composer_in_place.test.luau:29: expected false to be true
+ok   a press outside the open model picker leaves the keys where it landed; Escape gives them to the draft (764 ms)
+ok   composer place: over a wallpaper the footer sits on a tray, bare without (1972 ms)
+ok   composer place: where it runs leads, a worktree's glyph or a folder, then project › branch (2858 ms)
+FAIL editor menu: a secondary click in an editor opens the design system's menu (ui/tests/editor_menu.test.luau)
+     ui/tests/editor_menu.test.luau:64: expected false to be true
+ok   editor menu: each item is enabled as zgx's own menu enabled it (3752 ms)
+ok   editor menu: each item does its action through the host (4670 ms)
+ok   a running timer always shows its seconds (20 ms)
+FAIL a new side chat's footer is the chat page's: access, where it works, the model, all as its parent (ui/tests/lanes_in_place.test.luau)
+     ui/tests/lanes_in_place.test.luau:306: expected false to be true
+ok   a side chat's access and place picks stick per chat and go with its first message; then it's fixed (322 ms)
+ok   a side chat past its day says so in the composer's place (228 ms)
+ok   a side chat that's made shows where it works, fixed, and its own access (233 ms)
+FAIL a side chat's profile chip changes that chat, not the page's (ui/tests/lanes_in_place.test.luau)
+     ui/tests/lanes_in_place.test.luau:447: expected false to be true
+FAIL a lane's tab wears the Working dot on its badge while it runs, and loses it when done (ui/tests/lanes_in_place.test.luau)
+     ui/tests/lanes_in_place.test.luau:467: expected false to be true
+ok   a side chat's tab names the chat it reads from above its transcript; a fork's doesn't (347 ms)
+ok   Language follows the Mac's until one is chosen, and lists each language in its own words (358 ms)
+ok   choosing 简体中文 changes the page's words at once, and English brings them back (369 ms)
+FAIL a settings link (About's rows): Open, as its click, and Copy link (ui/tests/link_menus.test.luau)
+     ui/tests/link_menus.test.luau:238: `#settings-nav >> role:tab "About & updates"` is outside @1092 59,118 240x731 in #settings-nav's clip: scroll it into view first
+ok   ui.markdown: a picture under words is a block of its own (2 ms)
+ok   ui.markdown: pictures on consecutive lines are blocks, no empty paragraph (1 ms)
+ok   ui.markdown: a picture among words is a run that keeps its source (1 ms)
+FAIL the mention menu sits over the pill, as wide, and never reaches down over the draft (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:153: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: Escape holds while the caret moves in the token, an edit opens it again (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:174: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: a press outside closes it and still acts, a press on the draft closes it (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:190: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: a selection closes it with no memory (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:210: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: a row pressed is picked and the keys stay in the draft (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:222: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: a large catalog builds only the rows in view, and the keys reach the rest (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:245: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: a heading goes over its row, uppercase and spaced (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:263: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: `@` pins staged attachments first, and one picked lands as words (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:275: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: a search that fails says why, retrying once when offline (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:290: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: a burst of typing searches once, and a first search shows the skeleton alone (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:314: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: `@` searches for the token the caret is in, not the draft's end (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:325: nothing matches `#field`
+completions_fixture.luau: runtime error: screens/chat/completions.luau:75: attempt to index nil with 'get'
+stack traceback:
+	screens/chat/completions.luau:75: in function <screens/chat/completions.luau:74>
+FAIL the mention menu: an empty `@` says so by what was typed (ui/tests/mentions.test.luau)
+     ui/tests/mentions.test.luau:336: nothing matches `#field`
+ok   a fence still being written is its code, and nothing is drawn until it closes (150 ms)
+ok   Show source and Show diagram swap the diagram and its code in its frame (154 ms)
+ok   a diagram opens in the lightbox, on the fence's fill (166 ms)
+FAIL the project filter's New project opens it (ui/tests/new_project.test.luau)
+     ui/tests/new_project.test.luau:150: `role:button "New project"` matches 2 nodes:
+       @1072 button "New project" 256,222 270x28
+       @217 button "New project" 275,53 24x24
+     narrow it (a role, `>>`, `[n]`, or `@n`)
+FAIL a path that isn't there says so (ui/tests/new_project.test.luau)
+     ui/tests/new_project.test.luau:255: expected false to be true
+warning: ds/command_palette.luau:2357: design lint: `rounded = 7` hard-codes a corner radius. Use a theme token, so it follows the theme and stays on the design system's scale. The nearest is "$radius.md" (6). If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `rounded = ui.raw(7, "why")`.
+warning: ds/command_palette.luau:2320: design lint: `rounded = 7` hard-codes a corner radius. Use a theme token, so it follows the theme and stays on the design system's scale. The nearest is "$radius.md" (6). If no token fits, declare one for the app (`ui.theme.tokens { app = { … } }`) and use that; for a deliberate exception, `rounded = ui.raw(7, "why")`.
+ok   ⌘L as the menu has it (the browser's Open Location) goes to an open palette (315 ms)
+FAIL a pane's access mode folds to its glyph on one line, as gpui's under its pill's width (ui/tests/pane_floor.test.luau)
+     ui/tests/pane_floor.test.luau:430: expected "@1386 button \"Access\" 796,762 109x24\
+       @1579 img 802,768 12x12\
+       @1582 text \"Full access\" 820,765 79x17\
+     " not to contain "Full access"
+FAIL a plugin's page is listed under Plugins while it's on, and goes when it's off (ui/tests/plugin_settings.test.luau)
+     ui/tests/plugin_settings.test.luau:81: expected "@1081 #settings-page 312,43 882x667\
+       @819 heading \"Greeter\" 450,59 594x26\
+       @689 text \"Settings for the Greeter plugin. It reads them as you change…\" 450,89 594x20\
+       @1256 \"Greeting\" 433,141 640x206\
+FAIL Settings' switch hides every address in the app at once (ui/tests/private_text.test.luau)
+     ui/tests/private_text.test.luau:104: expected false to be true
+FAIL a profiled chat's chip is two: the profile's half says it and opens the card in one click (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:40: expected false to be true
+FAIL Up, Down and Enter walk the card and apply; Escape closes it and the draft has the keys (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+FAIL search narrows by name and notes; nothing found says so; No profile drops it (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+FAIL the drift dot shows once the chat moves from its profile; Revert puts it back, Save writes it in (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:110: expected false to be true
+FAIL instructions alone drift with Revert and no Save (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+FAIL another agent's profile on a chat with history asks first; No changes nothing and the card is back (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+FAIL applying a profile on a chat with none: the full picker's Profiles tab, the chip says it, the composer stays put (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:181: nothing matches `#model-tab-profiles`
+FAIL Escape steps out of the edit page: the chooser, then the field opened out, then the page (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+FAIL the edit page saves what's typed and chosen; a name is needed; the engine's words show (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+FAIL Enter in the name saves; the page goes back to the list with the new name (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+FAIL Save current as profile opens the page on the chat's picks; Use current selection takes them again; More… hands it to Settings (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+FAIL profiles that don't list say why; Save current stays (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:338: nothing matches `#model-tab-profiles`
+FAIL a new chat takes a profile's picks at once and sends with it (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:355: nothing matches `#model-tab-profiles`
+FAIL Tab walks the edit page's fields and keeps the card and its draft (it never closes it as a menu's Tab would) (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+FAIL on a chat with no model, another agent's profile asks first too, and Yes lands with its divider (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:414: nothing matches `#model-tab-profiles`
+FAIL the profile half wears the mark of the agent the chat runs on, not the profile's (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:431: expected false to be true
+FAIL the edit page offers Full access alone to an agent whose catalog names no mode (ui/tests/profiles.test.luau)
+     ui/tests/profiles.test.luau:33: nothing matches `#picker-model-profile`
+ok   edit project: a project header's menu edits the project: Edit project…, then Remove… (353 ms)
+ok   edit project: renaming alone renames, trimmed, and sets no icon (364 ms)
+ok   edit project: an empty name is refused, the dialog kept open saying so (340 ms)
+FAIL About says which Zeron this is, and that this app isn't what updates (ui/tests/settings_in_place.test.luau)
+     ui/tests/settings_in_place.test.luau:549: expected "@3 #shell 0,0 1200x1100\
+       @4 #shell-chats 0,0 1200x1100\
+         @164 #shell-page-card 311,4 884x1091\
+           @165 #shell-page-fill 311,4 884x1091\
+FAIL the pages are one tab list: the open one selected, the arrows between them; the search's hint reads as one (ui/tests/settings_in_place.test.luau)
+     ui/tests/settings_in_place.test.luau:1124: expected false to be true
+FAIL Shortcuts shows the Appshot hotkey while Appshots are on, as set, and sends you to change it (ui/tests/settings_in_place.test.luau)
+     ui/tests/settings_in_place.test.luau:1133: expected false to be true
+ok   Providers stands on the page's middle, as General does (304 ms)
+ok   the wallpaper's rows stand inline in one card, a hairline only between them, in each state (322 ms)
+ok   the sidebar's toggle and the window's fit never reach Settings' list (381 ms)
+FAIL a letter with a control of the page focused stays with that control (ui/tests/shell_keyboard.test.luau)
+     ui/tests/shell_keyboard.test.luau:127: expected "            @327 button \"Access\" 354,762 109x24 focused" to contain "composer-plan"
+FAIL with nothing holding the keys a letter or Cmd+V goes to the composer; an arrow or another chord doesn't (ui/tests/shell_keyboard.test.luau)
+     ui/tests/shell_keyboard.test.luau:156: expected "" to contain "textbox"
+ok   ⌘F with nothing focused taking it opens a session's find bar, and nothing on a new chat (289 ms)
+warning: ds/sidebar.luau:2909: `duration = 10000000` is milliseconds: over a minute (10000 s)
+ok   a relaunch opens the session viewed last, even with another more recently active (587 ms)
+FAIL a chip's × takes it off (ui/tests/side_chat_attach.test.luau)
+     ui/tests/side_chat_attach.test.luau:62: nothing matches `role:button "notes.txt"`
+ok   a new side chat's first message makes it and carries them (285 ms)
+ok   a message that doesn't go keeps its words and its chips (266 ms)
+ok   a sidebar session dropped on a side chat is mentioned there, not on the chat page (249 ms)
+FAIL ⌘F and ⌘/ leave a panel without the keyboard to the chat page (ui/tests/side_chat_parity.test.luau)
+     ui/tests/side_chat_parity.test.luau:182: expected "watch:side-a,on_screen:tab1:true,find:true,model:true" to contain "find:false"
+FAIL ⌘/ in a side chat opens its own model picker (ui/tests/side_chat_parity.test.luau)
+     ui/tests/side_chat_parity.test.luau:193: expected false to be true
+ok   a side chat's Fast and plan mode go with its message (246 ms)
+ok   Retry on a message that didn't go retries it in this side chat (239 ms)
+lanes_fixture.luau: runtime error: screens/chat/shared.luau:456: attempt to call a nil value
+FAIL a passage mentioned in a side chat's draft goes in full, and comes back with it if it doesn't go (ui/tests/side_chat_parity.test.luau)
+     ui/tests/side_chat_parity.test.luau:233: no state named `chat_lane_quotes_side-a`
+FAIL a tab made again after its edit was let go puts its own draft back (ui/tests/side_chat_parity.test.luau)
+     ui/tests/side_chat_parity.test.luau:250: nothing matches `role:button "Open Queued"`
+ok   its device gone, a side chat's composer is disabled (236 ms)
+ok   a message sent while a side chat works is queued, not put in its transcript (236 ms)
+ok   idle, a side chat's message joins its transcript as ever (239 ms)
+FAIL every folded section's count ends on the same line (ui/tests/sidebar_in_place.test.luau)
+     ui/tests/sidebar_in_place.test.luau:105: nothing matches `"Projects"`
+warning: ds/sidebar.luau:2909: `duration = 10000000` is milliseconds: over a minute (10000 s)
+ok   ⌘ held alone shows the first nine rows' jumps, skipping those past Show N more (365 ms)
+ok   a jump's keys take the corner's width, the pill giving way to them (371 ms)
+FAIL assigning to a thread links it, sends only when asked, and opens nothing (ui/tests/tasks_page.test.luau)
+     ui/tests/tasks_page.test.luau:267: expected false to be true
+ok   the board: four columns, each task in the one its state says (326 ms)
+ok   a thousand tasks: only the rows in view are built, to the very last (365 ms)
+ok   a host without tasks: the page shows nothing to do and a write says it can't be saved (335 ms)

@@ -1,0 +1,84 @@
+   Compiling zeron-doc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/doc)
+warning: unused import: `IpAddr`
+ --> crates/preview/src/discovery.rs:7:11
+  |
+7 |     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+  |           ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/preview/src/mux.rs:368:34
+    |
+368 | ...                   .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |                        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+368 -                                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+368 +                                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n
+    |
+
+warning: `zeron-preview` (lib) generated 2 warnings (run `cargo fix --lib -p zeron-preview` to apply 2 suggestions)
+   Compiling zeron-sync v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/sync)
+warning: unnecessary `unsafe` block
+  --> crates/sync/src/net_path.rs:58:30
+   |
+51 |         unsafe {
+   |         ------ because it's nested under this `unsafe` block
+...
+58 |                 let status = unsafe { nw_path_get_status(path) };
+   |                              ^^^^^^ unnecessary `unsafe` block
+   |
+   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `connect_with_tuned` is never used
+   --> crates/sync/src/registry.rs:322:25
+    |
+275 | impl RegistryClient {
+    | ------------------- associated function in this implementation
+...
+322 |     pub(crate) async fn connect_with_tuned(
+    |                         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling zeron-rpc v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/rpc)
+warning: `zeron-sync` (lib) generated 2 warnings
+   Compiling zeron-voice-session v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/voice-session)
+   Compiling zeron-term-link v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/term-link)
+   Compiling zeron-mcp v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/mcp)
+   Compiling zeron-voice-media v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/voice-media)
+   Compiling zeron-harness v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/harness)
+   Compiling zeron-engine v0.2.132 (/Users/reinamaccredy/Code/zeron-fork/crates/engine)
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/engine/src/computer/frame_route.rs:41:14
+   |
+41 |             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+41 -             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+41 +             .try_update(Ordering::SeqCst, Ordering::SeqCst, |current| {
+   |
+
+warning: function `codex_window_label` is never used
+    --> crates/engine/src/agent_accounts.rs:4212:4
+     |
+4212 | fn codex_window_label(span_seconds: i64) -> &'static str {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zeron-engine` (lib) generated 2 warnings (run `cargo fix --lib -p zeron-engine` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 09s
+     Running tests/e2e.rs (target/debug/deps/e2e-51f61ecc0ef45c2e)
+
+running 1 test
+test a_rejected_command_reaches_the_transcript_watch_with_its_reason ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 50 filtered out; finished in 1.29s
+

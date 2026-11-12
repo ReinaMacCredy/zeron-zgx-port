@@ -1,0 +1,146 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:var(--background,#141416);--fg:var(--foreground,#ececee);--mut:var(--muted-foreground,#9a9aa2);
+  --faint:var(--faint-foreground,#6b6b73);--bd:var(--border,#2a2a2f);--pop:var(--popover,#1d1d21);
+  --hv:var(--hover,rgba(255,255,255,.06));--acc:var(--accent,#ec83b7);--pk:#c0347a;
+}
+body{font-family:var(--font-sans,-apple-system,system-ui,sans-serif);font-size:13px;color:var(--fg);background:var(--bg)}
+.hint{color:var(--mut);font-size:12px;margin-bottom:8px;line-height:1.5}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.seg{border:1px solid var(--bd);background:transparent;color:var(--mut);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.seg.on{color:var(--fg);background:var(--hv);border-color:var(--faint)}
+.sp{flex:1}
+.cost{color:var(--mut);font-size:12px;margin:0 0 10px;min-height:34px;line-height:1.45}
+.stage{border:1px solid var(--bd);border-radius:10px;padding:14px 16px 10px;display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.page{border-radius:10px;padding:12px;background:rgba(127,127,127,.05)}
+.page h4{margin:0 0 4px;font-size:13px}
+.page p{margin:0 0 10px;color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{position:relative;border:1px solid var(--bd);border-radius:9px;padding:10px;cursor:pointer;background:transparent;text-align:left;color:var(--fg);font:inherit;transition:background .15s,border-color .15s,box-shadow .15s,opacity .2s}
+.opt:hover{background:var(--hv)}
+.opt b{display:block;font-size:13px;margin-bottom:3px}
+.opt span{color:var(--mut);font-size:11.5px;line-height:1.4;display:block}
+.opt .thumb{height:38px;border-radius:6px;background:rgba(127,127,127,.12);margin-bottom:8px}
+/* current: inset ring only */
+.now .opt.on{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.now.sent .opt:not(.on){opacity:.45}
+/* A: check badge + tint + "Đã chọn" */
+.A .opt.on,.B .opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.A .opt .ck,.B .opt .ck{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.A .opt.on .ck,.B .opt.on .ck{background:var(--acc);border-color:var(--acc)}
+.A .opt.on .ck svg,.B .opt.on .ck svg{opacity:1}
+.ck svg{opacity:0}
+.A.sent .opt:not(.on),.B.sent .opt:not(.on){opacity:.4;cursor:default}
+.A.sent .opt.on::after,.B.sent .opt.on::after{content:"Đã gửi";position:absolute;top:10px;right:32px;font-size:10px;color:var(--acc);line-height:18px}
+.now .ck{display:none}
+/* composer */
+.pill{border:1px solid var(--bd);border-radius:14px;padding:8px 10px;background:rgba(255,255,255,.025)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.round{width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.send{width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ph{color:var(--faint);font-size:14px;line-height:22px}
+/* current tray */
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.slot{height:28px;border-radius:8px;display:flex;align-items:center;gap:6px;padding:0 4px 0 5px;font-size:12px;min-width:0}
+.slot.empty{border:1px dashed var(--bd);justify-content:center;color:var(--faint)}
+.slot.full{background:color-mix(in srgb,var(--pk) 14%,transparent);border:.5px solid color-mix(in srgb,var(--pk) 45%,transparent)}
+.code{font-size:10.5px;font-weight:600;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--pk) 55%,transparent);flex:none}
+.slot .t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.x{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--faint);cursor:pointer;flex:none}
+.x:hover{background:var(--hv);color:var(--fg)}
+/* A tray: one row per page */
+.atray{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:5px 6px 5px 8px;border-radius:9px;background:rgba(127,127,127,.07);font-size:12px}
+.atray .src{color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.atray .chips{display:flex;gap:5px;flex:1;min-width:0;overflow:hidden}
+.achip{display:flex;align-items:center;gap:5px;height:22px;padding:0 4px 0 7px;border-radius:6px;background:color-mix(in srgb,var(--acc) 14%,transparent);white-space:nowrap}
+.achip i{font-style:normal;color:var(--mut)}
+.achip.miss{background:transparent;border:1px dashed var(--bd);color:var(--faint);padding:0 7px}
+.count{color:var(--faint);white-space:nowrap}
+/* B: inline tokens in the text */
+.tok{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 3px 0 6px;border-radius:5px;background:color-mix(in srgb,var(--acc) 16%,transparent);font-size:12.5px;vertical-align:1px;margin:0 2px}
+.tok .x{width:15px;height:15px}
+.btxt{font-size:14px;line-height:24px}
+/* sent */
+.msg{align-self:flex-end;max-width:82%;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.bubble{background:var(--hv);border-radius:12px;padding:8px 12px;font-size:13px}
+.schips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.schip{display:flex;align-items:center;gap:5px;font-size:12px}
+.scard{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:12px;min-width:260px}
+.scard .h{color:var(--faint);font-size:11px;margin-bottom:4px;display:flex;gap:6px;align-items:center}
+.scard .r{display:flex;gap:8px;align-items:baseline;height:20px}
+.scard .r b{font-weight:600;color:var(--acc);width:22px}
+.empty-note{color:var(--faint);font-size:12px;text-align:right}
+.pickrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.pick{border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.pick[data-zeron-chosen]{border-color:var(--acc);color:var(--acc)}
+.note{font-size:11px;color:var(--faint);margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="hint">Cả đường đi của một lựa chọn: bấm một ô trong trang (1), xem nó vào composer (2), bấm ↑ để gửi (3). Đổi Hiện tại / A / B ở trên để so. Trang mẫu có 2 nhóm: "Bố cục" và "Màu".</div>
+<div class="top">
+  <button class="seg on" data-o="now">Hiện tại</button>
+  <button class="seg" data-o="A">A. Dấu tích + một dòng tóm tắt</button>
+  <button class="seg" data-o="B">B. Thành chữ trong nháp</button>
+  <span class="sp"></span>
+  <button class="seg" id="reset">Reset</button>
+</div>
+<p class="cost" id="cost"></p>
+<div class="stage now" id="stage">
+  <div><div class="lbl">1 · Trang HTML của agent</div>
+    <div class="page" id="page"></div></div>
+  <div><div class="lbl">2 · Composer</div>
+    <div class="pill"><div id="tray"></div><div id="text"></div>
+      <div class="bar"><div class="round">+</div><div class="send" id="send">↑</div></div></div></div>
+  <div><div class="lbl">3 · Tin đã gửi</div><div id="sent" style="display:flex;flex-direction:column"></div></div>
+</div>
+<div class="pickrow">
+  <button class="pick" data-zeron-pick="RPA" data-zeron-group="RP" data-zeron-group-label="Chọn phương án trong HTML" data-zeron-label="A: dấu tích + một dòng tóm tắt">Chọn A</button>
+  <button class="pick" data-zeron-pick="RPB" data-zeron-group="RP" data-zeron-group-label="Chọn phương án trong HTML" data-zeron-label="B: thành chữ trong nháp">Chọn B</button>
+</div>
+<div class="note">Mình chọn A: trong trang thấy ngay ô nào đã chọn (dấu tích + nền nhạt, không chỉ một viền mảnh), composer chỉ tốn một dòng thay vì một lưới ô nét đứt, và tin đã gửi là một thẻ nhỏ đọc được "Bố cục: L2 Hai cột" thay cho khối chữ "Đã chọn trong…". Agent vẫn nhận đúng khối chữ như bây giờ, chỉ phần hiển thị đổi.</div>
+<script>
+const GROUPS=[{g:'L',name:'Bố cục',opts:[['L1','Một cột','Mọi thứ xếp dọc'],['L2','Hai cột','Danh sách bên trái, chi tiết bên phải'],['L3','Lưới thẻ','Thẻ 3 cột']]},
+  {g:'C',name:'Màu',opts:[['C1','Trung tính','Xám, accent ít'],['C2','Accent','Nút và chọn dùng accent'],['C3','Tối giản','Chỉ chữ']]}];
+const COST={now:'Bây giờ: ô đã chọn chỉ có viền hồng mảnh bên trong; composer hiện một lưới ô nét đứt cho từng nhóm (kể cả nhóm chưa chọn); tin gửi đi là các chip mã + nhãn, còn agent nhận khối chữ "Đã chọn trong…".',
+  A:'Ô đã chọn: nền nhạt + viền accent + dấu tích ở góc. Composer: một dòng "◧ Trang mẫu · L2 Hai cột · C? · 1/2" (nhóm thiếu là ô nét đứt nhỏ, bấm vào nhảy tới trang). Tin gửi: một thẻ nhỏ liệt kê từng nhóm. Giá: thêm một dòng trên composer khi có lựa chọn.',
+  B:'Ô đã chọn như A. Lựa chọn chèn thẳng vào nháp thành token "L2 Hai cột" ở chỗ con trỏ, gõ chữ trước/sau được, xoá bằng ⌫. Không có khay. Giá: nhóm chưa chọn không được nhắc; token lẫn vào chữ khi nháp dài.'};
+let o='now',chosen={},sent=false,sentPicks=null,typed='';
+const $=id=>document.getElementById(id);
+const ck='<span class="ck"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+function label(c){for(const G of GROUPS)for(const p of G.opts)if(p[0]===c)return p[1];return''}
+function render(){
+  $('stage').className='stage '+o+(sent?' sent':'');
+  $('cost').textContent=COST[o];
+  $('page').innerHTML='<h4>Trang mẫu</h4><p>Chọn một bố cục và một màu.</p>'+GROUPS.map(G=>`<div class="lbl" style="margin-top:6px">${G.name}</div><div class="grid">`+G.opts.map(p=>`<button class="opt${chosen[G.g]===p[0]?' on':''}" data-g="${G.g}" data-c="${p[0]}"><div class="thumb"></div>${ck}<b>${p[0]} · ${p[1]}</b><span>${p[2]}</span></button>`).join('')+'</div>').join('');
+  const has=Object.keys(chosen).length>0&&!sent;
+  let tray='';
+  if(has&&o==='now'){tray='<div class="tray">'+GROUPS.map(G=>chosen[G.g]?`<div class="slot full"><span class="code">${chosen[G.g]}</span><span class="t">${label(chosen[G.g])}</span><span class="x" data-x="${G.g}">✕</span></div>`:`<div class="slot empty">${G.name}</div>`).join('')+'</div>'}
+  if(has&&o==='A'){const n=GROUPS.filter(G=>chosen[G.g]).length;tray=`<div class="atray"><span class="src">◧ Trang mẫu</span><div class="chips">`+GROUPS.map(G=>chosen[G.g]?`<span class="achip"><i>${G.name}</i>${chosen[G.g]} ${label(chosen[G.g])}<span class="x" data-x="${G.g}">✕</span></span>`:`<span class="achip miss">${G.name} ?</span>`).join('')+`</div><span class="count">${n}/${GROUPS.length}</span></div>`}
+  $('tray').innerHTML=tray;
+  if(o==='B'&&!sent){const toks=GROUPS.filter(G=>chosen[G.g]).map(G=>`<span class="tok">${chosen[G.g]} ${label(chosen[G.g])}<span class="x" data-x="${G.g}">✕</span></span>`).join(' ');
+    $('text').innerHTML=`<div class="btxt">${toks?'Làm theo '+toks+' nhé':'<span class="ph">Do anything…</span>'}</div>`}
+  else $('text').innerHTML=`<div class="ph">${typed||'Do anything…'}</div>`;
+  let s='';
+  if(sentPicks){const list=GROUPS.filter(G=>sentPicks[G.g]);
+    if(o==='now'){s=`<div class="msg"><div class="schips">`+list.map(G=>`<span class="schip"><span class="code">${sentPicks[G.g]}</span>${label(sentPicks[G.g])}</span>`).join('')+`</div></div>`}
+    if(o==='A'){s=`<div class="msg"><div class="scard"><div class="h">◧ Đã chọn trong "Trang mẫu"</div>`+GROUPS.map(G=>sentPicks[G.g]?`<div class="r"><span style="color:var(--faint);width:52px">${G.name}</span><b>${sentPicks[G.g]}</b>${label(sentPicks[G.g])}</div>`:`<div class="r" style="color:var(--faint)"><span style="width:52px">${G.name}</span>chưa chọn</div>`).join('')+`</div></div>`}
+    if(o==='B'){s=`<div class="msg"><div class="bubble">Làm theo `+list.map(G=>`<span class="tok">${sentPicks[G.g]} ${label(sentPicks[G.g])}</span>`).join(' ')+` nhé</div></div>`}
+  } else s='<div class="empty-note">Chưa gửi</div>';
+  $('sent').innerHTML=s;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(sent)return;const g=b.dataset.g,c=b.dataset.c;chosen[g]=chosen[g]===c?undefined:c;if(!chosen[g])delete chosen[g];render()});
+  document.querySelectorAll('[data-x]').forEach(x=>x.onclick=e=>{e.stopPropagation();delete chosen[x.dataset.x];render()});
+}
+$('send').onclick=()=>{if(sent||!Object.keys(chosen).length)return;sentPicks={...chosen};sent=true;render()};
+document.querySelectorAll('.seg[data-o]').forEach(b=>b.onclick=()=>{o=b.dataset.o;document.querySelectorAll('.seg[data-o]').forEach(x=>x.classList.toggle('on',x===b));reset()});
+function reset(){chosen={};sent=false;sentPicks=null;render()}
+$('reset').onclick=reset;
+reset();
+</script>
+</body>
+</html>
